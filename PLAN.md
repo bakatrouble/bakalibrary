@@ -84,13 +84,16 @@ Goals:
   tree.
 - Use existing libraries for parsing, inotify, HTTP caching, rate limiting,
   XML, the database and string similarity.
+- Provide a web UI (Vue with Nuxt UI) as the main way to run the library. From
+  it you can review and fix matches, see how every file and sidecar is linked,
+  preview the output before it is written, and follow activity live
+  (section 5.9).
 
 Non-goals for the first version:
 
 - Moving, renaming, transcoding or remuxing source files, or writing to the
   source tree at all.
 - Downloading subtitles, or talking to the torrent client.
-- A web UI. Review and overrides go through the CLI and a TOML file.
 - Music, books and games.
 
 ## 3. Architecture
@@ -111,6 +114,10 @@ Non-goals for the first version:
                        reconcile vs manifest (store)
                                   |
                        output root (Jellyfin libraries)
+
+   engine (queue + pipeline) <---- api (axum, OpenAPI) <---- web UI (Vue + Nuxt UI)
+        |                              ^
+        +---- events (SSE) ------------+
 ```
 
 The unit of work is a **release**: a top-level entry under a source root, which
@@ -131,14 +138,17 @@ tests in `crates/<name>/tests/unit/`, and a 400-line soft cap per file.
 | `scan` | Walk a release. Classify files into video, subtitle, audio, font, extra, image or ignored. Apply ignore globs. Group files into releases. Snapshot size, mtime and inode. | `walkdir`, `globset` |
 | `parse` | Wrap the filename parsers. Normalise titles (NFKC, case folding, transliteration, stripping group tags and brackets). Extract season words and roman numerals. | `anitomy-ng`, `hunch`, `unicode-normalization`, `deunicode` |
 | `sidecar` | Link each sidecar to its video. Work out the language, flags and title. Produce a unique Jellyfin sidecar name. | `isolang`, `whatlang` (content sniffing), `regex` |
-| `providers` | AniList GraphQL client, TMDB client, the Fribb `anime-lists` ID crosswalk, and the shared HTTP stack. | `cynic`, `tmdb-api` or `tmdb-rs` (picked in a spike), `reqwest`, `reqwest-middleware`, `http-cache-reqwest`, `governor` |
+| `providers` | AniList GraphQL client, TMDB client, the Fribb `anime-lists` ID crosswalk, and the shared HTTP stack, including the proxy settings from the config (section 5.10). | `cynic`, `tmdb-api` or `tmdb-rs` (picked in a spike), `reqwest`, `reqwest-middleware`, `http-cache-reqwest`, `governor` |
 | `matcher` | Build search queries, score candidates, pick a winner with thresholds and a margin, resolve the season through relations and the crosswalk, map episodes, apply overrides. | `strsim` or `rapidfuzz` |
 | `layout` | Turn the matched releases into the desired output tree: folder and file names, NFO documents, artwork downloads. | `quick-xml` (serde), `sanitize-filename` |
 | `store` | All SQL. SQLite through SeaORM: releases, files, matches, metadata records, the manifest. Exposes test helpers behind a `test-helpers` feature. | `sea-orm` (sqlx-sqlite), `sea-orm-migration` |
 | `watch` | inotify watches on the source roots. Debounce and pair renames. Map paths to releases and feed the dirty queue. Detect queue overflow and schedule a rescan. | `notify` (inotify backend), `notify-debouncer-full` |
 | `sync` | Reconcile the desired tree with the manifest and the disk. Create, replace and remove symlinks atomically, write NFO and artwork atomically, prune empty folders. Supports a dry run. | `tempfile`, `std::os::unix::fs::symlink` |
+| `engine` | Owns the dirty-release queue and runs the pipeline stages in order. Publishes domain events (release changed, match decided, sync done, watcher state) on a broadcast channel. All business rules that are not a pure stage live here. | `tokio` |
+| `api` | HTTP transport and schema only: REST routes over the engine and store, plus an SSE event stream. It holds no engine logic. The OpenAPI document is generated from doc annotations at build time. | `axum`, `oas-forge` (as in bakasync) |
 | `telemetry` | `tracing` setup, plus redaction helpers for API keys. | `tracing`, `tracing-subscriber` |
-| root `src/` | Binary: CLI, config loading, tokio runtime, wiring the pipeline together. | `clap`, `figment` (TOML + env), `tokio` |
+| root `src/` | Binary: CLI, config loading, tokio runtime, wiring the pipeline together. Serves the web bundle embedded in the binary. | `clap`, `figment` (TOML + env), `tokio`, `rust-embed`, `axum-vite-spa-bundle` |
+| `web/` | Vue 3 single-page app (section 5.9). | `vue`, `@nuxt/ui` v4 (Vite plugin), `vue-router`, `@tanstack/vue-query`, `@hey-api/openapi-ts` |
 
 Deviation from bakasync: there is no Valkey. One process owns the state, and
 SQLite in WAL mode is enough. The rule "every SQL call lives in `store`" still
@@ -241,15 +251,18 @@ normalised query.
   rebuilt daily) maps AniList IDs to TMDB tv or movie, TVDB, AniDB, MAL and
   IMDb IDs, and gives the TMDB season number. It is downloaded with ETag
   revalidation and indexed in memory.
-- **Overrides**, stored in `overrides.toml` and watched for changes. Each one
-  is keyed by a release path or a glob, and can set:
+- **Overrides** are stored in the database, so the web UI can edit them. Each
+  one is keyed by a release path or a glob, and can set:
   - the provider and ID (`anilist:12345`, `tmdb-tv:1396`, `tmdb-movie:603`);
   - the kind;
   - a season number and an episode offset;
+  - per-file episode keys, and moving a sidecar to another video;
   - `ignore = true`.
 
-  An override always beats automatic matching. `bakalibrary review` lists the
-  queue, and `bakalibrary pin <release> <ref>` writes an override.
+  An override always beats automatic matching. The web UI is the main editor.
+  The CLI keeps `review` and `pin <release> <ref>` for scripting, and
+  `overrides export` / `overrides import` copy them to and from a TOML file for
+  backup and review.
 
 ### 5.4 Episode mapping
 
@@ -281,8 +294,9 @@ one video wins.
 4. **Single video.** The release has exactly one main video (extras are not
    counted). Every sidecar not yet matched belongs to it, except those in
    extra folders.
-5. Anything still unmatched is recorded as an orphan, shown in `status`, and
-   not linked.
+5. Anything still unmatched is recorded as an orphan, listed in the web UI and
+   in `status`, and not linked. In the UI an orphan can be assigned to a video
+   by hand; that is stored as an override.
 
 The Jellyfin name for a sidecar is
 `<target stem>[.<title>].<lang>[.<flags>].<ext>`. Jellyfin reads `default`,
@@ -403,6 +417,103 @@ filesystem and is visible to Jellyfin at the same path.
   their stored rows by inode and size, so a manual pin follows the release.
 - The watch limit is about one watch per folder. That is far below 524288.
 
+### 5.9 Web UI
+
+The web app follows the bakasync stack, so the tooling and the conventions
+carry over:
+
+- **Build.** Vue 3 and Vite, with Nuxt UI v4 through its Vite plugin
+  (`@nuxt/ui/vite`). Nuxt UI runs without the Nuxt framework, as in bakasync.
+  Tailwind v4, `vue-router`, and `@tanstack/vue-query` for server state.
+  Biome, ESLint (Vue and Tailwind rules only), `vue-tsc` in strict mode,
+  vitest, and `bun`.
+- **API client.** The API client is generated with `bun run gen:api`
+  (`@hey-api/openapi-ts`) from `src/docs/openapi.yaml`. `oas-forge`
+  regenerates that file in `build.rs`. A schema change commits the regenerated
+  YAML and the client together.
+- **Live updates.** One Server-Sent Events stream (`GET /api/events`) carries
+  the engine's events. The UI uses them to invalidate its vue-query caches.
+  SSE is enough because the browser only listens; actions go through REST.
+- **Serving.** Release builds embed `web/dist` with `rust-embed` and serve it
+  through `axum-vite-spa-bundle`. Debug builds proxy to the Vite dev server
+  with HMR. The result is one binary and one container.
+
+Pages:
+
+| Page | Contents |
+| --- | --- |
+| Dashboard | Counts by state (matched, review, orphans, ignored, conflicts), watcher health and the last rescan, provider rate-limit budget, the queue depth, and the latest activity. |
+| Review queue | One card per release that needs a decision. Each card shows the parsed titles, season hint and episode range, and the candidates with poster, titles, year, format, episode count and score breakdown. Actions: accept a candidate, search the provider by hand, set the kind, season or episode offset, or ignore the release. |
+| Releases | Search and filter by source root, state and kind. A release page shows its file tree with roles, parsed keys, the episode map, and each sidecar with its rule, language, flags and Jellyfin name. Files can be re-keyed and sidecars moved to another video by drag and drop, both saved as overrides. |
+| Output preview | The planned operations (create, retarget, remove) for one release or for everything, before they are applied. There is an apply button, and a dry-run toggle for the whole daemon. |
+| Library | The output tree as Jellyfin will see it: shows with seasons and movies, with artwork, NFO fields and links back to their releases. A refresh-metadata action. |
+| Problems | Orphan sidecars, conflicts with foreign files, provider errors, empty releases, and duplicate releases of the same episode or movie, each with a direct fix. |
+| Activity | The live event log, filterable by release and by kind. |
+| Settings | Read-only view of the config (secrets hidden), overrides export and import. |
+
+API, all under `/api/`:
+
+- `GET /releases`, `GET /releases/{id}`
+- `POST /releases/{id}/match` (accept a candidate or pin a ref)
+- `PUT /releases/{id}/overrides`
+- `POST /releases/{id}/rescan`
+- `GET /review`
+- `GET /search/{provider}?q=` (passes through the provider client, with its
+  cache and rate limit)
+- `GET /plan`, `POST /apply`
+- `GET /library`
+- `GET /problems`
+- `GET /stats`
+- `GET /events` (SSE)
+- `GET /config`
+
+Every route in `api` calls the engine or the store. None of them holds
+business rules.
+
+Poster images are proxied and cached by the server (`GET /api/images/...`).
+The browser never calls AniList or TMDB directly, so it does not spend the
+rate-limit budget and does not need the API key.
+
+### 5.10 Outbound HTTP and proxies
+
+Every outbound HTTP request must honour the proxy settings in the config. That
+covers AniList, TMDB, the anime-lists download, artwork downloads, the image
+proxy and the optional Jellyfin calls.
+
+- **One factory.** `providers::http` builds every `reqwest::Client` from the
+  `[http]` config. No crate creates its own client, and no third-party crate
+  is used if it cannot take our client. This rules out any TMDB or GraphQL
+  crate that only builds its client internally.
+  - `cynic` only builds the query and decodes the result. The request is sent
+    with our client.
+  - `tmdb-rs` takes a client through `with_http_client`. `tmdb-api` takes one
+    as its executor, including a `reqwest-middleware` client.
+- **Settings.**
+  - `proxy` is a single URL used for all schemes, through `reqwest::Proxy::all`.
+    Supported schemes are `http://`, `https://`, `socks5://` and `socks5h://`;
+    `socks5h` resolves names on the proxy side. reqwest needs its `socks`
+    feature for the SOCKS schemes.
+  - `no_proxy` is a list of hosts and domains that skip the proxy, for example
+    the local Jellyfin.
+  - Each provider can override `proxy` (`[http.anilist] proxy = ...`) or turn
+    it off with `proxy = "none"`.
+- **Precedence.** A per-provider value beats the global one. A configured
+  value beats the `HTTP_PROXY`, `HTTPS_PROXY` and `ALL_PROXY` environment
+  variables. `"none"` forces a direct connection (`ClientBuilder::no_proxy`).
+  With no value anywhere, reqwest's default of reading the environment applies.
+- **Credentials.** A proxy URL may contain a user and password. The whole URL
+  can come from the environment instead (`BAKALIBRARY_HTTP_PROXY`, and
+  `BAKALIBRARY_HTTP_<PROVIDER>_PROXY` per provider), and it is always redacted
+  in logs and in the Settings page.
+- **Other client settings** from the same table: connect and request timeouts,
+  the user agent (a generic product name only), and the retry count.
+- **Version alignment.** The `tmdb-api` choice brings reqwest 0.12 and
+  `reqwest-middleware` 0.4. The current releases are reqwest 0.13 and
+  middleware 0.5, which `tmdb-rs` follows. Picking the TMDB crate therefore
+  also picks the reqwest major version, and the workspace keeps exactly one.
+  Rate limiting with `governor` and the metadata cache in `meta_record` do not
+  depend on middleware, so they work with either choice.
+
 ## 6. Data model (SQLite through SeaORM)
 
 | Table | Columns |
@@ -413,6 +524,8 @@ filesystem and is visible to Jellyfin at the same path.
 | `match` | release_id, provider, provider_id, kind, season, episode_offset, score, method (`auto` or `override`), candidates (JSON), decided_at |
 | `meta_record` | provider, provider_id, kind, payload (JSON), fetched_at, refresh_after |
 | `manifest` | path, entry_kind, target_or_hash, release_id |
+| `override` | id, key (release path or glob), payload (JSON: ref, kind, season, offset, file keys, sidecar moves, ignore), updated_at |
+| `event` | id, at, kind, release_id, payload (JSON). Kept for a bounded period and backs the Activity page. |
 
 - The SeaORM `Model`s stay inside `store`. Other crates see domain records,
   with the conversions written as entity methods.
@@ -430,9 +543,20 @@ taken from the environment: `BAKALIBRARY_TMDB_TOKEN`, and optionally
 ```toml
 output = "/mnt/media/library"
 state_dir = "/var/lib/bakalibrary"   # sqlite, http cache, anime-lists copy
-overrides = "/etc/bakalibrary/overrides.toml"
+listen = "0.0.0.0:8790"               # web UI and API
 settle_secs = 60
 rescan_hours = 6
+
+[http]
+proxy = "socks5h://proxy.example:1080"   # or set BAKALIBRARY_HTTP_PROXY
+no_proxy = ["localhost", ".example.com"]
+timeout_secs = 30
+
+[http.tmdb]
+proxy = "http://other-proxy.example:3128"   # per-provider override
+
+[http.jellyfin]
+proxy = "none"                              # always direct
 
 [matching]
 auto_threshold = 0.85
@@ -461,6 +585,11 @@ kind = "anime"
 - **Providers.** `wiremock` serves recorded AniList and TMDB responses for
   each sample title. Live tests are `#[ignore]`d and run by hand to refresh
   the recordings.
+- **Proxy.** For each outbound client (AniList, TMDB, anime-lists, images,
+  Jellyfin), a test points the proxy setting at a `wiremock` server and checks
+  that the request arrived there in absolute form. Further tests check that
+  `no_proxy` and `"none"` bypass it, that a per-provider value wins, and that
+  credentials never appear in the log output.
 - **Store.** Tests use a real SQLite file in a temporary folder. No in-memory
   fakes.
 - **Sync and watch.** Integration tests in a temporary folder:
@@ -487,8 +616,8 @@ Each one has a recommendation. Answer them before the matching phase.
    `Movies`.
 3. **Duplicate releases of the same episode or movie** (Better Call Saul S06
    BDRip and WEB-DL). The recommendation is to link the best release only,
-   ranked by a configurable source and resolution order, and list the rest in
-   `status`. For movies, the other option is Jellyfin multi-version
+   ranked by a configurable source and resolution order, and list the rest on
+   the Problems page, where one can be switched in. For movies, the other option is Jellyfin multi-version
    (`Movie (Year) - BDRip.mkv`).
 4. **Metadata authority.** The recommendation is that bakalibrary writes full
    NFOs and the Jellyfin libraries use only the NFO reader (remote metadata
@@ -503,6 +632,10 @@ Each one has a recommendation. Answer them before the matching phase.
    first version), or later copy the union of release fonts into Jellyfin's
    fallback-font folder, accepting name clashes.
 8. **Output root path** (`/mnt/media/library` is proposed).
+9. **Web UI access.** The recommendation is no login in the app: it is served
+   only as `library.example.com` behind the existing reverse proxy and
+   its forward auth. The UI can change the library, so it must not be exposed
+   without that. The other option is OIDC login inside the app.
 
 ## 10. Spikes to run before committing to the details
 
@@ -515,8 +648,10 @@ Each one has a recommendation. Answer them before the matching phase.
   uses it. Check whether a folder tag `[anilistid-N]` is read.
 - **TMDB client.** Pick between `tmdb-api` (1.0.0-alpha.5) and `tmdb-rs`
   (1.0.4, typed v3 and v4). The test is search, tv details with seasons,
-  episode details and images. If neither covers it cleanly, use a thin
-  `reqwest` client with `serde` types for those four endpoints only.
+  episode details and images, all sent through our client with a proxy set.
+  The choice also fixes the reqwest major version (section 5.10). If neither
+  covers it cleanly, use a thin `reqwest` client with `serde` types for those
+  four endpoints only.
 - **AniList client.** Generate `cynic` types from the AniList schema
   (introspection, committed as a file). Check one `Page` search and one
   `Media` with relations. Budget 30 requests per minute (the current degraded
@@ -539,20 +674,33 @@ integration work comes after the offline core is proven against real data.
    media host corpus. Command: `bakalibrary inspect <path>`, which prints releases,
    roles, parsed keys and sidecar links. It needs no network.
 3. **Providers.** AniList client, TMDB client, the crosswalk loader, and the
-   HTTP stack (cache, rate limit, retry). Recorded fixtures.
+   HTTP stack (client factory with proxy settings, cache, rate limit, retry).
+   Recorded fixtures and the proxy tests.
 4. **Matcher.** Scoring, season resolution, episode mapping, overrides, the
    review queue. Commands: `match --dry-run`, `review`, `pin`.
 5. **Layout and sync.** The desired tree, NFO and artwork, reconcile with the
    manifest. Commands: `plan` (dry run) and `apply`. First real run is into a
    scratch root on media host.
 6. **Daemon.** `watch`: debounced inotify, the settle window, the startup and
-   overflow rescans, metadata refresh timers.
-7. **Deployment.**
+   overflow rescans, metadata refresh timers. The `engine` crate and its event
+   channel.
+7. **API and web UI.**
+   - `api` routes with `oas-forge` docs and the SSE stream. The web bundle is
+     embedded through `axum-vite-spa-bundle`.
+   - `web/` scaffold copied from bakasync's tooling: Vite, Nuxt UI, Biome,
+     ESLint, vitest, and the generated client.
+   - Pages are built in the order Review queue → Releases → Problems → Output
+     preview → Dashboard → Library → Activity → Settings. Review and Releases
+     come first because they replace the CLI flow from phase 4.
+   - The API can start earlier, right after phase 4, if review through the CLI
+     turns out to be painful on the real corpus.
+8. **Deployment.**
    - A Docker image, built with cache mounts and pushed to the server
      registry.
    - A deploy tool stack on media host that mounts `/data/media` read-only, the
      output root read-write, and the state folder.
    - Jellyfin libraries `Anime`, `Anime Movies`, `Movies` and `Shows` pointed
      at the output root.
-8. **Later.** Jellyfin refresh calls, fonts, a small review UI, and
-   integration with the torrent client for completion status.
+   - The web UI on a `*.home` host behind forward auth.
+9. **Later.** Jellyfin refresh calls, fonts, and integration with the torrent
+   client for completion status.
