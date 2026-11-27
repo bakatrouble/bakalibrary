@@ -1,0 +1,558 @@
+# bakalibrary plan
+
+bakalibrary watches the torrent download directories and builds a Jellyfin
+library tree beside them. The tree holds symlinks to the real media files and
+their sidecars (external subtitles, external audio tracks), plus NFO files and
+artwork from AniList and TMDB. It covers three media types: anime, movies and
+shows. Nothing in the source directories is moved, renamed or written.
+
+Status: planning. No code yet.
+
+## 1. Facts this plan is based on
+
+These were checked on the live system on 2026-11-28.
+
+### Host and Jellyfin
+
+- The sources are on `user@media-host` under `/data/media`, on btrfs
+  (`/dev/sdb1` mounted at `/mnt/media`). The kernel is 7.3.4, and
+  `fs.inotify.max_user_watches` is 524288.
+- The top-level folders are `Anime/`, `Movies/` and `Series/`. Other folders
+  hold junk such as ISOs, ROMs, Games and `.exe` files. These are not watched.
+- The `jellyfin` container bind-mounts `/mnt` at `/mnt`. An absolute symlink to
+  `/data/media/...` therefore resolves inside Jellyfin unchanged.
+- Current Jellyfin libraries:
+  - `Movies` points straight at `/data/media/Movies`.
+  - `Anime` points at a Shokofin VFS under `/vfs/...`. The `shoko_server`
+    container serves it.
+  - The installed plugins include AniList, AniDB, Kitsu, TheTVDB, Shoko and
+    Open Subtitles.
+- There is no Series library yet.
+
+### Sample media: about 2480 entries
+
+File types: `mkv` 660, `ass` 492, `srt` 322, `png` 309, `mka` 250, `nfo` 187,
+`ttf` 50, `mp4` 28, `ts` 16, `ac3` 9, `dts` 7, `txt` 3.
+
+| Pattern | Example | What it means for the design |
+| --- | --- | --- |
+| Sidecar has the video stem plus a suffix, in the same folder | `Chou Kaguya-hime (2026) [...].full.nf.jpn.srt`, `[Beatrice-Raws] Blame! [...].[RUS Subs].[Izakaya].(RUS) Izakaya.ass` | Match by stem prefix. Take the language, flags and title from the suffix. |
+| Sidecar has the same stem, in a language or group subfolder | `Your Forma/RUS Sound/Your Forma - 01 [...].Amediateka.mka`, `Gochuumon/RUS subs/[Wakaba-chan]/... - 01 [...].ass`, `Wolf's Rain/Rus sound/[Animegroup]/Wolf's Rain - 04.mka` | Search the whole release. The folder path carries the language and the dub or sub group. |
+| Sidecar has a different naming scheme from the video | Video `The_Mentalist_S01E01_x265_720p_BluRay_30NAMA.mkv`, sub `The Mentalist.2009.1x01 - Pilot.(44.27).srt` | Fall back to the parsed episode number (season, episode) inside the release. |
+| A movie folder with many external audio tracks | `Tremors (1990) BDRip 1080p AVO Гаврилов.dts`, `... MVO Киномания.dts` | A release with one video owns all of its sidecars. Cyrillic text becomes the track title. |
+| Subs-only leftovers, where the video was deleted | `Bishounen Tanteidan/*.srt`, `Welcome to the NHK/*.jap.srt`, `[VCB-Studio] Paprika/*.srt` | Never link a sidecar that has no video. |
+| Files that are not episodes | `NC/` (creditless OP/ED), `Bonus/`, `BD menu/`, `Scan/`, `Special/`, `.unwanted/`, `fonts/`, `*.parts`, `Комментарий.txt` | Each needs its own role: extra, special, ignored, or font. |
+| The source folder gives the wrong media type | `Movies/Helluva.Boss.S01.WEBRip.1080p.NewStation/` (a series) | The source root is only a hint. The parsed name decides. |
+| Folder and file titles in different languages | `Series/Мир Дикого Запада. 3 сезон. 2020. BDRip. 1080p/Westworld.s03e01. Смилуйся, Господи.mkv` | Search with both titles, and use `ru-RU` for Cyrillic text. |
+| The same season in two releases | `Better.Call.Saul.S06.1080p.BDRip...` and `Better.Call.Saul.S06.WEBDL.1080p...` | Needs a rule for picking one release or keeping both (see section 9). |
+| Season given in words, numerals or roman numerals | `Love Live! 2nd Season`, `Re Zero ... III`, `Gochuumon wa Usagi Desuka 2 [TV-2]`, `Kaguya-sama S2` | For anime, the season comes from the AniList sequel chain. |
+| Specials and half-numbered episodes | `Shingeki no Kyojin - Final SP1`, `Slime ... Diablo Nikki - 00 (48.5)`, `Revue Starlight/Special/... - 13` | These go to Season 00 or to a separate AniList entry. |
+| Empty release | `Series/Westworld (Season 1) 1080p WEBRip/` | Skip it quietly. |
+
+### Filename parser spike
+
+Two parsers were tried on every video file in the sample: `anitomy-ng 1.0.10`
+(a Rust port of anitomy) and `hunch 2.1.0` (a Rust port of guessit). Both ran
+per folder with sibling context (`parse_together` and `hunch_with_context`).
+
+- **anitomy-ng got every sample right.** That covers years in brackets
+  (`Chou Kaguya-hime (2026)`, `NieR ... (2024)`), `2nd Season` read as S2,
+  `3rd Season` read as S3 with episode `48.5`, `Luminous Witches 01` read as
+  E1, `SP1` read as type SP, `Snatch.2000` read as year 2000, and every western
+  `S01E01`, `s01e01`, `S01.E01` and `[S01_E01]` form.
+- **hunch merged the year into the title** for `Snatch 2000`,
+  `Taxi Driver 2021` and `The Walking Dead 2019`. It missed the episode in
+  `Luminous Witches 01` and mangled `NieR - Automata Ver 1 1a`. It is better at
+  telling movie, episode and extra apart.
+- Decision: **anitomy-ng is the main parser** for all three media types. hunch
+  only gives the movie, episode or extra hint when anitomy has no episode
+  number. Both crates are pure Rust and contain no `unsafe` code.
+
+## 2. Goals and non-goals
+
+Goals:
+
+- Keep a Jellyfin tree up to date for anime, movies and shows. It holds
+  symlinks to the media and to every usable sidecar, and the metadata (NFO and
+  artwork) comes from AniList and TMDB.
+- React to inotify events. Media and sidecars can appear or disappear at any
+  time, including while a torrent is still downloading.
+- Fuzzy-match each release to a provider entry automatically. A low-confidence
+  match goes to a review queue and is never guessed into the library.
+- Be idempotent. The output is a pure function of the source files, the
+  matches, the metadata and the config. Rebuilding from scratch gives the same
+  tree.
+- Use existing libraries for parsing, inotify, HTTP caching, rate limiting,
+  XML, the database and string similarity.
+
+Non-goals for the first version:
+
+- Moving, renaming, transcoding or remuxing source files, or writing to the
+  source tree at all.
+- Downloading subtitles, or talking to the torrent client.
+- A web UI. Review and overrides go through the CLI and a TOML file.
+- Music, books and games.
+
+## 3. Architecture
+
+```
+          inotify (notify + debouncer)         startup / overflow full scan
+                       \                          /
+                        v                        v
+                 +------------- dirty-release queue -------------+
+                 |                                               |
+   scan  ->  parse  ->  classify  ->  match  ->  episode map  ->  sidecars
+   (fs)   (anitomy-ng) (kind, role) (AniList/TMDB) (seasons,      (assoc +
+                                     + overrides   specials)       naming)
+                                                                     |
+                         desired tree (pure)  <----------------------+
+                         symlinks + NFO + art
+                                  |
+                       reconcile vs manifest (store)
+                                  |
+                       output root (Jellyfin libraries)
+```
+
+The unit of work is a **release**: a top-level entry under a source root, which
+is a folder or a single file. A filesystem event marks its release dirty. Once
+the release has had no events for a settle window, the whole pipeline runs
+again for that release. Everything except reconcile is pure, so every stage
+can be tested from fixtures.
+
+## 4. Workspace layout
+
+The layout follows the bakasync conventions: `crates/<name>`, package
+`bakalibrary-<name>`, `mod.rs` folders, no `#[cfg(test)]` under `src/`, unit
+tests in `crates/<name>/tests/unit/`, and a 400-line soft cap per file.
+
+| Crate | Responsibility | Main libraries |
+| --- | --- | --- |
+| `schema` | Shared domain types: `MediaKind`, `FileRole`, `ParsedName`, `ProviderRef`, `EpisodeKey`, `MatchDecision`, `DesiredEntry`. Short-path re-exports are allowed here only. | `serde`, `time` |
+| `scan` | Walk a release. Classify files into video, subtitle, audio, font, extra, image or ignored. Apply ignore globs. Group files into releases. Snapshot size, mtime and inode. | `walkdir`, `globset` |
+| `parse` | Wrap the filename parsers. Normalise titles (NFKC, case folding, transliteration, stripping group tags and brackets). Extract season words and roman numerals. | `anitomy-ng`, `hunch`, `unicode-normalization`, `deunicode` |
+| `sidecar` | Link each sidecar to its video. Work out the language, flags and title. Produce a unique Jellyfin sidecar name. | `isolang`, `whatlang` (content sniffing), `regex` |
+| `providers` | AniList GraphQL client, TMDB client, the Fribb `anime-lists` ID crosswalk, and the shared HTTP stack. | `cynic`, `tmdb-api` or `tmdb-rs` (picked in a spike), `reqwest`, `reqwest-middleware`, `http-cache-reqwest`, `governor` |
+| `matcher` | Build search queries, score candidates, pick a winner with thresholds and a margin, resolve the season through relations and the crosswalk, map episodes, apply overrides. | `strsim` or `rapidfuzz` |
+| `layout` | Turn the matched releases into the desired output tree: folder and file names, NFO documents, artwork downloads. | `quick-xml` (serde), `sanitize-filename` |
+| `store` | All SQL. SQLite through SeaORM: releases, files, matches, metadata records, the manifest. Exposes test helpers behind a `test-helpers` feature. | `sea-orm` (sqlx-sqlite), `sea-orm-migration` |
+| `watch` | inotify watches on the source roots. Debounce and pair renames. Map paths to releases and feed the dirty queue. Detect queue overflow and schedule a rescan. | `notify` (inotify backend), `notify-debouncer-full` |
+| `sync` | Reconcile the desired tree with the manifest and the disk. Create, replace and remove symlinks atomically, write NFO and artwork atomically, prune empty folders. Supports a dry run. | `tempfile`, `std::os::unix::fs::symlink` |
+| `telemetry` | `tracing` setup, plus redaction helpers for API keys. | `tracing`, `tracing-subscriber` |
+| root `src/` | Binary: CLI, config loading, tokio runtime, wiring the pipeline together. | `clap`, `figment` (TOML + env), `tokio` |
+
+Deviation from bakasync: there is no Valkey. One process owns the state, and
+SQLite in WAL mode is enough. The rule "every SQL call lives in `store`" still
+holds.
+
+Tooling to copy from bakasync:
+
+- the workspace `[lints]` table and `clippy.toml`;
+- `scripts/check-layout.py` and its baseline;
+- `.pre-commit-config.yaml`, which runs fmt, clippy `-D warnings` and the
+  layout check;
+- `mise.toml` tasks: `test`, `layout`, and `gate` (`gate` runs only when the
+  user asks for it).
+
+## 5. Pipeline in detail
+
+### 5.1 Scan and classify
+
+- Source roots come from the config, each with a kind hint:
+
+  ```toml
+  [[source]]
+  path = "/data/media/Anime"
+  kind = "anime"
+
+  [[source]]
+  path = "/data/media/Movies"
+  kind = "auto"
+  default = "movie"
+
+  [[source]]
+  path = "/data/media/Series"
+  kind = "auto"
+  default = "show"
+  ```
+
+- File roles are decided by extension and by the folder path:
+  - video: `mkv mp4 m4v avi ts m2ts webm`
+  - subtitle: `ass ssa srt vtt sup`, and `sub` with `idx`
+  - audio: `mka ac3 eac3 dts thd flac aac mp3 opus`
+  - font: `ttf otf ttc`
+  - image and text: ignored
+- Default ignore globs, all configurable: `**/.unwanted/**`, `**/.*`,
+  `**/*.parts`, `**/*.!qB`, `**/BD menu/**`, `**/Scan/**`, `**/*sample*`.
+- Folder roles:
+  - `NC`, `Creditless`, `NCOP`, `NCED`, `Bonus`, `Extras` and `Menu` mark
+    extras;
+  - `Special`, `Specials`, `SP` and `OVA` mark specials;
+  - a folder whose name holds a language word or a group tag (`RUS Sound`,
+    `ENG Subs`, `Rus subs/[Wakaba-chan]`, `Subtitles`, `Audio`) holds sidecars.
+- Video files are trusted only when they are complete. A file still being
+  written (no close-after-write event since its last change, or a size that is
+  still changing between two stats) waits until the settle window ends.
+
+### 5.2 Parse
+
+- Run `anitomy_ng::parse_together` over all video stems in each folder.
+  Siblings sharpen the title. Run it on the release folder name as well.
+- The title candidates for a release are: the title invariant across its files,
+  the folder title, the folder title without its season suffix, and the
+  `A - B` splits (`Kaguya-sama wa Kokurasetai - Ultra Romantic` gives both the
+  full title and the base title).
+- Season hints: `S2`, `2nd Season`, roman numerals (`II`, `III`), `TV-2`,
+  `Season 1`, `3 сезон`. A small regex table handles these on top of the
+  anitomy output.
+- Kind:
+  - `anime` roots always use AniList.
+  - `auto` roots choose a series when episode numbers exist and a movie
+    otherwise. hunch breaks ties between movie, episode and extra.
+
+### 5.3 Match
+
+Each release gets candidates from its providers. Searches are cached per
+normalised query.
+
+- **Anime (AniList).** Search with `Page(media(search, type: ANIME))`. Pull
+  the romaji, english, native and synonym titles, plus format, episodes,
+  seasonYear, startDate, status and the relations (`SEQUEL`, `PREQUEL`,
+  `SIDE_STORY`, `SPECIAL`, `PARENT`).
+- **Movies and shows (TMDB).** Search with `search/movie` or `search/tv`, with
+  the year when it is known. Use `language=ru-RU` when the title is Cyrillic
+  (detected with `whatlang`) and `en-US` otherwise.
+- **Score** = the best similarity over every pair of (release title, provider
+  title), each normalised. Use token-set Jaro-Winkler and normalised
+  Levenshtein, and keep the higher of the two. Then adjust:
+  - plus for an exact year match, minus for a year that disagrees;
+  - plus when the format fits (movie against MOVIE; episodes against
+    TV/ONA/OVA);
+  - minus when the release's highest episode is above the entry's episode
+    count (unless the entry is still airing);
+  - plus when the season hint matches the entry's position in the sequel
+    chain.
+- **Accept** when the score is at or above `auto_threshold` (for example 0.85)
+  and leads the runner-up by `margin` (for example 0.08). Anything else goes to
+  the review queue, keeps its candidates, and is not linked.
+- **Anime season resolution.** When a release says "S2" or "III" and the best
+  title match is the franchise root, walk the `SEQUEL` chain over TV and ONA
+  entries to the Nth season.
+- **Crosswalk.** The Fribb `anime-lists` dataset (`anime-list-full.json`,
+  rebuilt daily) maps AniList IDs to TMDB tv or movie, TVDB, AniDB, MAL and
+  IMDb IDs, and gives the TMDB season number. It is downloaded with ETag
+  revalidation and indexed in memory.
+- **Overrides**, stored in `overrides.toml` and watched for changes. Each one
+  is keyed by a release path or a glob, and can set:
+  - the provider and ID (`anilist:12345`, `tmdb-tv:1396`, `tmdb-movie:603`);
+  - the kind;
+  - a season number and an episode offset;
+  - `ignore = true`.
+
+  An override always beats automatic matching. `bakalibrary review` lists the
+  queue, and `bakalibrary pin <release> <ref>` writes an override.
+
+### 5.4 Episode mapping
+
+- Shows: the parsed (season, episode) is used as it is. When a file has only a
+  season, the release folder's season fills it in (`Hannibal.S03`).
+- Anime: the parsed episode is relative to the matched AniList entry.
+  - Episodes above the entry's count try the entry's `SPECIAL`, `OVA` and
+    `SIDE_STORY` relations. `Wolf's Rain - 27..30` should map to the Wolf's
+    Rain OVA entry.
+  - If that fails, the episode goes to Season 00 in order.
+  - Episode `0`, half-numbered episodes (`48.5`), `SP` files and files in a
+    `Special` folder go to Season 00.
+  - Releases that use absolute numbering across seasons (episode 25 or more on
+    a season 2 entry) are shifted by the episode counts of the sequel chain.
+- Version tags (`01v2`) are dropped. When v1 and v2 of the same episode both
+  exist, the higher version wins.
+
+### 5.5 Sidecar association
+
+These rules run in order inside one release. The first rule that gives exactly
+one video wins.
+
+1. **Stem prefix.** The sidecar file name starts with a video's stem. The
+   longest stem wins. The rest of the name is the suffix.
+2. **Same stem in a subfolder.** The sidecar's stem, with its suffix taken
+   off, equals a video's stem. The sidecar may sit anywhere in the release.
+3. **Episode key.** The sidecar parses to the same (season, episode) as
+   exactly one video in the release.
+4. **Single video.** The release has exactly one main video (extras are not
+   counted). Every sidecar not yet matched belongs to it, except those in
+   extra folders.
+5. Anything still unmatched is recorded as an orphan, shown in `status`, and
+   not linked.
+
+The Jellyfin name for a sidecar is
+`<target stem>[.<title>].<lang>[.<flags>].<ext>`. Jellyfin reads `default`,
+`forced`/`foreign` and `sdh`/`cc`/`hi` as flags. Any other text becomes the
+track title.
+
+- **Language**, in order:
+  1. an ISO 639-1, 639-2 or 639-3 token in the suffix or the folder path
+     (`rus`, `eng`, `jpn`, `ukr`, `ru`);
+  2. a table of aliases (`RUS`, `Rus`, `jap`, `JPN`, `Русские`, `ENG`);
+  3. the language detected from the subtitle text (the first few kilobytes of
+     dialogue lines, using `whatlang`).
+
+  When none of these gives an answer, the language is left out.
+- **Flags.** `signs`, `надписи`, `forced` and `songs` set `forced`.
+  `sdh` and `cc` set `sdh`. A configurable language order picks one `default`
+  subtitle, for example `rus` full subs.
+- **Title.** Collect the dub or sub group and any remaining words. Group names
+  come from folder components such as `[AniDub]` and `Stan WarHammer & Nesitach`
+  and from suffix words such as `Amediateka`, `AVO Гаврилов` and `offset`.
+  Language and role words are dropped.
+- **Collisions.** When two sidecars of the same video end up with the same
+  name, the title is extended. If that is not enough, `#2`, `#3` and so on are
+  appended.
+- **Fonts.** Jellyfin does not read font folders next to external `.ass`
+  files. Fonts are collected but not linked in the first version
+  (see section 9).
+
+### 5.6 Output layout
+
+Output root, configurable, for example `/mnt/media/library`. It is on the same
+filesystem and is visible to Jellyfin at the same path.
+
+```
+/mnt/media/library/
+├── Anime/                                   # Jellyfin "Shows" library
+│   └── Kaguya-sama - Love Is War (2019) [tmdbid-<id>]/
+│       ├── tvshow.nfo  poster.jpg  fanart.jpg  banner.jpg
+│       ├── Season 02/
+│       │   ├── season.nfo  poster.jpg
+│       │   ├── Kaguya-sama - Love Is War S02E01.mkv  -> /data/media/Anime/[VCB-Studio] .../... S2 - 01 [...].mkv
+│       │   ├── Kaguya-sama - Love Is War S02E01.nfo
+│       │   ├── Kaguya-sama - Love Is War S02E01.rus.ass  -> .../RUS Subs/...ass
+│       │   └── Kaguya-sama - Love Is War S02E01.AniLibria.rus.mka -> .../RUS Sound/...mka
+│       ├── Season 00/ ...
+│       └── extras/  (NC OP/ED, bonus videos)
+├── Anime Movies/                            # Jellyfin "Movies" library
+│   └── Blame! (2017) [anilistid-<id>]/
+├── Movies/
+│   └── Tremors (1990) [tmdbid-<id>]/
+│       ├── movie.nfo  poster.jpg  fanart.jpg
+│       ├── Tremors (1990).mkv -> ...
+│       └── Tremors (1990).AVO Гаврилов.rus.dts -> ...
+└── Shows/
+    └── Westworld (2016) [tmdbid-<id>]/Season 03/Westworld S03E01.mkv -> ...
+```
+
+- Symlinks are absolute. An optional `path_map` rewrites the target prefix for
+  setups where Jellyfin sees the sources at a different path.
+- Media and sidecars are symlinks. NFO files and artwork are real files that
+  bakalibrary owns.
+- Anime grouping (see section 9 for the choice): when the crosswalk gives a
+  TMDB tv ID, AniList entries that share it become seasons of one show, using
+  the crosswalk's TMDB season numbers. Without a crosswalk entry, each AniList
+  entry is its own show, named by its preferred title with `[anilistid-N]`.
+- NFO contents:
+  - title, original title, sort title, plot, genres and tags, studios, year and
+    premiered, status, rating;
+  - `<uniqueid>` for `anilist`, `tmdb`, `tvdb`, `imdb`, `anidb` and `mal`;
+  - for episodes: title, plot, aired and thumbnail.
+
+  AniList has no per-episode data, so anime episode titles and plots come from
+  TMDB through the crosswalk. When there is no crosswalk entry, episodes get
+  numbers only.
+- Artwork:
+  - AniList: `coverImage.extraLarge` becomes the poster and `bannerImage` the
+    banner.
+  - TMDB: posters, backdrops, season posters and episode stills.
+- Metadata refresh: every 1 day for airing entries and every 14 days for
+  finished ones, plus `bakalibrary refresh <release>`.
+
+### 5.7 Reconcile
+
+- The manifest table records every output path bakalibrary created: the path,
+  its kind (dir, symlink, nfo or image), its target or content hash, and the
+  owning release. bakalibrary never deletes or overwrites a path that is not in
+  the manifest. If a foreign file is in the way, the conflict is logged and
+  that entry is skipped.
+- For each dirty release, the diff between desired and manifest becomes a list
+  of operations: create, retarget or remove.
+  - A symlink is written as a temporary name in the same folder, then renamed
+    into place (`symlinkat` followed by `renameat`).
+  - NFO and artwork go through `tempfile::NamedTempFile::persist`.
+  - Empty owned folders are pruned afterwards.
+- `--dry-run` prints the operation list and writes nothing.
+- A release that loses its last video loses every output entry it owned.
+  Metadata already in the store is kept, so a re-download links again without
+  calling the provider.
+- After a batch, the matching Jellyfin library can be refreshed (optional,
+  through the API with a key). Jellyfin's real-time monitor on the output root
+  usually picks up the changes without this.
+
+### 5.8 Watching
+
+- `notify::RecommendedWatcher` (the inotify backend), recursive, on each
+  source root, wrapped by `notify-debouncer-full`. The debouncer merges event
+  bursts, pairs `MOVED_FROM` and `MOVED_TO` into renames, and keeps a file-ID
+  cache.
+- Each event path is mapped to its release (the first component under the
+  root), and that release is marked dirty with a timestamp. A worker runs a
+  release once it has been quiet for `settle` (default 60 s). A file that
+  shows close-after-write runs at the next tick instead.
+- Any of the following triggers a full rescan: startup, a debouncer error, an
+  inotify queue overflow (notify's `Rescan` flag), and an optional periodic
+  safety-net timer (default 6 h). A full rescan only compares the snapshots
+  (size, mtime, inode) with the store and marks the changed releases dirty.
+- Renaming a release folder carries its match over. The files are matched to
+  their stored rows by inode and size, so a manual pin follows the release.
+- The watch limit is about one watch per folder. That is far below 524288.
+
+## 6. Data model (SQLite through SeaORM)
+
+| Table | Columns |
+| --- | --- |
+| `source_root` | id, path, kind_hint |
+| `release` | id, root_id, rel_path, state (`pending`, `matched`, `review`, `ignored`, `empty`), parsed (JSON), last_scan_at |
+| `file` | id, release_id, rel_path, inode, size, mtime, role, parsed (JSON), video_id (for sidecars), episode_key, sidecar_name |
+| `match` | release_id, provider, provider_id, kind, season, episode_offset, score, method (`auto` or `override`), candidates (JSON), decided_at |
+| `meta_record` | provider, provider_id, kind, payload (JSON), fetched_at, refresh_after |
+| `manifest` | path, entry_kind, target_or_hash, release_id |
+
+- The SeaORM `Model`s stay inside `store`. Other crates see domain records,
+  with the conversions written as entity methods.
+- Times are `time::OffsetDateTime`.
+- One migration per file under `crates/store/src/sql/migration/`.
+- HTTP response caching is handled by `http-cache-reqwest` with its disk
+  cache, not by our tables.
+
+## 7. Configuration
+
+The config is a TOML file loaded through `figment`. The API keys are only
+taken from the environment: `BAKALIBRARY_TMDB_TOKEN`, and optionally
+`BAKALIBRARY_JELLYFIN_API_KEY`.
+
+```toml
+output = "/mnt/media/library"
+state_dir = "/var/lib/bakalibrary"   # sqlite, http cache, anime-lists copy
+overrides = "/etc/bakalibrary/overrides.toml"
+settle_secs = 60
+rescan_hours = 6
+
+[matching]
+auto_threshold = 0.85
+margin = 0.08
+
+[naming]
+anime_title = "romaji"                # romaji | english | native
+metadata_language = "en-US"
+default_sub_langs = ["rus", "eng"]
+
+[[source]]
+path = "/data/media/Anime"
+kind = "anime"
+```
+
+## 8. Testing
+
+- **Golden corpus.** `crates/scan/tests/fixtures/sample-tree.txt` holds the real
+  path list (paths and sizes only, no media). A test helper builds an empty
+  tree from it in a temporary folder. Golden tests then check:
+  - the parser output for every video;
+  - the release grouping and the file roles;
+  - the sidecar association and the Jellyfin names: every Your Forma `.mka` is
+    linked to its episode, the Mentalist subs are linked by episode key, the
+    Tremors tracks all go to the one movie, and the Bishounen subs are orphans.
+- **Providers.** `wiremock` serves recorded AniList and TMDB responses for
+  each sample title. Live tests are `#[ignore]`d and run by hand to refresh
+  the recordings.
+- **Store.** Tests use a real SQLite file in a temporary folder. No in-memory
+  fakes.
+- **Sync and watch.** Integration tests in a temporary folder:
+  - create, rename and delete videos and sidecars, then check the symlinks and
+    the manifest after the settle window (set short in tests);
+  - check that foreign files in the output are never touched;
+  - check that an overflow rescan reaches the same state.
+- **End to end on media host**, with a dry run first. Run `bakalibrary plan` against
+  the real `/data/media` and review the operation list. Then apply it to
+  a scratch output root, point a test Jellyfin library at that root, and check
+  in Jellyfin that the external tracks and NFO metadata appear.
+
+## 9. Open decisions
+
+Each one has a recommendation. Answer them before the matching phase.
+
+1. **Anime grouping.** The recommendation is to group AniList entries into one
+   show per TMDB tv ID with TMDB season numbers (from the crosswalk), and fall
+   back to one show per AniList entry. The other option is always one show per
+   AniList entry, which is Shoko-like: simpler, but Kaguya-sama S1, S2 and S3
+   would be three shows.
+2. **Anime movies.** The recommendation is a separate `Anime Movies` folder for
+   its own Jellyfin movies library. The other option is to put them in
+   `Movies`.
+3. **Duplicate releases of the same episode or movie** (Better Call Saul S06
+   BDRip and WEB-DL). The recommendation is to link the best release only,
+   ranked by a configurable source and resolution order, and list the rest in
+   `status`. For movies, the other option is Jellyfin multi-version
+   (`Movie (Year) - BDRip.mkv`).
+4. **Metadata authority.** The recommendation is that bakalibrary writes full
+   NFOs and the Jellyfin libraries use only the NFO reader (remote metadata
+   fetchers off, so Jellyfin does not overwrite us). The other option is to
+   write only IDs (`<uniqueid>` and `[tmdbid-N]`) and let the Jellyfin
+   plugins fetch everything.
+5. **Title and metadata language** for anime and for western media: romaji or
+   English for anime, and `en-US` or `ru-RU` for TMDB.
+6. **Shokofin.** Replace the current Shokofin VFS Anime library, or run both
+   side by side while comparing.
+7. **Fonts for external ASS.** Leave them out (the recommendation for the
+   first version), or later copy the union of release fonts into Jellyfin's
+   fallback-font folder, accepting name clashes.
+8. **Output root path** (`/mnt/media/library` is proposed).
+
+## 10. Spikes to run before committing to the details
+
+- **Jellyfin sidecars through symlinks.** Check that Jellyfin finds
+  symlinked external `.mka`, `.dts` and `.ass` files whose targets live in
+  other folders. Check how it parses `Name.AVO Гаврилов.rus.dts` and
+  `Name.AniLibria.rus.forced.ass` (title, language, flags).
+- **NFO provider IDs.** Check that `<uniqueid type="anilist">` in an NFO gives
+  an AniList provider ID in Jellyfin, and that the installed AniList plugin
+  uses it. Check whether a folder tag `[anilistid-N]` is read.
+- **TMDB client.** Pick between `tmdb-api` (1.0.0-alpha.5) and `tmdb-rs`
+  (1.0.4, typed v3 and v4). The test is search, tv details with seasons,
+  episode details and images. If neither covers it cleanly, use a thin
+  `reqwest` client with `serde` types for those four endpoints only.
+- **AniList client.** Generate `cynic` types from the AniList schema
+  (introspection, committed as a file). Check one `Page` search and one
+  `Media` with relations. Budget 30 requests per minute (the current degraded
+  limit) with `governor`, and honour `Retry-After` on HTTP 429.
+- **inotify in the container.** On media host, a Docker bind mount of
+  `/data/media`, read-only, must deliver events while qBittorrent
+  writes. Measure the event rate during a download and the close-after-write
+  behaviour.
+- **Similarity scorer.** Run `strsim` and `rapidfuzz` over the sample titles
+  against real candidate lists, and tune the thresholds on that data.
+
+## 11. Phases
+
+The order is chosen so that useful output appears early, and the risky
+integration work comes after the offline core is proven against real data.
+
+1. **Skeleton.** Workspace, lints, clippy config, mise tasks, pre-commit,
+   the layout check, `telemetry`, config loading, `clap` subcommands as stubs.
+2. **Offline core.** `scan`, `parse` and `sidecar`, with golden tests on the
+   media host corpus. Command: `bakalibrary inspect <path>`, which prints releases,
+   roles, parsed keys and sidecar links. It needs no network.
+3. **Providers.** AniList client, TMDB client, the crosswalk loader, and the
+   HTTP stack (cache, rate limit, retry). Recorded fixtures.
+4. **Matcher.** Scoring, season resolution, episode mapping, overrides, the
+   review queue. Commands: `match --dry-run`, `review`, `pin`.
+5. **Layout and sync.** The desired tree, NFO and artwork, reconcile with the
+   manifest. Commands: `plan` (dry run) and `apply`. First real run is into a
+   scratch root on media host.
+6. **Daemon.** `watch`: debounced inotify, the settle window, the startup and
+   overflow rescans, metadata refresh timers.
+7. **Deployment.**
+   - A Docker image, built with cache mounts and pushed to the server
+     registry.
+   - A deploy tool stack on media host that mounts `/data/media` read-only, the
+     output root read-write, and the state folder.
+   - Jellyfin libraries `Anime`, `Anime Movies`, `Movies` and `Shows` pointed
+     at the output root.
+8. **Later.** Jellyfin refresh calls, fonts, a small review UI, and
+   integration with the torrent client for completion status.
