@@ -1,0 +1,11 @@
+/PLAN.md
+/target
+.env
+/.playwright-mcp
+/data
+
+# coverage data
+*.profraw
+
+# Local configuration (migrated from the old .env).
+config.toml

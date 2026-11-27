@@ -1,0 +1,40 @@
+# cargo-deny configuration. Run with `cargo deny check`. Settings not listed
+# here use cargo-deny's defaults.
+
+[advisories]
+ignore = [
+    # rsa 0.9.10 via openidconnect 4.1.0 (latest release, no fixed 0.9 line).
+    # The Marvin leak is in private-key operations; bakawatch only verifies
+    # OIDC signatures and never signs or decrypts with RSA.
+    { id = "RUSTSEC-2023-0071", reason = "rsa via openidconnect is verify-only in bakawatch; the leak is in private-key operations, and openidconnect 4.1.0 pins rsa 0.9 with no fix" },
+]
+
+[licenses]
+# bakawatch is GPL-3.0-only (see LICENSE). GPL-3.0-only is in the tree from the
+# yt-dlp fork's media-seek crate, so the project has to stay GPL-3.0-only.
+allow = [
+    "0BSD",
+    "Apache-2.0",
+    "BSD-1-Clause",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSL-1.0",
+    "CC0-1.0",
+    "CDLA-Permissive-2.0",
+    "GPL-3.0-only",
+    "ISC",
+    "LGPL-2.1-or-later",
+    "MIT",
+    "Unicode-3.0",
+    "Unlicense",
+    "Zlib",
+]
+
+[bans]
+multiple-versions = "warn"
+
+[sources]
+allow-git = [
+    "https://github.com/bakatrouble/yt-dlp",
+    "https://github.com/bakatrouble/ffprobe-rs",
+]
