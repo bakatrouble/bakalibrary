@@ -44,7 +44,7 @@ File types: `mkv` 660, `ass` 492, `srt` 322, `png` 309, `mka` 250, `nfo` 187,
 | Files that are not episodes | `NC/` (creditless OP/ED), `Bonus/`, `BD menu/`, `Scan/`, `Special/`, `.unwanted/`, `fonts/`, `*.parts`, `Комментарий.txt` | Each needs its own role: extra, special, ignored, or font. |
 | The source folder gives the wrong media type | `Movies/Helluva.Boss.S01.WEBRip.1080p.NewStation/` (a series) | The source root is only a hint. The parsed name decides. |
 | Folder and file titles in different languages | `Series/Мир Дикого Запада. 3 сезон. 2020. BDRip. 1080p/Westworld.s03e01. Смилуйся, Господи.mkv` | Search with both titles, and use `ru-RU` for Cyrillic text. |
-| The same season in two releases | `Better.Call.Saul.S06.1080p.BDRip...` and `Better.Call.Saul.S06.WEBDL.1080p...` | Needs a rule for picking one release or keeping both (see section 9). |
+| The same season in two releases | `Better.Call.Saul.S06.1080p.BDRip...` and `Better.Call.Saul.S06.WEBDL.1080p...` | The best release is linked and the others are listed (section 9). |
 | Season given in words, numerals or roman numerals | `Love Live! 2nd Season`, `Re Zero ... III`, `Gochuumon wa Usagi Desuka 2 [TV-2]`, `Kaguya-sama S2` | For anime, the season comes from the AniList sequel chain. |
 | Specials and half-numbered episodes | `Shingeki no Kyojin - Final SP1`, `Slime ... Diablo Nikki - 00 (48.5)`, `Revue Starlight/Special/... - 13` | These go to Season 00 or to a separate AniList entry. |
 | Empty release | `Series/Westworld (Season 1) 1080p WEBRip/` | Skip it quietly. |
@@ -146,7 +146,7 @@ tests in `crates/<name>/tests/unit/`, and a 400-line soft cap per file.
 | `sidecar` | Link each sidecar to its video. Work out the language, flags and title. Produce a unique Jellyfin sidecar name. | `isolang`, `whatlang` (content sniffing), `regex` |
 | `providers` | AniList GraphQL client, TMDB client, the Fribb `anime-lists` ID crosswalk, and the shared HTTP stack, including the proxy settings from the config (section 5.10). | `cynic`, `tmdb-api` or `tmdb-rs` (picked in a spike), `reqwest`, `reqwest-middleware`, `http-cache-reqwest`, `governor` |
 | `matcher` | Build search queries, score candidates, pick a winner with thresholds and a margin, resolve the season through relations and the crosswalk, map episodes, apply overrides. | `strsim` or `rapidfuzz` |
-| `layout` | Turn the matched releases into the desired output tree: folder and file names, NFO documents, artwork downloads. | `quick-xml` (serde), `sanitize-filename` |
+| `layout` | Turn the matched releases into the desired output tree: folder and file names, NFO documents, artwork downloads, the fallback-font folder. | `quick-xml` (serde), `sanitize-filename`, `ttf-parser`, `blake3` |
 | `store` | All SQL. SQLite through SeaORM: releases, files, matches, metadata records, the manifest. Exposes test helpers behind a `test-helpers` feature. | `sea-orm` (sqlx-sqlite), `sea-orm-migration` |
 | `watch` | inotify watches on the source roots. Debounce and pair renames. Map paths to releases and feed the dirty queue. Detect queue overflow and schedule a rescan. | `notify` (inotify backend), `notify-debouncer-full` |
 | `sync` | Reconcile the desired tree with the manifest and the disk. Create, replace and remove symlinks atomically, write NFO and artwork atomically, prune empty folders. Supports a dry run. | `tempfile`, `std::os::unix::fs::symlink` |
@@ -328,16 +328,17 @@ track title.
   name, the title is extended. If that is not enough, `#2`, `#3` and so on are
   appended.
 - **Fonts.** Jellyfin does not read font folders next to external `.ass`
-  files. Fonts are collected but not linked in the first version
-  (see section 9).
+  files. Fonts go into Jellyfin's fallback-font folder instead
+  (section 5.12).
 
 ### 5.6 Output layout
 
-Output root, configurable, for example `/mnt/media/library`. It is on the same
-filesystem and is visible to Jellyfin at the same path.
+The output root is configurable. On media host it is `/data/media/.library`.
+It is on the same filesystem and is visible to Jellyfin at the same path.
 
 ```
-/mnt/media/library/
+/data/media/.library/
+├── .fonts/                                  # Jellyfin fallback-font folder (5.12)
 ├── Anime/                                   # Jellyfin "Shows" library
 │   └── Kaguya-sama - Love Is War (2019) [tmdbid-<id>]/
 │       ├── tvshow.nfo  poster.jpg  fanart.jpg  banner.jpg
@@ -364,7 +365,7 @@ filesystem and is visible to Jellyfin at the same path.
   setups where Jellyfin sees the sources at a different path.
 - Media and sidecars are symlinks. NFO files and artwork are real files that
   bakalibrary owns.
-- Anime grouping (see section 9 for the choice): when the crosswalk gives a
+- Anime grouping (decided in section 9): when the crosswalk gives a
   TMDB tv ID, AniList entries that share it become seasons of one show, using
   the crosswalk's TMDB season numbers. Without a crosswalk entry, each AniList
   entry is its own show, named by its preferred title with `[anilistid-N]`.
@@ -614,6 +615,37 @@ torrent client.
 the list is still shown (it is useful on its own), but the actions are
 disabled, and the source mount can stay read-only.
 
+### 5.12 Fonts for external ASS subtitles
+
+Jellyfin's web player draws ASS subtitles in the browser. It uses the fonts
+attached to the MKV plus the server-wide fallback-font folder (Dashboard →
+Playback). Font folders next to external `.ass` files are not read, so the
+release fonts (50 `.ttf` files in the sample, under `fonts/`, `Fonts/` and
+`RUS Subs/fonts/`) are gathered into that one folder.
+
+- **Folder.** `<output>/.fonts/`, owned by bakalibrary and tracked in the
+  manifest like any other output. Jellyfin's fallback-font path is set to it,
+  with fallback fonts enabled.
+- **Entries.** Symlinks to the source font files, so no space is copied. The
+  link name is `<family>-<style>-<hash8>.<ext>`.
+  - The family and style names are read from the font's `name` table with the
+    `ttf-parser` crate.
+  - `hash8` is the first eight hex digits of the file's BLAKE3 hash, so two
+    different fonts that share a family name both stay, without clashes.
+  - Identical files (the same hash) from different releases become one entry,
+    which keeps a reference count of the releases that provide it.
+- **Lifetime.** An entry is removed when the last release that provides it
+  disappears. Fonts in `.ttc` collections are linked whole, named after their
+  first face.
+- **Optional filter.** With `fonts.only_referenced = true`, only fonts whose
+  family appears in the release's `.ass` files (the `Style:` lines and `\fn`
+  tags) are linked. This keeps the folder small when many releases ship large
+  font packs. It is off by default until the spike shows whether size matters.
+- **Risk** (spike in section 10): if the web player downloads every fallback
+  font before playback, a large folder slows down subtitle start. The spike
+  measures that with the sample's fonts and decides the `only_referenced`
+  default.
+
 ## 6. Data model (SQLite through SeaORM)
 
 | Table | Columns |
@@ -642,7 +674,7 @@ taken from the environment: `BAKALIBRARY_TMDB_TOKEN`, and optionally
 `BAKALIBRARY_JELLYFIN_API_KEY`.
 
 ```toml
-output = "/mnt/media/library"
+output = "/data/media/.library"
 state_dir = "/var/lib/bakalibrary"   # sqlite, http cache, anime-lists copy
 listen = "0.0.0.0:8790"               # web UI and API
 settle_secs = 60
@@ -671,7 +703,9 @@ margin = 0.08
 
 [naming]
 anime_title = "romaji"                # romaji | english | native
-metadata_language = "en-US"
+tmdb_title = "original"               # original | english
+metadata_language = "en-US"           # plots, episode titles
+release_rank = ["bdrip", "web-dl", "webrip", "hdtv", "dvdrip"]
 default_sub_langs = ["rus", "eng"]
 
 [[source]]
@@ -723,40 +757,51 @@ kind = "anime"
   a scratch output root, point a test Jellyfin library at that root, and check
   in Jellyfin that the external tracks and NFO metadata appear.
 
-## 9. Open decisions
+## 9. Decisions
 
-Each one has a recommendation. Answer them before the matching phase.
+These were decided by the user. The sections above follow them.
 
-1. **Anime grouping.** The recommendation is to group AniList entries into one
-   show per TMDB tv ID with TMDB season numbers (from the crosswalk), and fall
-   back to one show per AniList entry. The other option is always one show per
-   AniList entry, which is Shoko-like: simpler, but Kaguya-sama S1, S2 and S3
-   would be three shows.
-2. **Anime movies.** The recommendation is a separate `Anime Movies` folder for
-   its own Jellyfin movies library. The other option is to put them in
-   `Movies`.
-3. **Duplicate releases of the same episode or movie** (Better Call Saul S06
-   BDRip and WEB-DL). The recommendation is to link the best release only,
-   ranked by a configurable source and resolution order, and list the rest on
-   the Problems page, where one can be switched in. For movies, the other option is Jellyfin multi-version
-   (`Movie (Year) - BDRip.mkv`).
-4. **Metadata authority.** The recommendation is that bakalibrary writes full
-   NFOs and the Jellyfin libraries use only the NFO reader (remote metadata
-   fetchers off, so Jellyfin does not overwrite us). The other option is to
-   write only IDs (`<uniqueid>` and `[tmdbid-N]`) and let the Jellyfin
-   plugins fetch everything.
-5. **Title and metadata language** for anime and for western media: romaji or
-   English for anime, and `en-US` or `ru-RU` for TMDB.
-6. **Shokofin.** Replace the current Shokofin VFS Anime library, or run both
-   side by side while comparing.
-7. **Fonts for external ASS.** Leave them out (the recommendation for the
-   first version), or later copy the union of release fonts into Jellyfin's
-   fallback-font folder, accepting name clashes.
-8. **Output root path** (`/mnt/media/library` is proposed).
-9. **Web UI access.** The recommendation is no login in the app: it is served
-   only as `library.example.com` behind the existing reverse proxy and
-   its forward auth. The UI can change the library, so it must not be exposed
-   without that. The other option is OIDC login inside the app.
+1. **Anime grouping: group via TMDB.** When the crosswalk gives a TMDB tv ID,
+   the AniList entries that share it become seasons of one show, numbered with
+   the crosswalk's TMDB seasons. An entry without a crosswalk entry becomes its
+   own show, with `[anilistid-N]` in the folder name.
+2. **Anime movies: a separate `Anime Movies` library.**
+3. **Duplicate releases: link the best release only.** Releases are ranked by a
+   configurable order of source (BDRip > WEB-DL > HDTV ...), then resolution,
+   then version. The others are listed on the Problems page, where one can be
+   switched in as a per-release override.
+4. **Metadata authority: full NFO, Jellyfin fetchers off.** The new Jellyfin
+   libraries enable only the NFO metadata reader. All remote metadata and image
+   fetchers are off, and so are "save artwork into media folders" and the NFO
+   saver, so Jellyfin never writes into the output tree. bakalibrary writes
+   every NFO field and every image itself. Whether `<lockdata>` is needed is
+   part of the Jellyfin spike (section 10).
+5. **Titles: romaji for anime; original or English for TMDB media, set in the
+   config.**
+   - `naming.anime_title = "romaji"` (also `english` or `native`). When the
+     chosen title is missing, the next in the order romaji → english → native
+     is used.
+   - `naming.tmdb_title = "original"` or `"english"`. `original` uses TMDB's
+     `original_title` / `original_name`, so a Korean show keeps its Hangul
+     name. `english` uses the `en-US` title.
+   - The language for plots, episode titles and taglines is
+     `naming.metadata_language` (default `en-US`).
+   - The other titles always go into the NFO as `originaltitle` and
+     `sorttitle`, so Jellyfin search finds both.
+6. **Shokofin: side by side first.** The new tree gets its own Jellyfin
+   libraries, named `Anime (bakalibrary)` and `Anime Movies`. The Shokofin
+   `Anime` library stays until the user decides to switch. The current
+   `Movies` library, which points at the raw torrent folder, stays as well.
+7. **Fonts: collect into Jellyfin's fallback fonts** (section 5.12).
+8. **Output root: `/data/media/.library`.** It is hidden from the
+   scanner by the `**/.*` ignore rule, and it sits on the same mount as the
+   sources and the trash.
+9. **Web UI access: forward auth at the reverse proxy.** The app has no login
+   of its own. It listens only on the host's internal network, and the proxy
+   serves it as `library.example.com` with the existing forward auth
+   in front. When the proxy passes a user header, the app records the user
+   name on each action in the Activity log, for trash and override actions in
+   particular. It never uses that header for authorization.
 
 ## 10. Spikes to run before committing to the details
 
@@ -781,6 +826,16 @@ Each one has a recommendation. Answer them before the matching phase.
   `/data/media`, read-only, must deliver events while qBittorrent
   writes. Measure the event rate during a download and the close-after-write
   behaviour.
+- **NFO-only libraries.** With every remote fetcher off and only the NFO
+  reader on, check that Jellyfin takes all fields and local images from our
+  files, that a refresh rereads changed NFOs, and that it writes nothing into
+  the output tree. Check whether `<lockdata>true</lockdata>` is needed or does
+  harm.
+- **Fallback fonts.** Point Jellyfin's fallback-font folder at a folder of
+  symlinked sample fonts. Check that the web player renders an external
+  `.ass` file with a non-embedded font. Measure what it downloads before
+  playback (all fonts or only some) to set the `fonts.only_referenced`
+  default.
 - **Similarity scorer.** Run `strsim` and `rapidfuzz` over the sample titles
   against real candidate lists, and tune the thresholds on that data.
 
@@ -819,12 +874,18 @@ integration work comes after the offline core is proven against real data.
 8. **Deployment.**
    - A Docker image, built with cache mounts and pushed to the server
      registry.
-   - A deploy tool stack on media host that mounts `/data/media` (read-only, or
-     read-write when cleanup is enabled, as one bind mount that also holds
-     the trash folder), the
-     output root read-write, and the state folder.
-   - Jellyfin libraries `Anime`, `Anime Movies`, `Movies` and `Shows` pointed
-     at the output root.
-   - The web UI on a `*.home` host behind forward auth.
-9. **Later.** Jellyfin refresh calls, fonts, and integration with the torrent
-   client for completion status.
+   - A deploy tool stack on media host with these mounts:
+     - `/data/media` as one bind mount. It is read-only while cleanup is
+       off, with `/data/media/.library` bind-mounted read-write on top.
+       It is fully read-write once cleanup is enabled, because the trash
+       folder must be reachable by rename.
+     - the state folder.
+   - New Jellyfin libraries `Anime (bakalibrary)`, `Anime Movies`, `Movies`
+     and `Shows`, pointed at the output root with NFO-only metadata. They sit
+     beside the existing Shokofin `Anime` library and the raw `Movies`
+     library, which stay until the user switches over. Fallback fonts point
+     at `.library/.fonts`.
+   - The web UI as `library.example.com` behind the proxy's forward
+     auth.
+9. **Later.** Jellyfin refresh calls, and integration with the torrent client
+   for completion status.
