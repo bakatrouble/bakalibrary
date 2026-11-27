@@ -703,7 +703,8 @@ margin = 0.08
 
 [naming]
 anime_title = "romaji"                # romaji | english | native
-tmdb_title = "original"               # original | english
+anime_alt_title = "english"           # english | native -> <originaltitle>
+tmdb_title = "original"               # original | english; the other -> <originaltitle>
 metadata_language = "en-US"           # plots, episode titles
 release_rank = ["bdrip", "web-dl", "webrip", "hdtv", "dvdrip"]
 default_sub_langs = ["rus", "eng"]
@@ -786,8 +787,23 @@ These were decided by the user. The sections above follow them.
      name. `english` uses the `en-US` title.
    - The language for plots, episode titles and taglines is
      `naming.metadata_language` (default `en-US`).
-   - The other titles always go into the NFO as `originaltitle` and
-     `sorttitle`, so Jellyfin search finds both.
+   - **Alternative title.** The second title goes into the NFO's
+     `<originaltitle>`. Jellyfin's search matches the display name and
+     `OriginalTitle` and nothing else (checked in the Jellyfin source,
+     `Jellyfin.Server.Implementations/Item/BaseItemRepository.TranslateQuery.cs`),
+     so both titles are searchable and both show on the item page.
+     - TMDB media: `<title>` gets the `tmdb_title` choice and
+       `<originaltitle>` gets the other one. With `tmdb_title = "original"`,
+       a Korean show is titled in Hangul and is also found by its English
+       name. When the two titles are identical, `<originaltitle>` is left
+       out.
+     - Anime: `<title>` is romaji and `<originaltitle>` is
+       `naming.anime_alt_title` (`english` by default, or `native`).
+   - `<sorttitle>` is used only for sorting (the display title without a
+     leading article). It is never used for alternative titles, because it
+     does not affect search. A third title (for anime, the native one when
+     the alternative is English) has no searchable slot. It is written as a
+     `<tag>` so it is at least visible and filterable.
 6. **Shokofin: side by side first.** The new tree gets its own Jellyfin
    libraries, named `Anime (bakalibrary)` and `Anime Movies`. The Shokofin
    `Anime` library stays until the user decides to switch. The current
