@@ -84,6 +84,9 @@ Goals:
   tree.
 - Use existing libraries for parsing, inotify, HTTP caching, rate limiting,
   XML, the database and string similarity.
+- List the source folders that hold no video (subs or dubs left behind after
+  the video was deleted, empty releases), and let the user delete them from
+  the web UI (section 5.11).
 - Provide a web UI (Vue with Nuxt UI) as the main way to run the library. From
   it you can review and fix matches, see how every file and sidecar is linked,
   preview the output before it is written, and follow activity live
@@ -92,7 +95,9 @@ Goals:
 Non-goals for the first version:
 
 - Moving, renaming, transcoding or remuxing source files, or writing to the
-  source tree at all.
+  source tree. The one exception is the opt-in cleanup of video-less folders
+  (section 5.11), and even that only moves folders into a trash folder when
+  the user asks.
 - Downloading subtitles, or talking to the torrent client.
 - Music, books and games.
 
@@ -120,8 +125,9 @@ Non-goals for the first version:
         +---- events (SSE) ------------+
 ```
 
-The unit of work is a **release**: a top-level entry under a source root, which
-is a folder or a single file. A filesystem event marks its release dirty. Once
+The unit of work is a **release**: a top-level folder under a source root, or
+a loose video at the root together with the loose sidecars that share its stem
+(`Anime/The.Boy.and.the.Heron.2023...mkv` and its `.srt`). A filesystem event marks its release dirty. Once
 the release has had no events for a settle window, the whole pipeline runs
 again for that release. Everything except reconcile is pure, so every stage
 can be tested from fixtures.
@@ -447,7 +453,8 @@ Pages:
 | Releases | Search and filter by source root, state and kind. A release page shows its file tree with roles, parsed keys, the episode map, and each sidecar with its rule, language, flags and Jellyfin name. Files can be re-keyed and sidecars moved to another video by drag and drop, both saved as overrides. |
 | Output preview | The planned operations (create, retarget, remove) for one release or for everything, before they are applied. There is an apply button, and a dry-run toggle for the whole daemon. |
 | Library | The output tree as Jellyfin will see it: shows with seasons and movies, with artwork, NFO fields and links back to their releases. A refresh-metadata action. |
-| Problems | Orphan sidecars, conflicts with foreign files, provider errors, empty releases, and duplicate releases of the same episode or movie, each with a direct fix. |
+| Problems | Orphan sidecars, conflicts with foreign files, provider errors, and duplicate releases of the same episode or movie, each with a direct fix. |
+| Video-less folders | The cleanup list (section 5.11). Each row shows the folder, its size, the file count by role, when it last changed and why it qualifies. Rows can be expanded to show the file tree. Select several rows, then move them to trash after a confirmation dialog that lists every path and the total size. A Trash tab lists trashed folders with restore and delete-now actions and the purge date. |
 | Activity | The live event log, filterable by release and by kind. |
 | Settings | Read-only view of the config (secrets hidden), overrides export and import. |
 
@@ -463,6 +470,11 @@ API, all under `/api/`:
 - `GET /plan`, `POST /apply`
 - `GET /library`
 - `GET /problems`
+- `GET /cleanup` (the video-less folder list, each with a fingerprint)
+- `POST /cleanup/trash` (a list of paths with their fingerprints)
+- `GET /trash`
+- `POST /trash/{id}/restore`
+- `DELETE /trash/{id}`
 - `GET /stats`
 - `GET /events` (SSE)
 - `GET /config`
@@ -514,6 +526,94 @@ proxy and the optional Jellyfin calls.
   Rate limiting with `governor` and the metadata cache in `meta_record` do not
   depend on middleware, so they work with either choice.
 
+### 5.11 Cleanup of video-less folders
+
+The sample shows the need. Six release folders on media host have no video:
+
+- `Bishounen Tanteidan`, `Welcome to the NHK` and `[VCB-Studio] Paprika` hold
+  only subtitles;
+- `How.to.Sell.Drugs.Online.Fast.S01` and `S03` hold only `.srt` and `.nfo`
+  files;
+- `Westworld (Season 1) 1080p WEBRip` is empty.
+
+**What is listed.** Two kinds of rows:
+
+- A loose sidecar at a source root with no loose video of the same stem
+  (reason `loose sidecar`). Unknown loose files such as `Movies/cert.pem` are
+  shown but can never be selected.
+- A release folder (a top-level folder under a source root) for which all of
+  the following hold:
+  - it has no file with the video role after the ignore rules. Extras count
+    as videos, so a folder with only `NC/` videos is not listed;
+  - it has no partial-download markers (`*.parts`, `*.!qB`, or files that are
+    still growing);
+  - it has had no filesystem event for `cleanup.min_age` (default 24 h), so a
+    torrent that has written only its subtitles so far is not offered;
+  - no override marks it `keep`.
+
+Each row carries a reason:
+
+- `empty`;
+- `sidecars only`: subtitles, audio, fonts, and the release's own `.nfo` or
+  images;
+- `ignored files only`.
+
+Each row also carries a fingerprint: a hash of every path, size and mtime
+under it.
+
+Subfolders inside a release that still has videos are never offered. Removing
+those is not the same feature, and a stray `RUS Sound/` folder is linked
+anyway.
+
+**Delete means trash.**
+
+- The action moves the folder into `cleanup.trash_dir` with one `rename`, so
+  the trash must be reachable by `rename` from every source root. A matching
+  `st_dev` is not enough: inside a container, two bind mounts of the same
+  filesystem still fail with `EXDEV`. The default is
+  `/data/media/.bakalibrary-trash`, inside the same mount as the source
+  roots and hidden from the scanner by the `**/.*` ignore. On media host,
+  `/mnt/media` and `/data/media` are the same device and not separate
+  btrfs subvolumes (checked). At startup, a probe folder is renamed from each
+  source root into the trash and back. If that fails, cleanup is turned off
+  with an error.
+- Each trashed folder is recorded with its original path, size and the time it
+  was trashed.
+- Restore moves it back, unless something now exists at the original path.
+- The trash is purged after `cleanup.purge_after` (default 30 days). There is
+  also a per-item "delete now", which needs its own confirmation.
+- Permanent removal uses `std::fs::remove_dir_all`, which does not follow
+  symlinks out of the folder.
+- A trash folder is used instead of the freedesktop trash (the `trash` crate)
+  because the service runs in a container under a service uid. The
+  freedesktop per-user top-dir trash would put the files in a place that
+  user's desktop never shows.
+
+**Safety checks at the moment of the action**, in the engine and not in the
+API:
+
+1. The path must be a direct child of a configured source root. It is
+   resolved without following symlinks, and anything containing `..` or a
+   symlink at the top is refused.
+2. The release is rescanned and compared with the fingerprint the UI showed.
+   If anything changed, for example a video arrived, that folder is refused
+   and the list is refreshed. The other folders go ahead.
+3. The conditions above (no video, no markers, quiet for `min_age`) are
+   checked again.
+
+Each action is logged as an event with its paths and sizes. The release's
+output entries are removed through the normal reconcile, triggered by the
+watcher's events.
+
+**Torrent client caveat.** If the torrent is still loaded in qBittorrent, it
+will report missing files. The UI says so in the confirmation dialog. Removing
+the torrent from the client as well is left to the later integration with the
+torrent client.
+
+**Opt-in.** Cleanup is off unless `cleanup.enabled = true`. When it is off,
+the list is still shown (it is useful on its own), but the actions are
+disabled, and the source mount can stay read-only.
+
 ## 6. Data model (SQLite through SeaORM)
 
 | Table | Columns |
@@ -526,6 +626,7 @@ proxy and the optional Jellyfin calls.
 | `manifest` | path, entry_kind, target_or_hash, release_id |
 | `override` | id, key (release path or glob), payload (JSON: ref, kind, season, offset, file keys, sidecar moves, ignore), updated_at |
 | `event` | id, at, kind, release_id, payload (JSON). Kept for a bounded period and backs the Activity page. |
+| `trash_item` | id, source_root_id, original_rel_path, trash_path, size, file_count, reason, trashed_at, purge_after, state (`trashed`, `restored`, `purged`) |
 
 - The SeaORM `Model`s stay inside `store`. Other crates see domain records,
   with the conversions written as entity methods.
@@ -546,6 +647,12 @@ state_dir = "/var/lib/bakalibrary"   # sqlite, http cache, anime-lists copy
 listen = "0.0.0.0:8790"               # web UI and API
 settle_secs = 60
 rescan_hours = 6
+
+[cleanup]
+enabled = false                         # true needs a read-write source mount
+trash_dir = "/data/media/.bakalibrary-trash"   # same mount as the sources
+min_age_hours = 24
+purge_after_days = 30
 
 [http]
 proxy = "socks5h://proxy.example:1080"   # or set BAKALIBRARY_HTTP_PROXY
@@ -590,6 +697,20 @@ kind = "anime"
   that the request arrived there in absolute form. Further tests check that
   `no_proxy` and `"none"` bypass it, that a per-provider value wins, and that
   credentials never appear in the log output.
+- **Cleanup.** Built on the golden corpus tree:
+  - the list holds exactly these six folders, with the right reasons:
+    `Bishounen Tanteidan`, `Welcome to the NHK`, `[VCB-Studio] Paprika`,
+    `How.to.Sell.Drugs.Online.Fast.S01` and `S03` (srt and nfo only), and
+    `Westworld (Season 1)` (empty);
+  - `The.Boy.and.the.Heron...srt` is not listed, because its loose `.mkv`
+    sits beside it;
+  - the hidden `.parts` file and `cert.pem`/`key.pem` are never selectable;
+  - trash and restore round-trip;
+  - a video added after listing makes the action refuse that folder;
+  - paths outside a root, `..`, and a symlink at the top are refused;
+  - a trash folder that the startup rename probe cannot reach turns cleanup
+    off;
+  - purge removes only items past their date.
 - **Store.** Tests use a real SQLite file in a temporary folder. No in-memory
   fakes.
 - **Sync and watch.** Integration tests in a temporary folder:
@@ -689,15 +810,18 @@ integration work comes after the offline core is proven against real data.
      embedded through `axum-vite-spa-bundle`.
    - `web/` scaffold copied from bakasync's tooling: Vite, Nuxt UI, Biome,
      ESLint, vitest, and the generated client.
-   - Pages are built in the order Review queue → Releases → Problems → Output
-     preview → Dashboard → Library → Activity → Settings. Review and Releases
+   - Pages are built in the order Review queue → Releases → Problems →
+     Video-less folders → Output preview → Dashboard → Library → Activity →
+     Settings. The cleanup engine (5.11) lands with its page. Review and Releases
      come first because they replace the CLI flow from phase 4.
    - The API can start earlier, right after phase 4, if review through the CLI
      turns out to be painful on the real corpus.
 8. **Deployment.**
    - A Docker image, built with cache mounts and pushed to the server
      registry.
-   - A deploy tool stack on media host that mounts `/data/media` read-only, the
+   - A deploy tool stack on media host that mounts `/data/media` (read-only, or
+     read-write when cleanup is enabled, as one bind mount that also holds
+     the trash folder), the
      output root read-write, and the state folder.
    - Jellyfin libraries `Anime`, `Anime Movies`, `Movies` and `Shows` pointed
      at the output root.
