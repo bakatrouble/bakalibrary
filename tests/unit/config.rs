@@ -3,6 +3,7 @@ use std::path::{Path, PathBuf};
 use bakalibrary::config::{
     self, AnimeTitle, Config, ConfigError, MatchingConfig, SourceKind, TmdbTitle,
 };
+use bakalibrary_providers::http::{Provider, ProxySetting};
 
 fn load_toml(toml: &str) -> config::Loaded {
     let dir = tempfile::tempdir().unwrap();
@@ -26,7 +27,10 @@ fn defaults_match_the_plan() {
     assert_eq!(config.listen.to_string(), "0.0.0.0:8790");
     assert_eq!(config.settle_secs, 60);
     assert_eq!(config.rescan_hours, 6);
+    assert_eq!(config.http.connect_timeout_secs, 10);
     assert_eq!(config.http.timeout_secs, 30);
+    assert_eq!(config.http.retries, 2);
+    assert!(config.http.user_agent.starts_with("bakalibrary/"));
     assert!((config.matching.auto_threshold - 0.85).abs() < 1e-12);
     assert!((config.matching.margin - 0.08).abs() < 1e-12);
     assert!(config.source.is_empty());
@@ -59,6 +63,7 @@ enabled = true
 [http]
 proxy = "socks5h://proxy.example:1080"
 no_proxy = ["localhost"]
+
 
 [http.tmdb]
 proxy = "none"
@@ -108,12 +113,18 @@ fn environment_overrides_the_file() {
         "BAKALIBRARY_CLEANUP_ENABLED" => Some("yes".to_owned()),
         "BAKALIBRARY_NAMING_ANIME_TITLE" => Some("english".to_owned()),
         "BAKALIBRARY_HTTP_NO_PROXY" => Some("localhost, 127.0.0.1".to_owned()),
+        "BAKALIBRARY_HTTP_CONNECT_TIMEOUT_SECS" => Some("4".to_owned()),
+        "BAKALIBRARY_HTTP_USER_AGENT" => Some("env-agent/2".to_owned()),
+        "BAKALIBRARY_HTTP_RETRIES" => Some("5".to_owned()),
         _ => None,
     })
     .unwrap();
     assert_eq!(loaded.config.settle_secs, 7);
     assert!(loaded.config.cleanup.enabled);
     assert_eq!(loaded.config.naming.anime_title, AnimeTitle::English);
+    assert_eq!(loaded.config.http.connect_timeout_secs, 4);
+    assert_eq!(loaded.config.http.user_agent, "env-agent/2");
+    assert_eq!(loaded.config.http.retries, 5);
     assert_eq!(
         loaded.config.http.no_proxy,
         vec!["localhost".to_owned(), "127.0.0.1".to_owned()]
@@ -196,6 +207,180 @@ proxy = "socks5h://user:hunter2@proxy.example:1080"
     );
     assert!(!summary.contains("hunter2"), "{summary}");
     assert!(!summary.contains("user:"), "{summary}");
+}
+
+#[test]
+fn http_settings_follow_the_config() {
+    let loaded = load_toml(
+        r#"
+[http]
+proxy = "http://global.example:3128"
+no_proxy = ["localhost", ".home.example"]
+connect_timeout_secs = 4
+timeout_secs = 12
+user_agent = "bakalibrary-test/2"
+retries = 3
+
+[http.anilist]
+proxy = "socks5h://anilist.example:1080"
+
+[http.jellyfin]
+proxy = "none"
+"#,
+    );
+    let settings = loaded.config.http.settings();
+    assert_eq!(loaded.config.http.connect_timeout_secs, 4);
+    assert_eq!(loaded.config.http.timeout_secs, 12);
+    assert_eq!(loaded.config.http.user_agent, "bakalibrary-test/2");
+    assert_eq!(loaded.config.http.retries, 3);
+    assert_eq!(settings.connect_timeout_secs, 4);
+    assert_eq!(settings.timeout_secs, 12);
+    assert_eq!(settings.user_agent, "bakalibrary-test/2");
+    assert_eq!(settings.retries, 3);
+    assert_eq!(
+        settings.proxy_for(Provider::Anilist),
+        ProxySetting::Url("socks5h://anilist.example:1080")
+    );
+    assert_eq!(
+        settings.proxy_for(Provider::Tmdb),
+        ProxySetting::Url("http://global.example:3128")
+    );
+    assert_eq!(settings.proxy_for(Provider::Jellyfin), ProxySetting::Direct);
+    assert_eq!(
+        settings.proxy_for(Provider::Images),
+        ProxySetting::Url("http://global.example:3128")
+    );
+}
+
+#[test]
+fn summary_redacts_provider_override_credentials() {
+    let loaded = load_toml(
+        r#"
+[http]
+proxy = "http://global.example:3128"
+
+[http.anilist]
+proxy = "http://user:hunter2@anilist-proxy.example:8080"
+"#,
+    );
+    let summary = loaded.config.summary();
+    assert!(
+        summary.contains("http://***@anilist-proxy.example:8080"),
+        "{summary}"
+    );
+    assert!(!summary.contains("hunter2"), "{summary}");
+    assert!(!summary.contains("user:"), "{summary}");
+
+    let debug = format!("{:?}", loaded.config);
+    assert!(!debug.contains("hunter2"), "{debug}");
+    assert!(!debug.contains("user:"), "{debug}");
+}
+
+#[test]
+fn a_blank_provider_proxy_inherits_the_global_proxy_from_the_file() {
+    let loaded = load_toml(
+        r#"
+[http]
+proxy = "http://global.example:3128"
+
+[http.tmdb]
+proxy = ""
+"#,
+    );
+    assert_eq!(
+        loaded.config.http.settings().proxy_for(Provider::Tmdb),
+        ProxySetting::Url("http://global.example:3128")
+    );
+}
+
+#[test]
+fn a_blank_provider_proxy_inherits_the_global_proxy_from_the_environment() {
+    let loaded = load_vars(&[
+        ("BAKALIBRARY_HTTP_PROXY", "http://global.example:3128"),
+        ("BAKALIBRARY_HTTP_TMDB_PROXY", ""),
+    ])
+    .unwrap();
+    assert_eq!(
+        loaded.config.http.settings().proxy_for(Provider::Tmdb),
+        ProxySetting::Url("http://global.example:3128")
+    );
+}
+
+#[test]
+fn an_unsupported_proxy_scheme_is_rejected_before_the_summary_is_logged() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("config.toml");
+    std::fs::write(
+        &path,
+        "[http]\nproxy = \"ftp://user:hunter2@leaky.example:21\"\n",
+    )
+    .unwrap();
+    let err = config::load_with(Some(&path), |_| None).unwrap_err();
+    let message = err.to_string();
+    assert!(message.contains("unsupported scheme"), "{message}");
+    assert!(!message.contains("hunter2"), "{message}");
+    assert!(!message.contains("user:"), "{message}");
+}
+
+#[test]
+fn an_unsupported_proxy_scheme_is_redacted_in_a_rendered_summary() {
+    let config = Config {
+        http: config::HttpConfig {
+            proxy: Some("ftp://user:hunter2@leaky.example:21".to_owned()),
+            ..config::HttpConfig::default()
+        },
+        ..Config::default()
+    };
+    let summary = config.summary();
+    assert!(summary.contains("ftp://***@leaky.example"), "{summary}");
+    assert!(!summary.contains("hunter2"), "{summary}");
+    assert!(!summary.contains("user:"), "{summary}");
+
+    let debug = format!("{config:?}");
+    assert!(!debug.contains("hunter2"), "{debug}");
+    assert!(!debug.contains("user:"), "{debug}");
+}
+
+#[test]
+fn environment_proxy_credentials_are_redacted() {
+    let loaded = load_vars(&[(
+        "BAKALIBRARY_HTTP_PROXY",
+        "http://user:envsecret@env-proxy.example:3128",
+    )])
+    .unwrap();
+    assert_eq!(
+        loaded.config.http.proxy.as_deref(),
+        Some("http://user:envsecret@env-proxy.example:3128")
+    );
+    let summary = loaded.config.summary();
+    assert!(
+        summary.contains("http://***@env-proxy.example:3128"),
+        "{summary}"
+    );
+    assert!(!summary.contains("envsecret"), "{summary}");
+    assert!(!summary.contains("user:"), "{summary}");
+}
+
+#[test]
+fn validate_rejects_an_empty_user_agent() {
+    let config = Config {
+        http: config::HttpConfig {
+            user_agent: "  ".to_owned(),
+            ..config::HttpConfig::default()
+        },
+        ..Config::default()
+    };
+    let err = config.validate().unwrap_err();
+    assert!(
+        matches!(
+            err,
+            ConfigError::Invalid {
+                key: "http.user_agent",
+                ..
+            }
+        ),
+        "{err}"
+    );
 }
 
 #[test]

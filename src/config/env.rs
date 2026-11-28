@@ -49,8 +49,23 @@ const KEYS: &[(&str, &str, ValueKind)] = &[
         ValueKind::StringList,
     ),
     (
+        "BAKALIBRARY_HTTP_CONNECT_TIMEOUT_SECS",
+        "http.connect_timeout_secs",
+        ValueKind::Integer,
+    ),
+    (
         "BAKALIBRARY_HTTP_TIMEOUT_SECS",
         "http.timeout_secs",
+        ValueKind::Integer,
+    ),
+    (
+        "BAKALIBRARY_HTTP_USER_AGENT",
+        "http.user_agent",
+        ValueKind::String,
+    ),
+    (
+        "BAKALIBRARY_HTTP_RETRIES",
+        "http.retries",
         ValueKind::Integer,
     ),
     (

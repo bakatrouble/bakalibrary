@@ -19,6 +19,7 @@
 //! and masked proxy URLs only.
 
 mod env;
+mod http;
 mod loader;
 mod naming;
 mod secrets;
@@ -28,9 +29,9 @@ use std::net::{Ipv4Addr, SocketAddr};
 use std::path::PathBuf;
 
 use bakalibrary_telemetry::config::TelemetryConfig;
-use bakalibrary_telemetry::redact::redact_url;
 use serde::{Deserialize, Serialize};
 
+pub use http::{HttpConfig, ProviderHttp};
 pub use loader::{DEFAULT_CONFIG_FILE, load, load_with};
 pub use naming::{AnimeAltTitle, AnimeTitle, NamingConfig, TmdbTitle};
 pub use secrets::Secrets;
@@ -105,50 +106,6 @@ impl Default for CleanupConfig {
             purge_after_days: 30,
         }
     }
-}
-
-/// Outbound HTTP: one global proxy plus a per-provider override.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-#[serde(default)]
-pub struct HttpConfig {
-    /// Proxy URL used for every scheme.
-    pub proxy: Option<String>,
-    /// Hosts and domains that skip the proxy.
-    pub no_proxy: Vec<String>,
-    /// Connect and request timeout, in seconds.
-    pub timeout_secs: u64,
-    /// AniList override (`[http.anilist]`).
-    pub anilist: ProviderHttp,
-    /// TMDB override (`[http.tmdb]`).
-    pub tmdb: ProviderHttp,
-    /// Jellyfin override (`[http.jellyfin]`).
-    pub jellyfin: ProviderHttp,
-}
-
-impl Default for HttpConfig {
-    fn default() -> Self {
-        Self {
-            proxy: None,
-            no_proxy: vec![
-                "localhost".to_owned(),
-                "127.0.0.1".to_owned(),
-                "::1".to_owned(),
-            ],
-            timeout_secs: 30,
-            anilist: ProviderHttp::default(),
-            tmdb: ProviderHttp::default(),
-            jellyfin: ProviderHttp::default(),
-        }
-    }
-}
-
-/// One provider's proxy override. `proxy = "none"` forces a direct
-/// connection; an unset value uses the global proxy.
-#[derive(Debug, Clone, Default, Deserialize, Serialize)]
-#[serde(default)]
-pub struct ProviderHttp {
-    /// Proxy URL for this provider only.
-    pub proxy: Option<String>,
 }
 
 /// Matching thresholds.
@@ -241,7 +198,15 @@ impl Config {
         require_not_empty("state_dir", &self.state_dir)?;
         require_at_least_one("rescan_hours", self.rescan_hours)?;
         require_at_least_one("cleanup.purge_after_days", self.cleanup.purge_after_days)?;
+        require_at_least_one("http.connect_timeout_secs", self.http.connect_timeout_secs)?;
         require_at_least_one("http.timeout_secs", self.http.timeout_secs)?;
+        if self.http.user_agent.trim().is_empty() {
+            return Err(ConfigError::Invalid {
+                key: "http.user_agent",
+                reason: "must not be empty".to_owned(),
+            });
+        }
+        self.http.validate_proxies()?;
         require_range("matching.auto_threshold", self.matching.auto_threshold)?;
         require_range("matching.margin", self.matching.margin)?;
         for (index, source) in self.source.iter().enumerate() {
@@ -259,16 +224,10 @@ impl Config {
     /// its host and loses its credentials; the sources are counted.
     #[must_use]
     pub fn summary(&self) -> String {
-        let proxy = self
-            .http
-            .proxy
-            .as_deref()
-            .map_or_else(|| "unset".to_owned(), redact_url);
         format!(
             "output={} state_dir={} listen={} settle_secs={} rescan_hours={} sources={} \
              cleanup={{enabled:{}, min_age_hours:{}, purge_after_days:{}}} \
-             http={{proxy:{}, no_proxy:{:?}, timeout_secs:{}}} \
-             matching={{auto_threshold:{}, margin:{}}} log_filter={:?}",
+             http={{{}}} matching={{auto_threshold:{}, margin:{}}} log_filter={:?}",
             self.output.display(),
             self.state_dir.display(),
             self.listen,
@@ -278,9 +237,7 @@ impl Config {
             self.cleanup.enabled,
             self.cleanup.min_age_hours,
             self.cleanup.purge_after_days,
-            proxy,
-            self.http.no_proxy,
-            self.http.timeout_secs,
+            self.http.settings().summary(),
             self.matching.auto_threshold,
             self.matching.margin,
             self.telemetry.log_directive(),
