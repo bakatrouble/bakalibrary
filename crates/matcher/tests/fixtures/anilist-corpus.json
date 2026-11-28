@@ -1,0 +1,2260 @@
+{
+ "queries": [
+  {
+   "expected": {
+    "outcome": "accepted",
+    "provider_id": "113428",
+    "score": 1.0,
+    "top_is_wrong": false
+   },
+   "hits": [
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 12,
+     "format": "TV",
+     "id": 113428,
+     "seasonYear": 2021,
+     "status": "FINISHED",
+     "synonyms": [
+      "Bishounen Series",
+      "PBDC",
+      "美少年侦探团",
+      "ขบวนการนักสืบหนุ่มรูปงาม"
+     ],
+     "title": {
+      "english": "Pretty Boy Detective Club",
+      "native": "美少年探偵団",
+      "romaji": "Bishounen Tanteidan"
+     }
+    }
+   ],
+   "release": "Anime/Bishounen Tanteidan",
+   "signals": {
+    "kind": null,
+    "last_episode": null,
+    "season": null,
+    "titles": [
+     "bishounen tanteidan"
+    ],
+    "year": null
+   }
+  },
+  {
+   "expected": {
+    "outcome": "review",
+    "provider_id": "21498",
+    "score": 1.0,
+    "top_is_wrong": false
+   },
+   "hits": [
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 1,
+     "format": "MOVIE",
+     "id": 21498,
+     "seasonYear": 2017,
+     "status": "FINISHED",
+     "synonyms": [
+      "ブラム!"
+     ],
+     "title": {
+      "english": "BLAME!",
+      "native": "BLAME!",
+      "romaji": "BLAME!"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 1,
+     "format": "MOVIE",
+     "id": 99839,
+     "seasonYear": null,
+     "status": "NOT_YET_RELEASED",
+     "synonyms": [
+      "Blame!: Tanmatsu Ikou Toshi",
+      "Blame! Movie 2"
+     ],
+     "title": {
+      "english": null,
+      "native": "BLAME! 2",
+      "romaji": "BLAME! 2"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 1,
+     "format": "SPECIAL",
+     "id": 3429,
+     "seasonYear": 2003,
+     "status": "FINISHED",
+     "synonyms": [
+      "Blame! Extra Log: Collapsed Data"
+     ],
+     "title": {
+      "english": null,
+      "native": "BLAME! Special",
+      "romaji": "BLAME! Special"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 2,
+     "format": "OVA",
+     "id": 3430,
+     "seasonYear": 2007,
+     "status": "FINISHED",
+     "synonyms": [],
+     "title": {
+      "english": null,
+      "native": "BLAME! PROLOGUE",
+      "romaji": "BLAME! PROLOGUE"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 6,
+     "format": "ONA",
+     "id": 1055,
+     "seasonYear": 2003,
+     "status": "FINISHED",
+     "synonyms": [],
+     "title": {
+      "english": null,
+      "native": "BLAME! Ver.0.11",
+      "romaji": "BLAME! Ver.0.11"
+     }
+    }
+   ],
+   "release": "Anime/Blame! (Movie) [BDRip 1920x804 x264 FLAC]",
+   "signals": {
+    "kind": "movie",
+    "last_episode": null,
+    "season": null,
+    "titles": [
+     "blame"
+    ],
+    "year": null
+   }
+  },
+  {
+   "expected": {
+    "outcome": "review",
+    "provider_id": "201903",
+    "score": 0.99,
+    "top_is_wrong": false
+   },
+   "hits": [
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 1,
+     "format": "ONA",
+     "id": 201903,
+     "seasonYear": 2026,
+     "status": "FINISHED",
+     "synonyms": [
+      "La princesa Kaguya del cosmos",
+      "‫كاغويا أميرة الفضاء!",
+      "超时空辉耀姬！",
+      "Kaguya, princesse cosmique",
+      "Κοσμική Πριγκίπισσα Καγκούγια!",
+      "초(超) 가구야 공주!",
+      "Kaguya: A Princesa Espacial",
+      "Cosmica prințesă Kaguya!",
+      "เจ้าหญิงกระบอกไม้ไผ่ ในโลกเมตาเวิร์ส",
+      "Космическая принцесса Кагуя!",
+      "CPK",
+      "הנסיכה הקוסמית קאגויה",
+      "Kaguya – Công chúa vũ trụ!"
+     ],
+     "title": {
+      "english": "Cosmic Princess Kaguya!",
+      "native": "超かぐや姫！",
+      "romaji": "Chou Kaguya-hime!"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 1,
+     "format": "MUSIC",
+     "id": 207083,
+     "seasonYear": null,
+     "status": "FINISHED",
+     "synonyms": [
+      "ray CPK Ver."
+     ],
+     "title": {
+      "english": "ray (Cosmic Princess Kaguya! Version)",
+      "native": "ray 超かぐや姫！Version",
+      "romaji": "ray Chou Kaguya-hime! Version"
+     }
+    }
+   ],
+   "release": "Anime/Chou Kaguya-hime [WEB-DL 1080p]",
+   "signals": {
+    "kind": "movie",
+    "last_episode": null,
+    "season": null,
+    "titles": [
+     "chou kaguya hime"
+    ],
+    "year": 2026
+   }
+  },
+  {
+   "expected": {
+    "outcome": "accepted",
+    "provider_id": "181841",
+    "score": 1.0,
+    "top_is_wrong": false
+   },
+   "hits": [
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 13,
+     "format": "TV",
+     "id": 181841,
+     "seasonYear": 2025,
+     "status": "FINISHED",
+     "synonyms": [],
+     "title": {
+      "english": "CITY THE ANIMATION",
+      "native": "CITY THE ANIMATION",
+      "romaji": "CITY THE ANIMATION"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 1,
+     "format": "ONA",
+     "id": 101082,
+     "seasonYear": 2017,
+     "status": "FINISHED",
+     "synonyms": [
+      "Fussa City Promotion Animation"
+     ],
+     "title": {
+      "english": "Walking through the town with a film director",
+      "native": "映画監督とぶらり！まち歩き",
+      "romaji": "Eiga kantoku to burari! Machi aruki"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 1,
+     "format": "SPECIAL",
+     "id": 175783,
+     "seasonYear": 2024,
+     "status": "FINISHED",
+     "synonyms": [
+      "京都アニメーション ×「紫式部ゆかりのまち宇治」PR動画",
+      "Kyoto Animation x Murasaki Shikibu Yukari no Machi Uji PR Douga",
+      "宇治市 × Kyoto Animation",
+      "Murasaki Shikibu Yukari no Machi Uji PR Douga: Uji ni wa Monogatari ga Aru",
+      "紫式部ゆかりのまち宇治 PR動画 うじには物語がある",
+      "Uji City x Kyoto Animation"
+     ],
+     "title": {
+      "english": null,
+      "native": "うじには物語がある",
+      "romaji": "Uji ni wa Monogatari ga Aru"
+     }
+    }
+   ],
+   "release": "Anime/City The Animation",
+   "signals": {
+    "kind": "episode",
+    "last_episode": "13",
+    "season": null,
+    "titles": [
+     "city the animation"
+    ],
+    "year": null
+   }
+  },
+  {
+   "expected": {
+    "outcome": "review",
+    "provider_id": "178788",
+    "score": 1.0,
+    "top_is_wrong": false
+   },
+   "hits": [
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 1,
+     "format": "MOVIE",
+     "id": 178788,
+     "seasonYear": 2025,
+     "status": "FINISHED",
+     "synonyms": [
+      "Demon Slayer: Kimetsu no Yaiba La Forteresse infinie",
+      "Demon Slayer: Kimetsu no Yaiba Castelo Infinito",
+      "Клинок, Рассекающий Демонов: Бесконечный Замок"
+     ],
+     "title": {
+      "english": "Demon Slayer: Kimetsu no Yaiba Infinity Castle",
+      "native": "劇場版「鬼滅の刃」無限城編 第一章 猗窩座再来",
+      "romaji": "Kimetsu no Yaiba: Mugenjou-hen Movie 1 - Akaza Sairai"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 1,
+     "format": "MOVIE",
+     "id": 195200,
+     "seasonYear": null,
+     "status": "NOT_YET_RELEASED",
+     "synonyms": [],
+     "title": {
+      "english": "Demon Slayer: Kimetsu no Yaiba Infinity Castle Part 2",
+      "native": "劇場版「鬼滅の刃」無限城編 第二章",
+      "romaji": "Kimetsu no Yaiba: Mugenjou-hen Movie 2"
+     }
+    }
+   ],
+   "release": "Anime/Demon.Slayer.Kimetsu.No.Yaiba.Infinity.Castle.1080p.CR-ToonsHub.mkv",
+   "signals": {
+    "kind": "movie",
+    "last_episode": null,
+    "season": null,
+    "titles": [
+     "demon slayer kimetsu no yaiba infinity castle"
+    ],
+    "year": null
+   }
+  },
+  {
+   "expected": {
+    "outcome": "review",
+    "provider_id": null,
+    "score": null,
+    "top_is_wrong": false
+   },
+   "hits": [],
+   "release": "Anime/Gekijouban Tensei Shitara Slime Datta Ken Guren no Kizuna Hen (BDRip 1920x1080 x264 FLAC).mkv",
+   "signals": {
+    "kind": "movie",
+    "last_episode": null,
+    "season": null,
+    "titles": [
+     "gekijouban tensei shitara slime datta ken guren no kizuna hen"
+    ],
+    "year": null
+   }
+  },
+  {
+   "expected": {
+    "outcome": "review",
+    "provider_id": null,
+    "score": null,
+    "top_is_wrong": false
+   },
+   "hits": [],
+   "release": "Anime/Gekijouban Youjo Senki [BDRip] [1080p]",
+   "signals": {
+    "kind": "movie",
+    "last_episode": null,
+    "season": null,
+    "titles": [
+     "gekijouban youjo senki"
+    ],
+    "year": null
+   }
+  },
+  {
+   "expected": {
+    "outcome": "review",
+    "provider_id": null,
+    "score": null,
+    "top_is_wrong": false
+   },
+   "hits": [],
+   "release": "Anime/Gekijouban_Danmachi_-_Orion_no_Ya_[AniLibria]_[WEBRip_1080p].mkv",
+   "signals": {
+    "kind": "movie",
+    "last_episode": null,
+    "season": null,
+    "titles": [
+     "gekijouban danmachi orion no ya",
+     "gekijouban danmachi"
+    ],
+    "year": null
+   }
+  },
+  {
+   "expected": {
+    "outcome": "accepted",
+    "provider_id": "164212",
+    "score": 1.0,
+    "top_is_wrong": false
+   },
+   "hits": [
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 13,
+     "format": "TV",
+     "id": 164212,
+     "seasonYear": 2024,
+     "status": "FINISHED",
+     "synonyms": [
+      "Garukura",
+      "ガルクラ",
+      "GBC",
+      "Крик дівочого гурту",
+      "걸즈 밴드 크라이"
+     ],
+     "title": {
+      "english": "Girls Band Cry",
+      "native": "ガールズバンドクライ",
+      "romaji": "GIRLS BAND CRY"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 1,
+     "format": "MOVIE",
+     "id": 199152,
+     "seasonYear": 2027,
+     "status": "NOT_YET_RELEASED",
+     "synonyms": [
+      "GBC THE MOVIE"
+     ],
+     "title": {
+      "english": null,
+      "native": "ガールズバンドクライ THE MOVIE",
+      "romaji": "GIRLS BAND CRY THE MOVIE"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 1,
+     "format": "MOVIE",
+     "id": 199154,
+     "seasonYear": 2025,
+     "status": "FINISHED",
+     "synonyms": [
+      "GBC Movie",
+      "ガールズバンドクライ 劇場版総集編",
+      "Girls Band Cry: Hey, Future."
+     ],
+     "title": {
+      "english": null,
+      "native": "ガールズバンドクライ なぁ、未来。",
+      "romaji": "GIRLS BAND CRY: Naa, Mirai."
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 1,
+     "format": "MOVIE",
+     "id": 186714,
+     "seasonYear": 2025,
+     "status": "FINISHED",
+     "synonyms": [
+      "GBC Movie",
+      "ガールズバンドクライ 劇場版総集編",
+      "Girls Band Cry: Youth Rhapsody"
+     ],
+     "title": {
+      "english": null,
+      "native": "ガールズバンドクライ 青春狂走曲",
+      "romaji": "GIRLS BAND CRY: Seishun Kyousoukyoku"
+     }
+    }
+   ],
+   "release": "Anime/Girls Band Cry [WEBrip 1080p] [SobsPlease]",
+   "signals": {
+    "kind": "episode",
+    "last_episode": "13",
+    "season": null,
+    "titles": [
+     "girls band cry"
+    ],
+    "year": null
+   }
+  },
+  {
+   "expected": {
+    "outcome": "review",
+    "provider_id": null,
+    "score": null,
+    "top_is_wrong": false
+   },
+   "hits": [],
+   "release": "Anime/Gotoubun no Hanayome Movie.mkv",
+   "signals": {
+    "kind": "movie",
+    "last_episode": null,
+    "season": null,
+    "titles": [
+     "gotoubun no hanayome movie"
+    ],
+    "year": null
+   }
+  },
+  {
+   "expected": {
+    "outcome": "review",
+    "provider_id": null,
+    "score": null,
+    "top_is_wrong": false
+   },
+   "hits": [],
+   "release": "Anime/Isle.of.Dogs.2018.1080p.BluRay.Bionics.mkv",
+   "signals": {
+    "kind": "movie",
+    "last_episode": null,
+    "season": null,
+    "titles": [
+     "isle of dogs"
+    ],
+    "year": 2018
+   }
+  },
+  {
+   "expected": {
+    "outcome": "review",
+    "provider_id": null,
+    "score": null,
+    "top_is_wrong": false
+   },
+   "hits": [],
+   "release": "Anime/Kaze.no.Tani.no.Naushika.1984.1080p_HEVCCLUB.mkv",
+   "signals": {
+    "kind": "movie",
+    "last_episode": null,
+    "season": null,
+    "titles": [
+     "kaze no tani no naushika"
+    ],
+    "year": 1984
+   }
+  },
+  {
+   "expected": {
+    "outcome": "accepted",
+    "provider_id": "151799",
+    "score": 1.0,
+    "top_is_wrong": false
+   },
+   "hits": [
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 13,
+     "format": "TV",
+     "id": 151799,
+     "seasonYear": 2025,
+     "status": "FINISHED",
+     "synonyms": [
+      "PSG2",
+      "P&SWG2",
+      "NEW PSG",
+      "Panty & Stocking with Garterbelt Season 2"
+     ],
+     "title": {
+      "english": "New PANTY & STOCKING with GARTERBELT",
+      "native": "New PANTY & STOCKING with GARTERBELT",
+      "romaji": "New PANTY & STOCKING with GARTERBELT"
+     }
+    }
+   ],
+   "release": "Anime/New Panty and Stocking with Garterbelt",
+   "signals": {
+    "kind": "episode",
+    "last_episode": "13",
+    "season": null,
+    "titles": [
+     "new panty and stocking with garterbelt"
+    ],
+    "year": null
+   }
+  },
+  {
+   "expected": {
+    "outcome": "review",
+    "provider_id": "21355",
+    "score": 1.0,
+    "top_is_wrong": true
+   },
+   "hits": [
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 25,
+     "format": "TV",
+     "id": 21355,
+     "seasonYear": 2016,
+     "status": "FINISHED",
+     "synonyms": [
+      "Re: Life in a different world from zero",
+      "ReZero",
+      "Re Zero",
+      "Re：从零开始的异世界生活",
+      "Re:Zero รีเซทชีวิต ฝ่าวิกฤตต่างโลก",
+      "Re:Zero — жизнь с нуля в другом мире",
+      "Re:Zero Empezar de cero en un mundo diferente",
+      "Re:Zero – Bắt đầu lại ở thế giới khác"
+     ],
+     "title": {
+      "english": "Re:ZERO -Starting Life in Another World-",
+      "native": "Re:ゼロから始める異世界生活",
+      "romaji": "Re:Zero kara Hajimeru Isekai Seikatsu"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 16,
+     "format": "TV",
+     "id": 163134,
+     "seasonYear": 2024,
+     "status": "FINISHED",
+     "synonyms": [
+      "Re:ZERO – Жизнь с нуля в альтернативном мире 3"
+     ],
+     "title": {
+      "english": "Re:ZERO -Starting Life in Another World- Season 3",
+      "native": "Re:ゼロから始める異世界生活 3rd season",
+      "romaji": "Re:Zero kara Hajimeru Isekai Seikatsu 3rd Season"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 12,
+     "format": "TV",
+     "id": 119661,
+     "seasonYear": 2021,
+     "status": "FINISHED",
+     "synonyms": [
+      "Re:Zero kara Hajimeru Isekai Seikatsu (2021)",
+      "Re: 제로부터 시작하는 이세계 생활 2기 파트 2",
+      "Re:从零开始的异世界生活第二季（下半）",
+      "Re:从零开始的异世界生活 2 下半",
+      "Re:Zero รีเซทชีวิต ฝ่าวิกฤตต่างโลก ภาค 2 พาร์ท 2",
+      "Re:Zero — жизнь с нуля в другом мире. Второй сезон"
+     ],
+     "title": {
+      "english": "Re:ZERO -Starting Life in Another World- Season 2 Part 2",
+      "native": "Re:ゼロから始める異世界生活 2nd Season Part 2",
+      "romaji": "Re:Zero kara Hajimeru Isekai Seikatsu 2nd Season Part 2"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": null,
+     "format": "TV",
+     "id": 219904,
+     "seasonYear": null,
+     "status": "NOT_YET_RELEASED",
+     "synonyms": [
+      "Re:ZERO -Starting Life in Another World- Season 5"
+     ],
+     "title": {
+      "english": null,
+      "native": "Re:ゼロから始める異世界生活 5th season",
+      "romaji": "Re:Zero kara Hajimeru Isekai Seikatsu 5th Season"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 19,
+     "format": "TV",
+     "id": 189046,
+     "seasonYear": 2026,
+     "status": "FINISHED",
+     "synonyms": [
+      "Re:ZERO รีเซทชีวิต ฝ่าวิกฤตต่างโลก ซีซั่น 4",
+      "Re:ZERO – Жизнь с нуля в альтернативном мире 4"
+     ],
+     "title": {
+      "english": "Re:ZERO -Starting Life in Another World- Season 4",
+      "native": "Re:ゼロから始める異世界生活 4th season",
+      "romaji": "Re:Zero kara Hajimeru Isekai Seikatsu 4th Season"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 13,
+     "format": "TV",
+     "id": 108632,
+     "seasonYear": 2020,
+     "status": "FINISHED",
+     "synonyms": [
+      "Re:Zero kara Hajimeru Isekai Seikatsu (2020)",
+      "Re: 제로부터 시작하는 이세계 생활 2기",
+      "Re:从零开始的异世界生活第二季（上半）",
+      "Re:从零开始的异世界生活 2 上半",
+      "Re:Zero รีเซทชีวิต ฝ่าวิกฤตต่างโลก ภาค 2",
+      "Re:Zero — жизнь с нуля в другом мире. Второй сезон"
+     ],
+     "title": {
+      "english": "Re:ZERO -Starting Life in Another World- Season 2",
+      "native": "Re:ゼロから始める異世界生活 2nd Season",
+      "romaji": "Re:Zero kara Hajimeru Isekai Seikatsu 2nd Season"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 2,
+     "format": "OVA",
+     "id": 100049,
+     "seasonYear": 2018,
+     "status": "FINISHED",
+     "synonyms": [
+      "Re:ZERO -Starting Life in Another World- Memory Snow",
+      "Re:ZERO -Starting Life in Another World- The Frozen Bond",
+      "Re:Zero kara Hajimeru Isekai Seikatsu - Memory Snow",
+      "Re:Zero kara Hajimeru Isekai Seikatsu: Hyouketsu no Kizuna",
+      "Re:ゼロから始める異世界生活 Memory Snow",
+      "Re:ゼロから始める異世界生活 氷結の絆",
+      "Re:Zero รีเซทชีวิต ฝ่าวิกฤตต่างโลก Memory Snow",
+      "Re:Zero รีเซทชีวิต ฝ่าวิกฤตต่างโลก The Frozen Bond",
+      "Re:Zero — жизнь с нуля в другом мире OVA. Ледяные узы"
+     ],
+     "title": {
+      "english": "Re:ZERO -Starting Life in Another World- OVAs",
+      "native": "Re:ゼロから始める異世界生活 OVAs",
+      "romaji": "Re:Zero kara Hajimeru Isekai Seikatsu OVAs"
+     }
+    }
+   ],
+   "release": "Anime/Re Zero III",
+   "signals": {
+    "kind": "episode",
+    "last_episode": "16",
+    "season": 3,
+    "titles": [
+     "re zero kara hajimeru isekai seikatsu iii",
+     "re zero iii",
+     "re zero kara hajimeru isekai seikatsu",
+     "re zero"
+    ],
+    "year": null
+   }
+  },
+  {
+   "expected": {
+    "outcome": "accepted",
+    "provider_id": "175977",
+    "score": 1.0,
+    "top_is_wrong": false
+   },
+   "hits": [
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 12,
+     "format": "ONA",
+     "id": 175977,
+     "seasonYear": 2024,
+     "status": "FINISHED",
+     "synonyms": [
+      "Minha Amiga Nokotan é um Cervo",
+      "Mi Amiga Nokotan es un Ciervo",
+      "鹿乃子乃子虎视眈眈",
+      "Nokotan in Cerva di Amici",
+      "Моя подруга-олениха Нокотан",
+      "Shikanoko i dziwne zdarzenia w klubie jelenia"
+     ],
+     "title": {
+      "english": "My Deer Friend Nokotan",
+      "native": "しかのこのこのここしたんたん",
+      "romaji": "Shikanoko Nokonoko Koshitantan"
+     }
+    }
+   ],
+   "release": "Anime/Shikanoko Nokonoko Koshitantan - Season 1 (2024)",
+   "signals": {
+    "kind": "episode",
+    "last_episode": "12",
+    "season": 1,
+    "titles": [
+     "shikanoko nokonoko koshitantan"
+    ],
+    "year": 2024
+   }
+  },
+  {
+   "expected": {
+    "outcome": "review",
+    "provider_id": "146984",
+    "score": 0.8745454545454545,
+    "top_is_wrong": false
+   },
+   "hits": [
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 1,
+     "format": "SPECIAL",
+     "id": 146984,
+     "seasonYear": 2023,
+     "status": "FINISHED",
+     "synonyms": [
+      "Shingeki no Kyojin: The Final Season Final Edition",
+      "Shingeki no Kyojin: The Final Season Part 3",
+      "ผ่าพิภพไททัน ภาค 4",
+      "ผ่าพิภพไททัน ไฟนอล ซีซั่น Part 3",
+      "Attack on Titan Final Season Part 3 Final Arc Part 1",
+      "Attack on Titan The Final Season The Final Part Special",
+      "Attack on Titan The Final Season The Final Part Part 1",
+      "حمله به تایتان فصل آخر قسمت ویژه 1 ",
+      "SnK 4",
+      "AoT 4"
+     ],
+     "title": {
+      "english": "Attack on Titan Final Season THE FINAL CHAPTERS Special 1",
+      "native": "進撃の巨人 The Final Season完結編 前編",
+      "romaji": "Shingeki no Kyojin: The Final Season - Kanketsu-hen Zenpen"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 1,
+     "format": "SPECIAL",
+     "id": 162314,
+     "seasonYear": 2023,
+     "status": "FINISHED",
+     "synonyms": [
+      "Shingeki no Kyojin: The Final Season Final Edition",
+      "Attack on Titan Final Season Part 3 Final Arc Part 2",
+      "Attack on Titan: The Final Season Part 4",
+      "Shingeki no Kyojin: The Final Season Part 4",
+      "SnK 4",
+      "AoT 4"
+     ],
+     "title": {
+      "english": "Attack on Titan Final Season THE FINAL CHAPTERS Special 2",
+      "native": "進撃の巨人 The Final Season完結編 後編",
+      "romaji": "Shingeki no Kyojin: The Final Season - Kanketsu-hen Kouhen"
+     }
+    }
+   ],
+   "release": "Anime/Shingeki no Kyojin The Final Season - Kanketsu-hen",
+   "signals": {
+    "kind": "episode",
+    "last_episode": "2",
+    "season": null,
+    "titles": [
+     "shingeki no kyojin final sp",
+     "shingeki no kyojin the final season kanketsu hen",
+     "shingeki no kyojin",
+     "shingeki no kyojin the final season"
+    ],
+    "year": null
+   }
+  },
+  {
+   "expected": {
+    "outcome": "accepted",
+    "provider_id": "174802",
+    "score": 1.0,
+    "top_is_wrong": false
+   },
+   "hits": [
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 12,
+     "format": "TV",
+     "id": 174802,
+     "seasonYear": 2025,
+     "status": "FINISHED",
+     "synonyms": [
+      "รักว้าวุ่นในบ้านชิอุนจิ",
+      "Những Đứa Trẻ Nhà Shiunji"
+     ],
+     "title": {
+      "english": "The Shiunji Family Children",
+      "native": "紫雲寺家の子供たち",
+      "romaji": "Shiunji-ke no Kodomotachi"
+     }
+    }
+   ],
+   "release": "Anime/Shiunji-ke no Kodomotachi",
+   "signals": {
+    "kind": "episode",
+    "last_episode": "12",
+    "season": null,
+    "titles": [
+     "shiunji ke no kodomotachi"
+    ],
+    "year": null
+   }
+  },
+  {
+   "expected": {
+    "outcome": "review",
+    "provider_id": "217330",
+    "score": 0.9604347826086957,
+    "top_is_wrong": true
+   },
+   "hits": [
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 24,
+     "format": "TV",
+     "id": 101280,
+     "seasonYear": 2018,
+     "status": "FINISHED",
+     "synonyms": [
+      "転スラ",
+      "TenSura",
+      "Vita da Slime",
+      "Moi, quand je me réincarne en Slime",
+      "关于我转生变成史莱姆这档事",
+      "เกิดใหม่ทั้งทีก็เป็นสไลม์ไปซะแล้ว",
+      "Meine Wiedergeburt als Schleim in einer anderen Welt",
+      "О моём перерождении в слизь",
+      "TTIGRAAS",
+      "Lúc đó tôi đã chuyển sinh thành Slime",
+      "Bereinkarnasi Malah Menjadi Slime",
+      "Odrodzony jako galareta"
+     ],
+     "title": {
+      "english": "That Time I Got Reincarnated as a Slime",
+      "native": "転生したらスライムだった件",
+      "romaji": "Tensei Shitara Slime Datta Ken"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 5,
+     "format": "OVA",
+     "id": 106509,
+     "seasonYear": 2019,
+     "status": "FINISHED",
+     "synonyms": [
+      "ten·sura",
+      "転スラ",
+      "Tensei Shitara Slime Datta Ken (2019)",
+      "That Time I Got Reincarnated as a Slime OVA",
+      "เกิดใหม่ทั้งทีก็เป็นสไลม์ไปซะแล้ว OAD",
+      "Moi, quand je me réincarne en Slime OAD"
+     ],
+     "title": {
+      "english": "That Time I Got Reincarnated as a Slime OAD",
+      "native": "転生したらスライムだった件 OVA",
+      "romaji": "Tensei Shitara Slime Datta Ken OVA"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 12,
+     "format": "TV",
+     "id": 108511,
+     "seasonYear": 2021,
+     "status": "FINISHED",
+     "synonyms": [
+      "転スラ2",
+      "TenSura 2",
+      "关于我转生变成史莱姆这档事第二季（上半）",
+      "เกิดใหม่ทั้งทีก็เป็นสไลม์ไปซะแล้ว ภาค 2",
+      "Moi, quand je me réincarne en Slime Saison 2",
+      "Meine Wiedergeburt als Schleim in einer anderen Welt Staffel 2",
+      "О моём перерождении в слизь 2"
+     ],
+     "title": {
+      "english": "That Time I Got Reincarnated as a Slime Season 2",
+      "native": "転生したらスライムだった件 第2期",
+      "romaji": "Tensei Shitara Slime Datta Ken 2nd Season"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 24,
+     "format": "TV",
+     "id": 156822,
+     "seasonYear": 2024,
+     "status": "FINISHED",
+     "synonyms": [
+      "Tensura 3",
+      "เกิดใหม่ทั้งทีก็เป็นสไลม์ไปซะแล้ว ภาค 3",
+      "Moi, quand je me réincarne en Slime Saison 3",
+      "転スラ 3"
+     ],
+     "title": {
+      "english": "That Time I Got Reincarnated as a Slime Season 3",
+      "native": "転生したらスライムだった件 第3期",
+      "romaji": "Tensei Shitara Slime Datta Ken 3rd Season"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 12,
+     "format": "TV",
+     "id": 116741,
+     "seasonYear": 2021,
+     "status": "FINISHED",
+     "synonyms": [
+      "The Slime Diaries: That Time I Got Reincarnated as a Slime",
+      "เกิดใหม่ทั้งทีก็เป็นสไลม์ไปซะแล้ว : เดอะ สไลม์ ไดอารี่",
+      "关于我转生变成史莱姆这档事 转生史莱姆日记",
+      "เกิดใหม่ทั้งทีก็เป็นสไลม์ไปซะแล้ว ไดอารี่ของสไลม์"
+     ],
+     "title": {
+      "english": "The Slime Diaries",
+      "native": "転生したらスライムだった件 転スラ日記",
+      "romaji": "Tensei Shitara Slime Datta Ken: Tensura Nikki"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 3,
+     "format": "OVA",
+     "id": 161802,
+     "seasonYear": 2023,
+     "status": "FINISHED",
+     "synonyms": [
+      "That Time I Got Reincarnated as a Slime: Coleus' Dream",
+      "Moi quand je me réincarne en Slime : Le rêve de Coleus",
+      "เกิดใหม่ทั้งทีก็เป็นสไลม์ไปซะแล้ว ฝันแห่งโคลีอัส"
+     ],
+     "title": {
+      "english": "That Time I Got Reincarnated as a Slime: Visions of Coleus",
+      "native": "転生したらスライムだった件 コリウスの夢",
+      "romaji": "Tensei Shitara Slime Datta Ken: Coleus no Yume"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": null,
+     "format": "TV",
+     "id": 217330,
+     "seasonYear": 2027,
+     "status": "NOT_YET_RELEASED",
+     "synonyms": [
+      "TenSura: Clayman Revenge"
+     ],
+     "title": {
+      "english": null,
+      "native": "転生したらスライムだった件 クレイマンREVENGE",
+      "romaji": "Tensei Shitara Slime Datta Ken: Clayman REVENGE"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 2,
+     "format": "ONA",
+     "id": 146503,
+     "seasonYear": 2022,
+     "status": "FINISHED",
+     "synonyms": [
+      "That Time I Got Reincarnated as a Slime: Ramiris to the Rescue",
+      "Tensura",
+      "Moi, quand je me réincarne en Slime"
+     ],
+     "title": {
+      "english": null,
+      "native": "転生したらスライムだった件 救われるラミリス",
+      "romaji": "Tensei Shitara Slime Datta Ken: Sukuwareru Ramiris"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 24,
+     "format": "TV",
+     "id": 182205,
+     "seasonYear": 2026,
+     "status": "FINISHED",
+     "synonyms": [
+      "Tensura 4",
+      "転スラ 4",
+      "เกิดใหม่ทั้งทีก็เป็นสไลม์ไปซะแล้ว ซีซั่น 4",
+      "О моём перерождении в слизь 4",
+      "Aquella vez que me convertí en slime - Temporada 4",
+      "Moi, quand je me réincarne en Slime Saison 4"
+     ],
+     "title": {
+      "english": "That Time I Got Reincarnated as a Slime Season 4",
+      "native": "転生したらスライムだった件 第4期 第1&2クール",
+      "romaji": "Tensei Shitara Slime Datta Ken 4th Season Part 1 & 2"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": null,
+     "format": "TV",
+     "id": 217331,
+     "seasonYear": 2027,
+     "status": "NOT_YET_RELEASED",
+     "synonyms": [
+      "Tensura 4 Part 3"
+     ],
+     "title": {
+      "english": null,
+      "native": "転生したらスライムだった件 第4期 第3クール",
+      "romaji": "Tensei Shitara Slime Datta Ken 4th Season Part 3"
+     }
+    }
+   ],
+   "release": "Anime/Tensei Shitara Slime Datta Ken 3rd Season Kanwa - Diablo Nikki [WEB-DL CR 1080p AVC DDP]",
+   "signals": {
+    "kind": "episode",
+    "last_episode": "48.5",
+    "season": 3,
+    "titles": [
+     "tensei shitara slime datta ken"
+    ],
+    "year": null
+   }
+  },
+  {
+   "expected": {
+    "outcome": "accepted",
+    "provider_id": "109979",
+    "score": 1.0,
+    "top_is_wrong": false
+   },
+   "hits": [
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 1,
+     "format": "MOVIE",
+     "id": 109979,
+     "seasonYear": 2023,
+     "status": "FINISHED",
+     "synonyms": [
+      "How Do You Live?",
+      "Il ragazzo e l’airone",
+      "Chłopiec i czapla",
+      "Le Garçon et le Héron",
+      "Gutten og hegren",
+      "Pojken och hägern",
+      "Poika ja haikara",
+      "El chico y la garza",
+      "El niño y la garza",
+      "Der Junge und der Reiher",
+      "เด็กชายกับนกกระสา",
+      "그대들은 어떻게 살 것인가 ",
+      "הילד והאנפה",
+      "O Menino e a Garça",
+      "Drengen og hejren"
+     ],
+     "title": {
+      "english": "The Boy and the Heron",
+      "native": "君たちはどう生きるか",
+      "romaji": "Kimitachi wa Dou Ikiru ka"
+     }
+    }
+   ],
+   "release": "Anime/The.Boy.and.the.Heron.2023.1080p.WEB-DL.Leviafilm.mkv",
+   "signals": {
+    "kind": "movie",
+    "last_episode": null,
+    "season": null,
+    "titles": [
+     "the boy and the heron"
+    ],
+    "year": 2023
+   }
+  },
+  {
+   "expected": {
+    "outcome": "accepted",
+    "provider_id": "1210",
+    "score": 1.0,
+    "top_is_wrong": false
+   },
+   "hits": [
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 24,
+     "format": "TV",
+     "id": 1210,
+     "seasonYear": 2006,
+     "status": "FINISHED",
+     "synonyms": [
+      "Welcome to the NHK",
+      "Welcome to the N.H.K.",
+      "欢迎加入NHK！",
+      "Bienvenue dans la NHK",
+      "Добро пожаловать в Эн.Эйч.Кэй"
+     ],
+     "title": {
+      "english": "Welcome to the N-H-K",
+      "native": "N・H・Kにようこそ！",
+      "romaji": "NHK ni Youkoso!"
+     }
+    }
+   ],
+   "release": "Anime/Welcome to the NHK [DVDRip 1280x720 x264 FLAC]",
+   "signals": {
+    "kind": null,
+    "last_episode": null,
+    "season": null,
+    "titles": [
+     "welcome to the nhk"
+    ],
+    "year": null
+   }
+  },
+  {
+   "expected": {
+    "outcome": "review",
+    "provider_id": null,
+    "score": null,
+    "top_is_wrong": false
+   },
+   "hits": [],
+   "release": "Anime/Wolf's Rain TV+Specials [DVDRip 720p]",
+   "signals": {
+    "kind": "episode",
+    "last_episode": "30",
+    "season": null,
+    "titles": [
+     "wolf s rain",
+     "wolf s rain tv specials"
+    ],
+    "year": null
+   }
+  },
+  {
+   "expected": {
+    "outcome": "review",
+    "provider_id": "207141",
+    "score": 1.0,
+    "top_is_wrong": false
+   },
+   "hits": [
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 12,
+     "format": "TV",
+     "id": 207141,
+     "seasonYear": 2026,
+     "status": "FINISHED",
+     "synonyms": [
+      "แมวสาวอมควัน",
+      "尼古喵喵"
+     ],
+     "title": {
+      "english": "Chainsmoker Cat",
+      "native": "ヤニねこ",
+      "romaji": "Yani Neko"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 22,
+     "format": "ONA",
+     "id": 208105,
+     "seasonYear": 2026,
+     "status": "FINISHED",
+     "synonyms": [
+      "Yani Neko Mini Anime",
+      "ヤニねこ ミニアニメ",
+      "Chainsmoker Cat Minis"
+     ],
+     "title": {
+      "english": null,
+      "native": "ヤニねこ ミニ",
+      "romaji": "Yani Neko Mini"
+     }
+    }
+   ],
+   "release": "Anime/Yani Neko [WEB-DL 1080p]",
+   "signals": {
+    "kind": "episode",
+    "last_episode": "12",
+    "season": null,
+    "titles": [
+     "yani neko"
+    ],
+    "year": null
+   }
+  },
+  {
+   "expected": {
+    "outcome": "accepted",
+    "provider_id": "8861",
+    "score": 1.0,
+    "top_is_wrong": false
+   },
+   "hits": [
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 12,
+     "format": "TV",
+     "id": 8861,
+     "seasonYear": 2010,
+     "status": "FINISHED",
+     "synonyms": [
+      "Sky of Connection",
+      "缘之空"
+     ],
+     "title": {
+      "english": "Yosuga no Sora: In Solitude Where We are Least Alone",
+      "native": "ヨスガノソラ",
+      "romaji": "Yosuga no Sora"
+     }
+    }
+   ],
+   "release": "Anime/Yosuga no Sora [BDRip 1080p x264 FLAC]",
+   "signals": {
+    "kind": "episode",
+    "last_episode": "12",
+    "season": null,
+    "titles": [
+     "yosuga no sora"
+    ],
+    "year": null
+   }
+  },
+  {
+   "expected": {
+    "outcome": "accepted",
+    "provider_id": "167142",
+    "score": 1.0,
+    "top_is_wrong": false
+   },
+   "hits": [
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 13,
+     "format": "TV",
+     "id": 167142,
+     "seasonYear": 2025,
+     "status": "FINISHED",
+     "synonyms": [],
+     "title": {
+      "english": "YOUR FORMA",
+      "native": "ユア・フォルマ",
+      "romaji": "Your Forma"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 5,
+     "format": "ONA",
+     "id": 189892,
+     "seasonYear": 2025,
+     "status": "FINISHED",
+     "synonyms": [
+      "Mini Forma: Diary of the Cybercrime Investigation Department",
+      "Petit Forma: Electrocrime Bureau Journal"
+     ],
+     "title": {
+      "english": "YOUR FORMA: Mini-Anime",
+      "native": "プチフォルマ～電犯局日誌～",
+      "romaji": "Petit Forma: Denpa Kyoku Nisshi"
+     }
+    }
+   ],
+   "release": "Anime/Your Forma [WEB-DL AMZN 1080p AVC AAC]",
+   "signals": {
+    "kind": "episode",
+    "last_episode": "13",
+    "season": null,
+    "titles": [
+     "your forma"
+    ],
+    "year": null
+   }
+  },
+  {
+   "expected": {
+    "outcome": "review",
+    "provider_id": null,
+    "score": null,
+    "top_is_wrong": false
+   },
+   "hits": [],
+   "release": "Anime/[Erai-raws] Ooyuki Umi no Kaina [1080p]",
+   "signals": {
+    "kind": "episode",
+    "last_episode": "11",
+    "season": null,
+    "titles": [
+     "ooyuki umi no kaina"
+    ],
+    "year": null
+   }
+  },
+  {
+   "expected": {
+    "outcome": "review",
+    "provider_id": "21584",
+    "score": 0.93,
+    "top_is_wrong": true
+   },
+   "hits": [
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 13,
+     "format": "TV",
+     "id": 21584,
+     "seasonYear": 2016,
+     "status": "FINISHED",
+     "synonyms": [
+      "Love Live! School Idol Project Sunshine!!"
+     ],
+     "title": {
+      "english": "Love Live! Sunshine!!",
+      "native": "ラブライブ！サンシャイン!!",
+      "romaji": "Love Live! Sunshine!!"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 1,
+     "format": "MOVIE",
+     "id": 20766,
+     "seasonYear": 2015,
+     "status": "FINISHED",
+     "synonyms": [
+      "Gekijouban Love Live!",
+      "Love Live! School Idol Project Movie"
+     ],
+     "title": {
+      "english": "Love Live! The School Idol Movie",
+      "native": "ラブライブ！The School Idol Movie",
+      "romaji": "Love Live! The School Idol Movie"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 12,
+     "format": "TV",
+     "id": 114979,
+     "seasonYear": 2021,
+     "status": "FINISHED",
+     "synonyms": [
+      "เลิฟไลฟ์! ซูเปอร์สตาร์!!",
+      "Лав Лайв! Суперзвезда!!"
+     ],
+     "title": {
+      "english": "Love Live! Superstar!!",
+      "native": "ラブライブ!スーパースター!!",
+      "romaji": "Love Live! Superstar!!"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 1,
+     "format": "SPECIAL",
+     "id": 105906,
+     "seasonYear": null,
+     "status": "FINISHED",
+     "synonyms": [],
+     "title": {
+      "english": null,
+      "native": "ラブライブ! μ's Final LoveLive! オープニングアニメーション",
+      "romaji": "Love Live! μ's Final Love Live! Opening Animation"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 1,
+     "format": "MUSIC",
+     "id": 6667,
+     "seasonYear": null,
+     "status": "FINISHED",
+     "synonyms": [
+      "m-flo Loves Chara: Love to Live By"
+     ],
+     "title": {
+      "english": null,
+      "native": "Love to Live By",
+      "romaji": "Love to Live By"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 13,
+     "format": "TV",
+     "id": 98349,
+     "seasonYear": 2017,
+     "status": "FINISHED",
+     "synonyms": [],
+     "title": {
+      "english": "Love Live! Sunshine!! Season 2",
+      "native": "ラブライブ！サンシャイン!! 2nd Season",
+      "romaji": "Love Live! Sunshine!! 2nd Season"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 12,
+     "format": "TV",
+     "id": 155502,
+     "seasonYear": 2024,
+     "status": "FINISHED",
+     "synonyms": [],
+     "title": {
+      "english": "Love Live! Superstar!! Season 3",
+      "native": "ラブライブ!スーパースター!! 3期",
+      "romaji": "Love Live! Superstar!! 3rd Season"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 12,
+     "format": "TV",
+     "id": 140642,
+     "seasonYear": 2022,
+     "status": "FINISHED",
+     "synonyms": [
+      "Лав Лайв! Суперзвезда!! 2"
+     ],
+     "title": {
+      "english": "Love Live! Superstar!! Season 2",
+      "native": "ラブライブ!スーパースター!! 2期",
+      "romaji": "Love Live! Superstar!! 2nd Season"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 13,
+     "format": "TV",
+     "id": 15051,
+     "seasonYear": 2013,
+     "status": "FINISHED",
+     "synonyms": [
+      "Живая любовь: проект \"Школьный идол\""
+     ],
+     "title": {
+      "english": "Love Live! School Idol Project",
+      "native": "ラブライブ! School idol project",
+      "romaji": "Love Live! School idol project"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 13,
+     "format": "TV",
+     "id": 113970,
+     "seasonYear": 2020,
+     "status": "FINISHED",
+     "synonyms": [
+      "Love Live! Perfect Dream Project",
+      "เลิฟไลฟ์ ชมรมสคูลไอดอลนิจิกะซากิ",
+      "Лав Лайв! Клуб айдолов академии Нидзигасаки"
+     ],
+     "title": {
+      "english": "Love Live! Nijigasaki High School Idol Club",
+      "native": "ラブライブ！虹ヶ咲学園スクールアイドル同好会",
+      "romaji": "Love Live! Nijigasaki Gakuen School Idol Doukoukai"
+     }
+    }
+   ],
+   "release": "Anime/[Leopard-Raws] Love Live! 2nd Season (BS11 1280x720 x264 AAC)",
+   "signals": {
+    "kind": "episode",
+    "last_episode": "13",
+    "season": 2,
+    "titles": [
+     "love live"
+    ],
+    "year": null
+   }
+  },
+  {
+   "expected": {
+    "outcome": "accepted",
+    "provider_id": "112479",
+    "score": 1.0,
+    "top_is_wrong": false
+   },
+   "hits": [
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 12,
+     "format": "TV",
+     "id": 112479,
+     "seasonYear": 2020,
+     "status": "FINISHED",
+     "synonyms": [
+      "Букет Штурмовых Лилий"
+     ],
+     "title": {
+      "english": "Assault Lily BOUQUET",
+      "native": "アサルトリリィ BOUQUET",
+      "romaji": "Assault Lily: BOUQUET"
+     }
+    }
+   ],
+   "release": "Anime/[Moozzi2] Assault Lily Bouquet [BDRip 1920x1080 HEVC FLAC]",
+   "signals": {
+    "kind": "episode",
+    "last_episode": "12",
+    "season": null,
+    "titles": [
+     "assault lily bouquet"
+    ],
+    "year": null
+   }
+  },
+  {
+   "expected": {
+    "outcome": "accepted",
+    "provider_id": "166240",
+    "score": 1.0,
+    "top_is_wrong": false
+   },
+   "hits": [
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 8,
+     "format": "TV",
+     "id": 166240,
+     "seasonYear": 2024,
+     "status": "FINISHED",
+     "synonyms": [
+      "KnY 4",
+      "Demon Slayer: Kimetsu no Yaiba - L'entraînement des Piliers",
+      "Miecz zabójcy demonów – Kimetsu no Yaiba: Trening Filarów",
+      "Клинок, рассекающий демонов: Тренировка столпов"
+     ],
+     "title": {
+      "english": "Demon Slayer: Kimetsu no Yaiba Hashira Training Arc",
+      "native": "鬼滅の刃 柱稽古編",
+      "romaji": "Kimetsu no Yaiba: Hashira Geiko-hen"
+     }
+    }
+   ],
+   "release": "Anime/[Moozzi2] Kimetsu no Yaiba - Hashira Geiko-hen [BDRip 1080p x265 FLAC]",
+   "signals": {
+    "kind": "episode",
+    "last_episode": "8",
+    "season": null,
+    "titles": [
+     "kimetsu no yaiba hashira geiko hen",
+     "kimetsu no yaiba"
+    ],
+    "year": null
+   }
+  },
+  {
+   "expected": {
+    "outcome": "accepted",
+    "provider_id": "125368",
+    "score": 0.9427777777777778,
+    "top_is_wrong": false
+   },
+   "hits": [
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 1,
+     "format": "OVA",
+     "id": 125368,
+     "seasonYear": 2021,
+     "status": "FINISHED",
+     "synonyms": [
+      "Kaguya-sama: Love is War OVA",
+      "Kaguya-sama wa Kokurasetai: Tensai-tachi no Renai Zunousen OVA"
+     ],
+     "title": {
+      "english": null,
+      "native": "かぐや様は告らせたい～天才たちの恋愛頭脳戦～OVA",
+      "romaji": "Kaguya-sama wa Kokurasetai: Tensaitachi no Renai Zunousen OVA"
+     }
+    }
+   ],
+   "release": "Anime/[NanDesuKa] Kaguya-sama wa Kokurasetai - OVA [WEBRip 1080p x264 AAC]",
+   "signals": {
+    "kind": "episode",
+    "last_episode": null,
+    "season": null,
+    "titles": [
+     "kaguya sama wa kokurasetai ova",
+     "kaguya sama wa kokurasetai"
+    ],
+    "year": null
+   }
+  },
+  {
+   "expected": {
+    "outcome": "review",
+    "provider_id": null,
+    "score": null,
+    "top_is_wrong": false
+   },
+   "hits": [],
+   "release": "Anime/[Ohys-Raws] Gochuumon wa Usagi Desuka 2 [TV-2] [HDTVRip] [720p]",
+   "signals": {
+    "kind": "episode",
+    "last_episode": "12",
+    "season": 2,
+    "titles": [
+     "gochuumon wa usagi desuka 2",
+     "gochuumon wa usagi desuka"
+    ],
+    "year": null
+   }
+  },
+  {
+   "expected": {
+    "outcome": "accepted",
+    "provider_id": "125367",
+    "score": 1.0,
+    "top_is_wrong": false
+   },
+   "hits": [
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 13,
+     "format": "TV",
+     "id": 125367,
+     "seasonYear": 2022,
+     "status": "FINISHED",
+     "synonyms": [
+      "Kaguya-sama: Love is War Season 3",
+      "辉夜大小姐想让我告白～天才们的恋爱头脑战～ 3",
+      "辉夜大小姐想让我告白～天才们的恋爱头脑战～ 第三季",
+      "Kaguya-sama wa Kokurasetai: Tensai-tachi no Renai Zunousen 3",
+      "สารภาพรักกับคุณคางุยะซะดี ๆ ~สงครามประสาทความรักของเหล่าอัจฉริยะ~ ภาค 3",
+      "สารภาพรักกับคุณคางุยะ ซะดี ๆ -อุลตร้า โรแมนติก-",
+      "Kaguya-sama wa Kokurasetai 3rd Season",
+      "Kaguya-sama: Cuộc Chiến Tỏ Tình - Ultra Romantic",
+      "Госпожа Кагуя: в любви как на войне. Ультраромантика",
+      "Nona Kaguya Ingin Ditembak: Ultra Romantic"
+     ],
+     "title": {
+      "english": "Kaguya-sama: Love is War -Ultra Romantic-",
+      "native": "かぐや様は告らせたい-ウルトラロマンティック-",
+      "romaji": "Kaguya-sama wa Kokurasetai: Ultra Romantic"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 1,
+     "format": "ONA",
+     "id": 165557,
+     "seasonYear": 2021,
+     "status": "FINISHED",
+     "synonyms": [],
+     "title": {
+      "english": "Kaguya-sama: Love is War -Ultra Romantic- \"Yu Ishigami Wants to Chat\"",
+      "native": "第３期『かぐや様は告らせたい-ウルトラロマンティック-』 ／ ティザーPV 「石上優は語りたい」",
+      "romaji": "Kaguya-sama wa Kokurasetai: Ultra Romantic 3rd Season Teaser PV - Ishigami Yuu wa Kataritai"
+     }
+    }
+   ],
+   "release": "Anime/[ReinForce] Kaguya-sama wa Kokurasetai - Ultra Romantic [BDRip 1080p x264 FLAC]",
+   "signals": {
+    "kind": "episode",
+    "last_episode": "13",
+    "season": null,
+    "titles": [
+     "kaguya sama wa kokurasetai ultra romantic",
+     "kaguya sama wa kokurasetai"
+    ],
+    "year": null
+   }
+  },
+  {
+   "expected": {
+    "outcome": "accepted",
+    "provider_id": "103118",
+    "score": 1.0,
+    "top_is_wrong": false
+   },
+   "hits": [
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 12,
+     "format": "TV",
+     "id": 103118,
+     "seasonYear": 2022,
+     "status": "FINISHED",
+     "synonyms": [
+      "Ongakutai Witches",
+      "ลูมินัส วิทเชส กองบินดุริยางค์เวทมนตร์",
+      "Luminous Witches",
+      "Aliansi Angkatan Udara Idol Penyihir Luminous Witches",
+      "聯盟空軍航空魔法音樂隊 光輝魔女"
+     ],
+     "title": {
+      "english": "League of Nations Air Force Aviation Magic Band Luminous Witches",
+      "native": "連盟空軍航空魔法音楽隊ルミナスウィッチーズ",
+      "romaji": "Renmei Kuugun Koukuu Mahou Ongakutai: Luminous Witches"
+     }
+    }
+   ],
+   "release": "Anime/[ReinForce] Renmei Kuugun Koukuu Mahou Ongakutai Luminous Witches (BDRip 1920x1080 x264 FLAC)",
+   "signals": {
+    "kind": "episode",
+    "last_episode": "12",
+    "season": null,
+    "titles": [
+     "renmei kuugun koukuu mahou ongakutai luminous witches"
+    ],
+    "year": null
+   }
+  },
+  {
+   "expected": {
+    "outcome": "accepted",
+    "provider_id": "151384",
+    "score": 1.0,
+    "top_is_wrong": false
+   },
+   "hits": [
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 4,
+     "format": "TV",
+     "id": 151384,
+     "seasonYear": 2023,
+     "status": "FINISHED",
+     "synonyms": [
+      "Kaguya-sama: Love is War Movie",
+      "Kaguya-sama: Cuộc chiến tỏ tình - Nụ hôn đầu không hồi kết",
+      "Госпожа Кагуя: в любви как на войне. Бесконечный первый поцелуй"
+     ],
+     "title": {
+      "english": "Kaguya-sama: Love is War -The First Kiss That Never Ends-",
+      "native": "かぐや様は告らせたい -ファーストキッスは終わらない-",
+      "romaji": "Kaguya-sama wa Kokurasetai: First Kiss wa Owaranai"
+     }
+    }
+   ],
+   "release": "Anime/[VCB-Studio] Kaguya-sama wa Kokurasetai - First Kiss wa Owaranai [BDRip 1080p x265 FLAC]",
+   "signals": {
+    "kind": "episode",
+    "last_episode": "4",
+    "season": null,
+    "titles": [
+     "kaguya sama wa kokurasetai first kiss wa owaranai",
+     "kaguya sama wa kokurasetai"
+    ],
+    "year": null
+   }
+  },
+  {
+   "expected": {
+    "outcome": "review",
+    "provider_id": "125367",
+    "score": 0.9705405405405406,
+    "top_is_wrong": false
+   },
+   "hits": [
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 13,
+     "format": "TV",
+     "id": 125367,
+     "seasonYear": 2022,
+     "status": "FINISHED",
+     "synonyms": [
+      "Kaguya-sama: Love is War Season 3",
+      "辉夜大小姐想让我告白～天才们的恋爱头脑战～ 3",
+      "辉夜大小姐想让我告白～天才们的恋爱头脑战～ 第三季",
+      "Kaguya-sama wa Kokurasetai: Tensai-tachi no Renai Zunousen 3",
+      "สารภาพรักกับคุณคางุยะซะดี ๆ ~สงครามประสาทความรักของเหล่าอัจฉริยะ~ ภาค 3",
+      "สารภาพรักกับคุณคางุยะ ซะดี ๆ -อุลตร้า โรแมนติก-",
+      "Kaguya-sama wa Kokurasetai 3rd Season",
+      "Kaguya-sama: Cuộc Chiến Tỏ Tình - Ultra Romantic",
+      "Госпожа Кагуя: в любви как на войне. Ультраромантика",
+      "Nona Kaguya Ingin Ditembak: Ultra Romantic"
+     ],
+     "title": {
+      "english": "Kaguya-sama: Love is War -Ultra Romantic-",
+      "native": "かぐや様は告らせたい-ウルトラロマンティック-",
+      "romaji": "Kaguya-sama wa Kokurasetai: Ultra Romantic"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 1,
+     "format": "MOVIE",
+     "id": 205081,
+     "seasonYear": null,
+     "status": "NOT_YET_RELEASED",
+     "synonyms": [
+      "Kaguya-sama: Love is War - Final Chapter"
+     ],
+     "title": {
+      "english": null,
+      "native": "かぐや様は告らせたい 完結編",
+      "romaji": "Kaguya-sama wa Kokurasetai: Kanketsu-hen"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 2,
+     "format": "SPECIAL",
+     "id": 194884,
+     "seasonYear": 2025,
+     "status": "FINISHED",
+     "synonyms": [
+      "Kaguya-sama: Love Is War - The Grown-Up Staircase"
+     ],
+     "title": {
+      "english": "Kaguya-sama: Love Is War -Stairway to Adulthood-",
+      "native": "かぐや様は告らせたい 大人への階段",
+      "romaji": "Kaguya-sama wa Kokurasetai: Otona e no Kaidan"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 4,
+     "format": "TV",
+     "id": 151384,
+     "seasonYear": 2023,
+     "status": "FINISHED",
+     "synonyms": [
+      "Kaguya-sama: Love is War Movie",
+      "Kaguya-sama: Cuộc chiến tỏ tình - Nụ hôn đầu không hồi kết",
+      "Госпожа Кагуя: в любви как на войне. Бесконечный первый поцелуй"
+     ],
+     "title": {
+      "english": "Kaguya-sama: Love is War -The First Kiss That Never Ends-",
+      "native": "かぐや様は告らせたい -ファーストキッスは終わらない-",
+      "romaji": "Kaguya-sama wa Kokurasetai: First Kiss wa Owaranai"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 12,
+     "format": "TV",
+     "id": 101921,
+     "seasonYear": 2019,
+     "status": "FINISHED",
+     "synonyms": [
+      "Kaguya Wants to be Confessed To: The Geniuses' War of Love and Brains",
+      "קאגויה סאמה",
+      "辉夜大小姐想让我告白～天才们的恋爱头脑战～",
+      "辉夜姬想让人告白",
+      "辉夜姬想让人告白～天才们的恋爱头脑战～",
+      "辉告",
+      "Kaguya-sama wa Kokurasetai: Tensai-tachi no Renai Zunousen",
+      "Kaguya-sama : L'Amour est une guerre",
+      "สารภาพรักกับคุณคางุยะซะดีๆ ~สงครามประสาทความรักของเหล่าอัจฉริยะ~",
+      "Госпожа Кагуя: В любви как на войне",
+      "Kaguya-sama: Cuộc Chiến Tỏ Tình",
+      "Cuộc Chiến Tỏ Tình"
+     ],
+     "title": {
+      "english": "Kaguya-sama: Love is War",
+      "native": "かぐや様は告らせたい～天才たちの恋愛頭脳戦～",
+      "romaji": "Kaguya-sama wa Kokurasetai: Tensaitachi no Renai Zunousen"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 12,
+     "format": "TV",
+     "id": 112641,
+     "seasonYear": 2020,
+     "status": "FINISHED",
+     "synonyms": [
+      "Kaguya-sama wa Kokurasetai: Tensai-tachi no Renai Zunousen 2",
+      "Kaguya-sama: Love is War Season 2",
+      "辉夜大小姐想让我告白～天才们的恋爱头脑战～第二季",
+      "辉夜大小姐想让我告白～天才们的恋爱头脑战～ 2",
+      "Kaguya-sama wa Kokurasetai?: Tensai-tachi no Renai Zunousen",
+      "สารภาพรักกับคุณคางุยะซะดีๆ ~สงครามประสาทความรักของเหล่าอัจฉริยะ~ ภาค 2",
+      "Госпожа Кагуя: в любви как на войне. 2 сезон",
+      "Kaguya-sama: Cuộc Chiến Tỏ Tình (Phần 2)"
+     ],
+     "title": {
+      "english": "Kaguya-sama: Love is War?",
+      "native": "かぐや様は告らせたい？～天才たちの恋愛頭脳戦～",
+      "romaji": "Kaguya-sama wa Kokurasetai?: Tensaitachi no Renai Zunousen"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 1,
+     "format": "OVA",
+     "id": 125368,
+     "seasonYear": 2021,
+     "status": "FINISHED",
+     "synonyms": [
+      "Kaguya-sama: Love is War OVA",
+      "Kaguya-sama wa Kokurasetai: Tensai-tachi no Renai Zunousen OVA"
+     ],
+     "title": {
+      "english": null,
+      "native": "かぐや様は告らせたい～天才たちの恋愛頭脳戦～OVA",
+      "romaji": "Kaguya-sama wa Kokurasetai: Tensaitachi no Renai Zunousen OVA"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 1,
+     "format": "ONA",
+     "id": 165557,
+     "seasonYear": 2021,
+     "status": "FINISHED",
+     "synonyms": [],
+     "title": {
+      "english": "Kaguya-sama: Love is War -Ultra Romantic- \"Yu Ishigami Wants to Chat\"",
+      "native": "第３期『かぐや様は告らせたい-ウルトラロマンティック-』 ／ ティザーPV 「石上優は語りたい」",
+      "romaji": "Kaguya-sama wa Kokurasetai: Ultra Romantic 3rd Season Teaser PV - Ishigami Yuu wa Kataritai"
+     }
+    }
+   ],
+   "release": "Anime/[VCB-Studio] Kaguya-sama wa Kokurasetai S2 [BDRip 1080p x265 FLAC]",
+   "signals": {
+    "kind": "episode",
+    "last_episode": "12",
+    "season": 2,
+    "titles": [
+     "kaguya sama wa kokurasetai"
+    ],
+    "year": null
+   }
+  },
+  {
+   "expected": {
+    "outcome": "accepted",
+    "provider_id": "167420",
+    "score": 1.0,
+    "top_is_wrong": false
+   },
+   "hits": [
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 12,
+     "format": "TV",
+     "id": 145665,
+     "seasonYear": 2023,
+     "status": "FINISHED",
+     "synonyms": [
+      "ニーア オートマタ",
+      "NieR Automata Ver1.1a",
+      "Giải Cứu Địa Cầu"
+     ],
+     "title": {
+      "english": "NieR:Automata Ver1.1a",
+      "native": "NieR:Automata Ver1.1a",
+      "romaji": "NieR:Automata Ver1.1a"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 12,
+     "format": "TV",
+     "id": 167420,
+     "seasonYear": 2024,
+     "status": "FINISHED",
+     "synonyms": [],
+     "title": {
+      "english": "NieR:Automata Ver1.1a Cour 2",
+      "native": "NieR:Automata Ver1.1a 第2期",
+      "romaji": "NieR:Automata Ver1.1a 2nd Season"
+     }
+    }
+   ],
+   "release": "Anime/[VCB-Studio] NieR - Automata Ver 1.1a (2024) [BDRip 1080p x265 FLAC]",
+   "signals": {
+    "kind": "episode",
+    "last_episode": "12",
+    "season": null,
+    "titles": [
+     "nier automata ver 1 1a",
+     "nier automata ver 1",
+     "nier"
+    ],
+    "year": 2024
+   }
+  },
+  {
+   "expected": {
+    "outcome": "review",
+    "provider_id": "111362",
+    "score": 1.0,
+    "top_is_wrong": true
+   },
+   "hits": [
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 1,
+     "format": "MOVIE",
+     "id": 1943,
+     "seasonYear": 2006,
+     "status": "FINISHED",
+     "synonyms": [
+      "Paprika: El reino de los sueños",
+      "Паприка"
+     ],
+     "title": {
+      "english": "Paprika",
+      "native": "パプリカ",
+      "romaji": "Paprika"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 1,
+     "format": "MUSIC",
+     "id": 111362,
+     "seasonYear": null,
+     "status": "FINISHED",
+     "synonyms": [],
+     "title": {
+      "english": null,
+      "native": "パプリカ",
+      "romaji": "Paprika"
+     }
+    }
+   ],
+   "release": "Anime/[VCB-Studio] Paprika",
+   "signals": {
+    "kind": null,
+    "last_episode": null,
+    "season": null,
+    "titles": [
+     "paprika"
+    ],
+    "year": null
+   }
+  },
+  {
+   "expected": {
+    "outcome": "review",
+    "provider_id": "98658",
+    "score": 0.9299999999999999,
+    "top_is_wrong": false
+   },
+   "hits": [
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 12,
+     "format": "TV",
+     "id": 98658,
+     "seasonYear": 2018,
+     "status": "FINISHED",
+     "synonyms": [
+      "Girls' Musical Revue Starlight",
+      "少女☆歌剧 Revue Starlight"
+     ],
+     "title": {
+      "english": "Revue Starlight",
+      "native": "少女☆歌劇 レヴュー・スタァライト",
+      "romaji": "Shoujo☆Kageki Revue Starlight"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 1,
+     "format": "MOVIE",
+     "id": 113024,
+     "seasonYear": 2021,
+     "status": "FINISHED",
+     "synonyms": [],
+     "title": {
+      "english": "Revue Starlight: The Movie",
+      "native": "劇場版 少女☆歌劇 レヴュースタァライト",
+      "romaji": "Shoujo☆Kageki Revue Starlight Movie"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 3,
+     "format": "SPECIAL",
+     "id": 103254,
+     "seasonYear": 2018,
+     "status": "FINISHED",
+     "synonyms": [],
+     "title": {
+      "english": "Revue Starlight Specials",
+      "native": "少女☆歌劇 レヴュー・スタァライト 特別篇",
+      "romaji": "Shoujo☆Kageki Revue Starlight Specials"
+     }
+    },
+    {
+     "bannerImage": null,
+     "coverImage": null,
+     "episodes": 1,
+     "format": "MOVIE",
+     "id": 113023,
+     "seasonYear": 2020,
+     "status": "FINISHED",
+     "synonyms": [],
+     "title": {
+      "english": null,
+      "native": "少女☆歌劇 レヴュースタァライト ロンド・ロンド・ロンド",
+      "romaji": "Shoujo☆Kageki Revue Starlight: Rondo Rondo Rondo"
+     }
+    }
+   ],
+   "release": "Anime/[VCB-Studio] Shoujo Kageki Revue Starlight [BDRip 1080p x265 FLAC]",
+   "signals": {
+    "kind": "episode",
+    "last_episode": "15",
+    "season": null,
+    "titles": [
+     "shoujo kageki revue starlight"
+    ],
+    "year": null
+   }
+  }
+ ]
+}

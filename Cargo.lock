@@ -395,6 +395,7 @@ dependencies = [
 name = "bakalibrary"
 version = "0.1.0"
 dependencies = [
+ "bakalibrary-matcher",
  "bakalibrary-parse",
  "bakalibrary-providers",
  "bakalibrary-scan",
@@ -424,6 +425,18 @@ version = "0.1.0"
 [[package]]
 name = "bakalibrary-matcher"
 version = "0.1.0"
+dependencies = [
+ "bakalibrary-parse",
+ "bakalibrary-providers",
+ "bakalibrary-schema",
+ "bakalibrary-store",
+ "serde",
+ "serde_json",
+ "strsim 0.11.1",
+ "thiserror 2.0.21",
+ "time",
+ "tokio",
+]
 
 [[package]]
 name = "bakalibrary-parse"

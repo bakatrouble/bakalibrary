@@ -127,6 +127,21 @@ impl Default for MatchingConfig {
     }
 }
 
+impl MatchingConfig {
+    /// The matcher's acceptance thresholds.
+    ///
+    /// The matcher crate takes plain values so it does not depend on the
+    /// binary's config; this is the one place the configured `[matching]`
+    /// numbers become scoring thresholds.
+    #[must_use]
+    pub fn thresholds(&self) -> bakalibrary_matcher::Thresholds {
+        bakalibrary_matcher::Thresholds {
+            auto: self.auto_threshold,
+            margin: self.margin,
+        }
+    }
+}
+
 /// The settings plus the secrets read from the environment.
 #[derive(Debug, Clone)]
 pub struct Loaded {

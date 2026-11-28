@@ -1,9 +1,14 @@
 //! One module per repo. A repo holds the inner handles it needs and exposes
 //! inherent methods; callers take the concrete type.
 //!
-//! `MetaRepo` is the first repo: the provider metadata cache that the
-//! providers crate reads before it asks AniList again.
+//! `MetaRepo` is the provider metadata cache, `ReleaseRepo` reads releases and
+//! moves their pipeline state, and `MatchRepo` stores match decisions and
+//! reads the review queue.
 
+pub mod match_repo;
 pub mod meta;
+pub mod release;
 
+pub use match_repo::MatchRepo;
 pub use meta::MetaRepo;
+pub use release::ReleaseRepo;

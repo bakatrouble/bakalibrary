@@ -22,4 +22,10 @@ pub enum StoreError {
         /// Why it could not be created.
         source: std::io::Error,
     },
+    /// A release id has no row.
+    #[error("release {id} does not exist")]
+    MissingRelease {
+        /// The id the caller asked for.
+        id: i64,
+    },
 }

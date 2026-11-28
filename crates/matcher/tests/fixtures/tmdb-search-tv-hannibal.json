@@ -1,0 +1,23 @@
+{
+    "page": 1,
+    "results": [
+        {
+            "adult": false,
+            "backdrop_path": "/hannibalBackdrop.jpg",
+            "first_air_date": "2013-04-04",
+            "genre_ids": [18, 80],
+            "id": 40008,
+            "name": "Hannibal",
+            "origin_country": ["US"],
+            "original_language": "en",
+            "original_name": "Hannibal",
+            "overview": "Will Graham and Hannibal Lecter work together on murder cases.",
+            "popularity": 64.1,
+            "poster_path": "/hannibalPoster.jpg",
+            "vote_average": 8.2,
+            "vote_count": 1400
+        }
+    ],
+    "total_pages": 1,
+    "total_results": 1
+}

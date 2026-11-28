@@ -38,6 +38,18 @@ fn defaults_match_the_plan() {
 }
 
 #[test]
+fn the_matching_thresholds_reach_the_matcher() {
+    let mut config = Config::default();
+    config.matching.auto_threshold = 0.9;
+    config.matching.margin = 0.05;
+
+    let thresholds = config.matching.thresholds();
+
+    assert!((thresholds.auto - 0.9).abs() < 1e-12);
+    assert!((thresholds.margin - 0.05).abs() < 1e-12);
+}
+
+#[test]
 fn defaults_cleanup_and_naming() {
     let config = Config::default();
     assert!(!config.cleanup.enabled);

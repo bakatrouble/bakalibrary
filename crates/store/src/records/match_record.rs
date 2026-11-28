@@ -10,6 +10,9 @@ use super::state::MatchMethod;
 /// One release's match: at most one row per release, keyed by `release_id`.
 /// The candidate list the decision was made from travels with it, so the
 /// review queue can show the alternatives without searching again.
+///
+/// A row exists for an accepted match (`method = auto`) and for a review with
+/// a suggestion (`method = review`); the release state says which one links.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct MatchRecord {
     /// The matched release (also the primary key).
@@ -28,7 +31,7 @@ pub struct MatchRecord {
     pub score: Option<f64>,
     /// How the row was decided.
     pub method: MatchMethod,
-    /// Candidate list the decision was made from, as the matcher wrote it.
+    /// The candidate list the decision was made from, as the matcher wrote it.
     pub candidates: Json,
     /// When the match was decided.
     pub decided_at: OffsetDateTime,

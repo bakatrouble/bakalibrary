@@ -5,7 +5,7 @@
 //! is private, so callers cannot run SQL without a repo method.
 
 use crate::error::StoreError;
-use crate::repos::MetaRepo;
+use crate::repos::{MatchRepo, MetaRepo, ReleaseRepo};
 use crate::sql::SqlStore;
 
 /// The store handle: the SQLite connection, plus one repo field per stage as
@@ -15,6 +15,10 @@ pub struct Store {
     pub(crate) sql: SqlStore,
     /// Cached provider payloads (`meta_record`).
     pub meta: MetaRepo,
+    /// Releases and their pipeline state (`release`).
+    pub releases: ReleaseRepo,
+    /// Match decisions and the review queue (`match`).
+    pub matches: MatchRepo,
 }
 
 impl std::fmt::Debug for Store {
@@ -39,6 +43,8 @@ impl Store {
         let sql = SqlStore::connect(database_url).await?;
         Ok(Self {
             meta: MetaRepo::new(sql.clone()),
+            releases: ReleaseRepo::new(sql.clone()),
+            matches: MatchRepo::new(sql.clone()),
             sql,
         })
     }

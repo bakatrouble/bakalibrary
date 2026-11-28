@@ -44,6 +44,13 @@ pub enum MatchMethod {
     Auto,
     /// Set by a person (the web UI or `pin`) and stored in `override`.
     Override,
+    /// The scorer's best candidate, kept for the review queue.
+    ///
+    /// A review row carries the scored candidate list and is never linked by
+    /// itself: the release stays in `release.state = review` until a person
+    /// accepts the suggestion (then it becomes `auto` with `matched`) or pins
+    /// another ref (an override).
+    Review,
 }
 
 /// What a manifest row represents in the output tree (`manifest.entry_kind`).

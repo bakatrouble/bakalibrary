@@ -32,6 +32,7 @@ bakalibrary-parse = { version = "0.1.0", path = "crates/parse" }
 bakalibrary-telemetry = { version = "0.1.0", path = "crates/telemetry" }
 bakalibrary-sidecar = { version = "0.1.0", path = "crates/sidecar" }
 bakalibrary-providers = { version = "0.1.0", path = "crates/providers" }
+bakalibrary-matcher = { version = "0.1.0", path = "crates/matcher" }
 bakalibrary-store = { version = "0.1.0", path = "crates/store" }
 
 # Third-party crates.
@@ -54,6 +55,7 @@ sea-orm = { version = "2.0.4", default-features = false, features = ["macros", "
 sea-orm-migration = { version = "2.0.4", default-features = false, features = ["sqlx-sqlite", "runtime-tokio", "with-time"] }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
+strsim = "=0.11.1"
 thiserror = "2.0.21"
 time = { version = "=0.3.55", features = ["serde-human-readable", "serde-well-known"] }
 tmdb-rs = "=1.0.4"
@@ -69,6 +71,7 @@ whatlang = "0.18.0"
 wiremock = "=0.6.5"
 
 [dependencies]
+bakalibrary-matcher.workspace = true
 bakalibrary-parse.workspace = true
 bakalibrary-providers.workspace = true
 bakalibrary-scan.workspace = true
