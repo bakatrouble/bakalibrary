@@ -3,5 +3,19 @@ name = "bakalibrary-parse"
 version = "0.1.0"
 edition = "2024"
 
+[dependencies]
+anitomy-ng.workspace = true
+deunicode.workspace = true
+hunch.workspace = true
+regex.workspace = true
+serde.workspace = true
+unicode-normalization.workspace = true
+
+[dev-dependencies]
+bakalibrary-scan.workspace = true
+bakalibrary-schema.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+
 [lints]
 workspace = true

@@ -3,7 +3,8 @@
 
 [licenses]
 # The allowlist covers the dependency tree of the workspace. Copyleft stays
-# limited to GPL-3.0-only and LGPL-2.1-or-later.
+# limited to GPL-3.0-only, LGPL-2.1-or-later and the file-level MPL-2.0 of
+# anitomy-ng.
 allow = [
     "0BSD",
     "Apache-2.0",
@@ -17,6 +18,7 @@ allow = [
     "ISC",
     "LGPL-2.1-or-later",
     "MIT",
+    "MPL-2.0",
     "Unicode-3.0",
     "Unlicense",
     "Zlib",
