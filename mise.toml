@@ -1,22 +1,28 @@
-# Entry points for the scripts in scripts/. Each script declares its own
-# dependencies (PEP 723) and runs through `uv run --script`, which installs them
-# into a cached environment on first use.
+# Entry points for the checked-in checks. The Python scripts are stdlib only,
+# so they run anywhere; the test task is cargo nextest directly because the
+# store is SQLite (there is no Valkey fixture to start).
 #
-# Arguments after `--` are passed to the script:
-#   mise run test -- -p bakawatch-ratelimit
+# Arguments after `--` are passed to the command:
+#   mise run test -- -p bakalibrary-telemetry
 
 [tasks.test]
-description = "Workspace tests against a kevy this script owns (args go to cargo nextest)"
-run = "uv run --script scripts/test-suite.py"
+description = "Workspace tests (args go to cargo nextest)"
+# `--workspace` so a plain run covers every crate. Nextest takes the package
+# selector itself: `cargo nextest run -p bakalibrary-telemetry`.
+run = "cargo nextest run --workspace"
 
-[tasks.e2e]
-description = "Web e2e suite: build, kevy, Playwright (args go to playwright test)"
-run = "uv run --script scripts/web-e2e.py"
+[tasks.fmt]
+description = "Formatting check"
+run = "cargo fmt --all -- --check"
 
-[tasks.gate]
-description = "All project gates; step logs in $GATE_LOG_DIR (default /tmp/opencode/gate)"
-run = "uv run --script scripts/gate.py"
+[tasks.clippy]
+description = "Clippy over every target, warnings are errors"
+run = "cargo clippy --workspace --all-targets -- -D warnings"
 
 [tasks.layout]
-description = "Layout rules from CONTRIBUTING.md (stdlib only)"
+description = "Layout rules: no cfg(test) under src, no mod-only folders"
 run = "uv run --script scripts/check-layout.py"
+
+[tasks.gate]
+description = "All project gates in order (run only when asked)"
+depends = ["fmt", "clippy", "layout", "test"]

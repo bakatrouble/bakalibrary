@@ -1,0 +1,2 @@
+# Folders whose only entry is a mod.rs. Empty: every such folder is folded
+# into a name.rs file. The check fails if a new one appears.
