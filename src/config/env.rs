@@ -84,6 +84,11 @@ const KEYS: &[(&str, &str, ValueKind)] = &[
         ValueKind::String,
     ),
     (
+        "BAKALIBRARY_FONTS_ONLY_REFERENCED",
+        "fonts.only_referenced",
+        ValueKind::Boolean,
+    ),
+    (
         "BAKALIBRARY_MATCHING_AUTO_THRESHOLD",
         "matching.auto_threshold",
         ValueKind::Float,

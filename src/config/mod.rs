@@ -19,6 +19,7 @@
 //! and masked proxy URLs only.
 
 mod env;
+mod fonts;
 mod http;
 mod loader;
 mod naming;
@@ -31,6 +32,7 @@ use std::path::PathBuf;
 use bakalibrary_telemetry::config::TelemetryConfig;
 use serde::{Deserialize, Serialize};
 
+pub use fonts::FontsConfig;
 pub use http::{HttpConfig, ProviderHttp};
 pub use loader::{DEFAULT_CONFIG_FILE, load, load_with};
 pub use naming::{AnimeAltTitle, AnimeTitle, NamingConfig, TmdbTitle};
@@ -55,6 +57,8 @@ pub struct Config {
     pub cleanup: CleanupConfig,
     /// Outbound HTTP clients and their proxy settings.
     pub http: HttpConfig,
+    /// The Jellyfin fallback-font folder.
+    pub fonts: FontsConfig,
     /// Matching thresholds.
     pub matching: MatchingConfig,
     /// Output naming choices.
@@ -75,6 +79,7 @@ impl Default for Config {
             rescan_hours: 6,
             cleanup: CleanupConfig::default(),
             http: HttpConfig::default(),
+            fonts: FontsConfig::default(),
             matching: MatchingConfig::default(),
             naming: NamingConfig::default(),
             telemetry: TelemetryConfig::default(),
@@ -243,7 +248,8 @@ impl Config {
         format!(
             "output={} state_dir={} listen={} settle_secs={} rescan_hours={} sources={} \
              cleanup={{enabled:{}, min_age_hours:{}, purge_after_days:{}}} \
-             http={{{}}} matching={{auto_threshold:{}, margin:{}}} log_filter={:?}",
+             http={{{}}} fonts={{only_referenced:{}}} matching={{auto_threshold:{}, margin:{}}} \
+             log_filter={:?}",
             self.output.display(),
             self.state_dir.display(),
             self.listen,
@@ -254,6 +260,7 @@ impl Config {
             self.cleanup.min_age_hours,
             self.cleanup.purge_after_days,
             self.http.settings().summary(),
+            self.fonts.only_referenced,
             self.matching.auto_threshold,
             self.matching.margin,
             self.telemetry.log_directive(),

@@ -1,15 +1,17 @@
 # layout
 
 Files: `crates/layout/src/lib.rs`, `naming.rs`, `titles.rs`, `media.rs`,
-`nfo.rs`, `artwork.rs`, `text.rs`, `item.rs`, `tree.rs`, `error.rs`.
+`nfo.rs`, `artwork.rs`, `text.rs`, `item.rs`, `tree.rs`, `error.rs`,
+`fonts/mod.rs`, `fonts/face.rs`, `fonts/ass.rs`, `fonts/collect.rs`.
 
 The crate turns a matched release into the entries the output tree needs
-(PLAN section 5.6). It is a pure stage: it reads no file, calls no provider
-and writes nothing. The caller hands it decoded provider payloads, the
-scanned release, the sidecar association and the episode map, and gets back
-`DesiredEntry` values (from `bakalibrary-schema`) whose paths are relative to
-the output root. The sync stage diffs them against the manifest and writes
-them (section 5.7).
+(PLAN section 5.6). It reads no file, calls no provider and writes nothing;
+the caller hands it decoded provider payloads, the scanned release, the
+sidecar association and the episode map, and gets back `DesiredEntry` values
+(from `bakalibrary-schema`) whose paths are relative to the output root. The
+sync stage diffs them against the manifest and writes them (section 5.7).
+The exception is `fonts`, which reads the release's font and `.ass`/`.ssa`
+files: a family name and content hash exist only in the bytes.
 
 ## Tree
 
@@ -35,6 +37,34 @@ looks beside the video.
 
 A video the episode map did not claim and that is not an extra is skipped. A
 superseded version is skipped with its sidecars.
+
+## Fonts
+
+`fonts::FontFolder` is the global Jellyfin fallback-font folder
+(`<output>/.fonts`, section 5.12). It is not part of one release's
+`DesiredTree`: the engine registers each reconciled release and passes
+`FontFolder::desired` to the sync stage, whose manifest rows for it are global
+(`release_id` is `None`).
+
+- `register(release, files)` reads the release's font-role files and hashes
+  each with BLAKE3; `ttf-parser` gives the family (typographic name, then
+  name id 1) and style (id 17, then 2). The link is
+  `<family>-<style>-<hash8>.<ext>` in `.fonts`, pointing at the source file.
+  A `.ttc` collection is linked whole and named after its first face.
+- Entries are keyed by the full hash. Several copies of one font share one
+  entry, and the entry keeps a map of the releases that provide it; the
+  smallest release key supplies the target. `unregister` drops a release's
+  references and removes the entry when the last one goes.
+- With `fonts.only_referenced` (the default), a font is linked only when its
+  family appears in the release's `.ass`/`.ssa` files (section 5.12). The
+  reader takes the `Fontname` field of each style line, following the
+  section's `Format:` order, and every `\fn` tag; names are matched
+  case-insensitively with a leading `@` dropped and whitespace collapsed.
+- `total_bytes` and `warning(limit)` back the Dashboard and startup warning:
+  the web player downloads the whole folder on every playback, so the default
+  limit is 100 MiB (`WARNING_BYTES`).
+- Files that cannot be read or parsed are returned as `FontIssue`s in
+  `FontScan`, not as a hard error, so the rest of the release still links.
 
 ## Titles
 
@@ -98,3 +128,8 @@ backdrop as `fanart.jpg`; a missing field falls back across the two sources
 choices (`titles.rs`), NFO fields and escaping (`nfo.rs`), artwork selection
 (`artwork.rs`), markdown flattening (`text.rs`) and whole trees built from
 TMDB payloads, an AniList fixture and a sidecar association (`tree.rs`).
+`fonts/` builds real temporary source trees from three generated font
+fixtures (two single faces and a two-face collection) and covers the ASS
+family reader, the name table and hash naming, the referenced filter,
+cross-release deduplication and reference counts, collections, unreadable
+files and the size warning.

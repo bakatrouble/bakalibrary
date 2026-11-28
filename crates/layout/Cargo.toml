@@ -9,14 +9,17 @@ bakalibrary-providers.workspace = true
 bakalibrary-scan.workspace = true
 bakalibrary-schema.workspace = true
 bakalibrary-sidecar.workspace = true
+blake3.workspace = true
 quick-xml.workspace = true
 sanitize-filename.workspace = true
 serde.workspace = true
 thiserror.workspace = true
 time.workspace = true
+ttf-parser.workspace = true
 
 [dev-dependencies]
 serde_json.workspace = true
+tempfile.workspace = true
 
 [lints]
 workspace = true

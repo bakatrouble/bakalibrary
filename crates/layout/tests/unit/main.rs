@@ -5,6 +5,7 @@
 )]
 
 mod artwork;
+mod fonts;
 mod naming;
 mod nfo;
 mod support;

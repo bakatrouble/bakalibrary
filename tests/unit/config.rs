@@ -33,6 +33,7 @@ fn defaults_match_the_plan() {
     assert!(config.http.user_agent.starts_with("bakalibrary/"));
     assert!((config.matching.auto_threshold - 0.85).abs() < 1e-12);
     assert!((config.matching.margin - 0.08).abs() < 1e-12);
+    assert!(config.fonts.only_referenced);
     assert!(config.source.is_empty());
     assert!(config.validate().is_ok());
 }
@@ -47,6 +48,15 @@ fn the_matching_thresholds_reach_the_matcher() {
 
     assert!((thresholds.auto - 0.9).abs() < 1e-12);
     assert!((thresholds.margin - 0.05).abs() < 1e-12);
+}
+
+#[test]
+fn the_fonts_config_builds_the_folder() {
+    let mut config = Config::default();
+    assert!(config.fonts.folder().only_referenced());
+
+    config.fonts.only_referenced = false;
+    assert!(!config.fonts.folder().only_referenced());
 }
 
 #[test]
@@ -83,6 +93,9 @@ proxy = "none"
 [matching]
 auto_threshold = 0.9
 
+[fonts]
+only_referenced = false
+
 [naming]
 anime_title = "english"
 
@@ -109,6 +122,7 @@ default = "movie"
     assert_eq!(config.http.no_proxy, vec!["localhost".to_owned()]);
     assert_eq!(config.http.tmdb.proxy.as_deref(), Some("none"));
     assert!((config.matching.auto_threshold - 0.9).abs() < 1e-12);
+    assert!(!config.fonts.only_referenced);
     assert_eq!(config.naming.anime_title, AnimeTitle::English);
     assert_eq!(config.source.len(), 2);
     assert_eq!(config.source[0].kind, SourceKind::Anime);
@@ -123,6 +137,7 @@ fn environment_overrides_the_file() {
     let loaded = config::load_with(Some(&path), |name| match name {
         "BAKALIBRARY_SETTLE_SECS" => Some("7".to_owned()),
         "BAKALIBRARY_CLEANUP_ENABLED" => Some("yes".to_owned()),
+        "BAKALIBRARY_FONTS_ONLY_REFERENCED" => Some("false".to_owned()),
         "BAKALIBRARY_NAMING_ANIME_TITLE" => Some("english".to_owned()),
         "BAKALIBRARY_HTTP_NO_PROXY" => Some("localhost, 127.0.0.1".to_owned()),
         "BAKALIBRARY_HTTP_CONNECT_TIMEOUT_SECS" => Some("4".to_owned()),
@@ -133,6 +148,7 @@ fn environment_overrides_the_file() {
     .unwrap();
     assert_eq!(loaded.config.settle_secs, 7);
     assert!(loaded.config.cleanup.enabled);
+    assert!(!loaded.config.fonts.only_referenced);
     assert_eq!(loaded.config.naming.anime_title, AnimeTitle::English);
     assert_eq!(loaded.config.http.connect_timeout_secs, 4);
     assert_eq!(loaded.config.http.user_agent, "env-agent/2");
