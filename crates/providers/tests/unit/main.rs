@@ -13,3 +13,7 @@ mod proxy;
 mod retry;
 mod settings;
 mod support;
+mod tmdb;
+mod tmdb_cache;
+mod tmdb_live;
+mod tmdb_policy;

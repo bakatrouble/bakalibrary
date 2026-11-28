@@ -2,3 +2,5 @@
 
 pub mod anilist;
 pub mod http;
+pub mod meta;
+pub mod tmdb;

@@ -5,6 +5,7 @@ use std::num::NonZeroU32;
 
 use bakalibrary_providers::anilist::AnilistClient;
 use bakalibrary_providers::http::{HttpClientFactory, HttpSettings, Provider, ProviderProxy};
+use bakalibrary_providers::tmdb::TmdbClient;
 use bakalibrary_store::Store;
 use governor::Quota;
 use tempfile::TempDir;
@@ -42,6 +43,18 @@ pub fn direct(settings: &mut HttpSettings, provider: Provider) {
             proxy: Some("none".to_owned()),
         },
     );
+}
+
+/// A v3 API key shaped like TMDB's own: 32 hexadecimal characters.
+pub const TMDB_KEY: &str = "0123456789abcdef0123456789abcdef";
+
+/// TMDB settings for a fixture server: no transport retries (unless a test
+/// asks for them), a direct connection and no pacing.
+pub fn tmdb_settings() -> HttpSettings {
+    let mut settings = settings();
+    settings.retries = 0;
+    direct(&mut settings, Provider::Tmdb);
+    settings
 }
 
 /// AniList settings for a fixture server: no middleware retries (the client
@@ -85,6 +98,44 @@ pub async fn anilist_with(server: &MockServer, settings: HttpSettings) -> Anilis
         .expect("AniList client")
         .with_endpoint(format!("{}/graphql", server.uri()));
     AnilistHarness {
+        client,
+        store,
+        _dir: dir,
+    }
+}
+
+/// A TMDB client pointed at `server`, backed by a real SQLite cache.
+pub struct TmdbHarness {
+    /// The client under test.
+    pub client: TmdbClient,
+    /// The store holding the metadata cache.
+    pub store: Store,
+    // Keeps the database folder alive for the whole test.
+    _dir: TempDir,
+}
+
+/// Build a TMDB harness with [`tmdb_settings`] and `en-US` as the metadata
+/// language.
+pub async fn tmdb(server: &MockServer) -> TmdbHarness {
+    tmdb_with(server, TMDB_KEY, "en-US", tmdb_settings()).await
+}
+
+/// Build a TMDB harness with the given token, language and settings.
+pub async fn tmdb_with(
+    server: &MockServer,
+    token: &str,
+    language: &str,
+    settings: HttpSettings,
+) -> TmdbHarness {
+    let dir = tempfile::tempdir().expect("temporary folder");
+    let db = dir.path().join("bakalibrary.db");
+    let store = Store::connect(&format!("sqlite://{}", db.display()))
+        .await
+        .expect("open scratch store");
+    let client = TmdbClient::new(&factory(settings), token, language, store.meta.clone())
+        .expect("TMDB client")
+        .with_base_url(server.uri());
+    TmdbHarness {
         client,
         store,
         _dir: dir,

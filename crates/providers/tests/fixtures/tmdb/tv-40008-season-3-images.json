@@ -1,0 +1,23 @@
+{
+    "id": 62121,
+    "posters": [
+        {
+            "aspect_ratio": 0.667,
+            "file_path": "/hannibalSeason3En.jpg",
+            "height": 1500,
+            "iso_639_1": "en",
+            "vote_average": 5.5,
+            "vote_count": 20,
+            "width": 1000
+        },
+        {
+            "aspect_ratio": 0.667,
+            "file_path": "/hannibalSeason3Textless.jpg",
+            "height": 1500,
+            "iso_639_1": null,
+            "vote_average": 5.1,
+            "vote_count": 4,
+            "width": 1000
+        }
+    ]
+}

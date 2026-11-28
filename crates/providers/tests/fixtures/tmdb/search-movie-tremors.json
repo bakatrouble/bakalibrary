@@ -1,0 +1,39 @@
+{
+    "page": 1,
+    "results": [
+        {
+            "adult": false,
+            "backdrop_path": "/tremorsBackdrop.jpg",
+            "genre_ids": [27, 35, 878],
+            "id": 9362,
+            "original_language": "en",
+            "original_title": "Tremors",
+            "overview": "A small Nevada town fights back against giant underground worms.",
+            "popularity": 41.7,
+            "poster_path": "/tremorsPoster.jpg",
+            "release_date": "1990-01-19",
+            "title": "Tremors",
+            "video": false,
+            "vote_average": 6.9,
+            "vote_count": 2103
+        },
+        {
+            "adult": false,
+            "backdrop_path": "/tremorsTwoBackdrop.jpg",
+            "genre_ids": [27, 35, 878],
+            "id": 10829,
+            "original_language": "en",
+            "original_title": "Tremors II: Aftershocks",
+            "overview": "Earl Bassett returns to hunt the graboids in Mexico.",
+            "popularity": 18.2,
+            "poster_path": "/tremorsTwoPoster.jpg",
+            "release_date": "1996-04-09",
+            "title": "Tremors II: Aftershocks",
+            "video": false,
+            "vote_average": 5.8,
+            "vote_count": 412
+        }
+    ],
+    "total_pages": 1,
+    "total_results": 2
+}

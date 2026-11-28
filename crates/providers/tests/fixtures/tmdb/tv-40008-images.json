@@ -1,0 +1,35 @@
+{
+    "backdrops": [
+        {
+            "aspect_ratio": 1.778,
+            "file_path": "/hannibalBackdrop.jpg",
+            "height": 1080,
+            "iso_639_1": null,
+            "vote_average": 5.6,
+            "vote_count": 30,
+            "width": 1920
+        }
+    ],
+    "id": 40008,
+    "logos": [],
+    "posters": [
+        {
+            "aspect_ratio": 0.667,
+            "file_path": "/hannibalPosterEn.jpg",
+            "height": 1500,
+            "iso_639_1": "en",
+            "vote_average": 5.7,
+            "vote_count": 61,
+            "width": 1000
+        },
+        {
+            "aspect_ratio": 0.667,
+            "file_path": "/hannibalPosterTextless.jpg",
+            "height": 1500,
+            "iso_639_1": null,
+            "vote_average": 5.2,
+            "vote_count": 9,
+            "width": 1000
+        }
+    ]
+}

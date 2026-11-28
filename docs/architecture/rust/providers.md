@@ -1,9 +1,11 @@
 # providers
 
-Files: `crates/providers/src/lib.rs`, `http/mod.rs`, `http/settings.rs`,
-`http/factory.rs`, `http/error.rs`, `anilist/mod.rs`, `anilist/client.rs`,
-`anilist/graphql.rs`, `anilist/cache.rs`, `anilist/rate_limit.rs`,
-`anilist/error.rs`, plus the committed `schema/anilist.graphql`.
+Files: `crates/providers/src/lib.rs`, `meta.rs`, `http/mod.rs`,
+`http/settings.rs`, `http/factory.rs`, `http/error.rs`, `anilist/mod.rs`,
+`anilist/client.rs`, `anilist/graphql.rs`, `anilist/cache.rs`,
+`anilist/rate_limit.rs`, `anilist/error.rs`, `tmdb/mod.rs`, `tmdb/client.rs`,
+`tmdb/cache.rs`, `tmdb/convert.rs`, `tmdb/payload.rs`, `tmdb/error.rs`,
+`tmdb/language.rs`, plus the committed `schema/anilist.graphql`.
 
 The crate owns every outbound client. Its first part is the shared HTTP
 stack; the AniList client, the TMDB client and the crosswalk loader build on it
@@ -65,8 +67,9 @@ every two seconds, burst one, from the AniList spike).
 
 The retry strategy repeats server errors, `408` and connection failures. It
 deliberately does not retry `429`: AniList and the crosswalk read
-`Retry-After` or `X-RateLimit-Reset` themselves, and TMDB retries once inside
-its own `send`.
+`Retry-After` or `X-RateLimit-Reset` themselves, and `tmdb-rs` retries once
+inside its own `send`. TMDB takes the plain client, so it applies
+`retry_policy()` to transport errors itself and leaves `429` to the crate.
 
 ## AniList client
 
@@ -110,6 +113,56 @@ The SDL is regenerated only by the `schema-gen` feature-gated binary
 (`cargo run -p bakalibrary-providers --features schema-gen --bin schema-gen`),
 never by `build.rs`: introspection spends the rate budget.
 
+## TMDB client
+
+`TmdbClient::new(factory, token, metadata_language, MetaRepo)` wraps a
+`tmdb-rs` client around the factory's plain `reqwest::Client` for
+`Provider::Tmdb`, so the proxy, user agent and timeouts apply. The token comes
+from `BAKALIBRARY__TMDB_TOKEN`: a JWT-shaped v4 read token is sent as a bearer
+token, anything else as a v3 `api_key`. A blank token is
+`TmdbError::MissingToken`, and a configured language without a 639-1 subtag is
+`TmdbError::UnsupportedLanguage`; neither reaches the network. The factory's
+TMDB governor limiter is used when the config gives the provider a quota.
+
+`search_movies` and `search_tv` take the optional release year and send a
+639-1 language: Russian when `whatlang::detect_script` sees a Cyrillic title,
+and `naming.metadata_language` truncated to its primary subtag otherwise, so
+`en-US` becomes `en` and `zh-TW` or `pt-BR` cannot be requested exactly. The
+hits are returned as the crate's `MovieShort` and `TvShort`; searches are not
+cached, because TMDB sits outside the middleware disk cache.
+
+`movie`, `tv`, `season` and `episode` return the payload types in
+`tmdb/payload.rs`. In the same operation the client fetches the image list
+(`movie_images`, `tv_images`, `tv_season_images`) and, for a show, its
+`external_ids`; the entry's own `poster_path` or `backdrop_path` fills an
+empty list. `Images::poster` and `Images::backdrop` prefer a textless image
+(no `iso_639_1`) and otherwise take the best-voted one. URLs use the crate's
+size helpers: posters at `Poster::w185`, backdrops at `Backdrop::original`,
+episode stills at `Still::w300`. A `404` on the entry is `Ok(None)`; a `404`
+on the images call leaves the lists empty instead of losing the entry.
+`tmdb-rs` exposes `tv_episode_images`, but its `Images` type has only
+`posters`, `backdrops` and `logos`, while TMDB's documented episode-images
+body carries `stills`, so that endpoint decodes to empty lists; the episode's
+`still` from its details payload is what PLAN section 5.6 needs.
+
+The crate types only deserialize, so the client copies the fields bakalibrary
+uses into its own payload types, which round-trip through `meta_record` with
+`provider = "tmdb"`. A movie is `kind = movie`; a show, a season and an
+episode are `kind = show`. The provider id is composite, so one key space
+covers all four: `movie/<id>`, `tv/<id>`, `tv/<id>/season/<n>` and
+`tv/<id>/season/<n>/episode/<n>`. A payload answers from the cache while
+`refresh_after` is in the future; an expired or undecodable record is fetched
+again and replaced, one `MetaRepo::put` upsert on the same key. The window is
+one day while the entry airs and fourteen days once it has finished
+(`providers::meta`): a movie until its release date passes, a show while
+`in_production` or until its last air date, a season while any episode has no
+air date or a future one, an episode until its air date.
+
+Transport failures are retried with the factory's policy, since the plain
+client has no middleware; a `429` is not retried here. A transport error is
+rebuilt with `without_url`, and TMDB error bodies never carry the token, so no
+error message repeats the credential.
+
 ## Tests
 
 `crates/providers/tests/unit/` starts a wiremock server as the proxy. The
@@ -126,3 +179,16 @@ metadata cache. They check the request body, decoding, the cache hit, an
 expired record, an unreadable record, a `404`, a server error, the `429`
 retry and the limit correction. The live test is `#[ignore]`d and rebuilds
 nothing: it only proves the endpoint still answers.
+
+The TMDB tests serve fixtures in `crates/providers/tests/fixtures/tmdb/`.
+There is no TMDB token, so the files are written from TMDB's documented v3
+responses instead of being recorded: the sample titles' real ids (`Tremors`
+9362, `Hannibal` 40008) with placeholder image paths. They cover a movie and a
+show search with the year, a Cyrillic search, movie, show, season and episode
+details with their artwork, the v4 bearer token, the configured proxy,
+transport-error retry and the `429` the crate already retries once. A test
+pins the crate's missing episode `stills` decode. The cache tests check the
+hit, an expired and an unreadable record, a `404`, the artwork fallback, the
+composite provider ids and the refresh window; policy tests cover the artwork
+choice and every airing rule. Two live tests are `#[ignore]`d and read
+`BAKALIBRARY__TMDB_TOKEN`.

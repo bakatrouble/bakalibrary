@@ -11,17 +11,23 @@ use time::OffsetDateTime;
 /// time the provider may be asked again (one day for airing entries, fourteen
 /// for finished ones). HTTP caching for the other clients is a disk cache,
 /// not a table.
+///
+/// AniList keeps the `Media` object as the server sent it. TMDB keeps the
+/// fields bakalibrary uses, filled from `tmdb-rs`' decoded response: the crate
+/// types only deserialize, so the client copies them into its own payload
+/// types (with the artwork already at the download size), which round-trip
+/// through this column.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct MetaRecord {
     /// Provider name, `anilist` or `tmdb`.
     pub provider: String,
-    /// The provider's own id, canonical decimal text.
+    /// The provider's own id, canonical decimal text; for a TMDB season or
+    /// episode, the composite `tv/<id>/season/<n>[/episode/<n>]`.
     pub provider_id: String,
     /// What the record describes.
     pub kind: MediaKind,
-    /// The provider's own response object, carrying the fields bakalibrary
-    /// uses. It is kept as the provider sent it, not normalised, so the same
-    /// fragment decodes a cached payload and a live answer.
+    /// The provider payload the client decodes: the provider's object for
+    /// AniList, the client's own payload for TMDB.
     pub payload: Json,
     /// When the record was fetched.
     pub fetched_at: OffsetDateTime,

@@ -1,0 +1,41 @@
+{
+    "_id": "5c1b8e5a9251414e0f0c9d1e",
+    "air_date": "2015-06-04",
+    "episodes": [
+        {
+            "air_date": "2015-06-04",
+            "episode_number": 1,
+            "episode_type": "standard",
+            "id": 1065965,
+            "name": "Antipasto",
+            "overview": "Hannibal enjoys life in Florence with Bedelia.",
+            "production_code": "",
+            "runtime": 43,
+            "season_number": 3,
+            "show_id": 40008,
+            "still_path": "/hannibalS03E01.jpg",
+            "vote_average": 8.1,
+            "vote_count": 88
+        },
+        {
+            "air_date": "2015-06-11",
+            "episode_number": 2,
+            "episode_type": "standard",
+            "id": 1065966,
+            "name": "Primavera",
+            "overview": "Will wakes in a hospital bed with Hannibal still missing.",
+            "production_code": "",
+            "runtime": 42,
+            "season_number": 3,
+            "show_id": 40008,
+            "still_path": "/hannibalS03E02.jpg",
+            "vote_average": 8.4,
+            "vote_count": 91
+        }
+    ],
+    "id": 62121,
+    "name": "Season 3",
+    "overview": "Hannibal and Bedelia settle in Florence while Will recovers.",
+    "poster_path": "/hannibalSeason3.jpg",
+    "season_number": 3
+}

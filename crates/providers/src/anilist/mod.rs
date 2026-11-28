@@ -24,7 +24,7 @@ mod error;
 mod graphql;
 mod rate_limit;
 
-pub use cache::{AIRING_REFRESH, FINISHED_REFRESH, KIND, PROVIDER, refresh_after};
+pub use cache::{KIND, PROVIDER, refresh_after};
 pub use client::{AnilistClient, DEFAULT_PAGE_SIZE, ENDPOINT};
 pub use error::AnilistError;
 pub use graphql::fragments::{

@@ -1,0 +1,26 @@
+{
+    "adult": false,
+    "backdrop_path": "/tremorsBackdrop.jpg",
+    "budget": 11000000,
+    "genres": [
+        { "id": 27, "name": "Horror" },
+        { "id": 35, "name": "Comedy" },
+        { "id": 878, "name": "Science Fiction" }
+    ],
+    "homepage": "",
+    "id": 9362,
+    "imdb_id": "tt0100814",
+    "original_language": "en",
+    "original_title": "Tremors",
+    "overview": "A small Nevada town fights back against giant underground worms.",
+    "popularity": 41.7,
+    "poster_path": "/tremorsPoster.jpg",
+    "release_date": "1990-01-19",
+    "revenue": 16500000,
+    "runtime": 96,
+    "status": "Released",
+    "tagline": "The worms have turned.",
+    "title": "Tremors",
+    "vote_average": 6.9,
+    "vote_count": 2103
+}

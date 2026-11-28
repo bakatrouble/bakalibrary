@@ -4,9 +4,8 @@
 //! documents in `crates/providers/src/anilist/graphql.rs`. The ignored live
 //! test in `anilist_live.rs` checks the endpoint still answers them.
 
-use bakalibrary_providers::anilist::{
-    AnilistError, FINISHED_REFRESH, MediaFormat, MediaRelation, MediaStatus,
-};
+use bakalibrary_providers::anilist::{AnilistError, MediaFormat, MediaRelation, MediaStatus};
+use bakalibrary_providers::meta::FINISHED_REFRESH;
 use bakalibrary_schema::MediaKind;
 use bakalibrary_store::records::MetaRecord;
 use serde_json::{Value, json};

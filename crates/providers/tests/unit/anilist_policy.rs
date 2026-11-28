@@ -4,10 +4,9 @@
 use std::num::NonZeroU32;
 use std::time::Duration;
 
-use bakalibrary_providers::anilist::{
-    AIRING_REFRESH, FINISHED_REFRESH, MediaStatus, RateLimitHeaders, refresh_after,
-};
+use bakalibrary_providers::anilist::{MediaStatus, RateLimitHeaders, refresh_after};
 use bakalibrary_providers::http::Provider;
+use bakalibrary_providers::meta::{AIRING_REFRESH, FINISHED_REFRESH};
 use governor::Quota;
 use time::OffsetDateTime;
 use wiremock::matchers::{method, path};
