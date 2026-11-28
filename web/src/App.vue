@@ -36,10 +36,28 @@
         <div class="flex min-h-screen flex-col bg-default text-default">
             <header class="border-b border-default">
                 <div class="mx-auto flex h-12 max-w-6xl items-center justify-between px-4">
-                    <router-link to="/" class="flex items-center gap-2 text-sm font-semibold">
-                        <img src="/favicon.svg" alt="" width="24" height="24" class="size-6">
-                        bakalibrary
-                    </router-link>
+                    <div class="flex items-center gap-4 text-sm">
+                        <router-link to="/" class="flex items-center gap-2 font-semibold">
+                            <img src="/favicon.svg" alt="" width="24" height="24" class="size-6">
+                            bakalibrary
+                        </router-link>
+                        <nav aria-label="Main" class="flex items-center gap-3">
+                            <router-link
+                                to="/review"
+                                class="text-muted transition-colors hover:text-highlighted"
+                                active-class="text-highlighted"
+                            >
+                                Review
+                            </router-link>
+                            <router-link
+                                to="/releases"
+                                class="text-muted transition-colors hover:text-highlighted"
+                                active-class="text-highlighted"
+                            >
+                                Releases
+                            </router-link>
+                        </nav>
+                    </div>
                     <div class="flex items-center gap-4 text-sm">
                         <u-badge :color="statusColor" variant="subtle" :label="statusLabel" />
                         <a

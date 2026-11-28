@@ -6,6 +6,7 @@
 
 mod events;
 mod images;
+mod review;
 mod routes;
 mod support;
 mod wire;

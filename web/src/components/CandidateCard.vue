@@ -1,0 +1,66 @@
+<script setup lang="ts">
+    import UBadge from '@nuxt/ui/components/Badge.vue';
+    import { computed } from 'vue';
+    import {
+        candidateFacts,
+        candidateSynonyms,
+        candidateTitle,
+        type ScoredCandidate,
+        scoreBreakdown,
+        scoreText,
+    } from '@/model/candidates';
+
+    const props = defineProps<{
+        scored: ScoredCandidate;
+        index: number;
+        busy: boolean;
+    }>();
+
+    const emit = defineEmits<{ accept: [index: number] }>();
+
+    const title = computed(() => candidateTitle(props.scored.candidate));
+    const synonyms = computed(() => candidateSynonyms(props.scored.candidate));
+    const facts = computed(() => candidateFacts(props.scored.candidate));
+    const parts = computed(() => scoreBreakdown(props.scored));
+    const provider = computed(() => props.scored.candidate.provider);
+</script>
+
+<template>
+    <article class="rounded-md border border-default bg-default p-3">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+            <div class="min-w-0">
+                <p class="truncate font-medium">{{ title }}</p>
+                <p v-if="synonyms.length > 0" class="truncate text-xs text-muted">
+                    {{ synonyms.join(' · ') }}
+                </p>
+            </div>
+            <div class="flex items-center gap-2">
+                <u-badge variant="subtle" color="neutral" :label="provider" />
+                <button
+                    type="button"
+                    class="rounded-md bg-inverted px-2.5 py-1 text-xs font-medium text-inverted disabled:opacity-50"
+                    :disabled="props.busy"
+                    @click="emit('accept', props.index)"
+                >
+                    Accept
+                </button>
+            </div>
+        </div>
+
+        <ul class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
+            <li v-for="fact in facts" :key="fact">{{ fact }}</li>
+        </ul>
+
+        <dl class="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-xs sm:grid-cols-3">
+            <div
+                v-for="part in parts"
+                :key="part.label"
+                class="flex items-baseline justify-between gap-2"
+                :class="part.label === 'Total' ? 'font-semibold text-default' : 'text-muted'"
+            >
+                <dt>{{ part.label }}</dt>
+                <dd class="font-mono tabular-nums">{{ scoreText(part.value) }}</dd>
+            </div>
+        </dl>
+    </article>
+</template>

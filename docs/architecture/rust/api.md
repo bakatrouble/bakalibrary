@@ -26,11 +26,12 @@ actor header name, the image cache folder and the `ImageFetch` seam.
 | Route | Work |
 | --- | --- |
 | `GET /api/releases` | store reads; filters by state, root, kind and path text |
+| `GET /api/sources` | `SourceRootRepo::list`; the ids releases' `root_id` values name |
 | `GET /api/releases/{id}` | release, files, match, manifest rows and the effective override |
 | `POST /api/releases/{id}/match` | `Engine::pin_release` from a candidate index or a `ref` |
 | `GET/PUT /api/releases/{id}/overrides` | read the effective rule; `Engine::write_override` |
 | `POST /api/releases/{id}/rescan` | `Engine::rescan_by_id` |
-| `GET /api/review` | `MatchRepo::review_queue` |
+| `GET /api/review` | `MatchRepo::review_queue` plus each release's effective override |
 | `GET /api/search/{provider}` | `Catalog::search_*` through `Engine::catalog` |
 | `GET /api/plan` | `Engine::preview` |
 | `POST /api/apply` | `Engine::apply_now` |
@@ -115,7 +116,8 @@ when the web app lands.
 
 `crates/api/tests/unit/` builds a temp source tree, a real SQLite store and an
 engine with a fixed catalog and artwork, then drives the real router with
-`tower::ServiceExt::oneshot`. `routes.rs` covers list filters, detail, review,
+`tower::ServiceExt::oneshot`. `routes.rs` covers list filters, sources,
+detail, review,
 pin with the actor header, the disagreeing-kind refusal, ignore overrides,
 rescan, manual search, plan/apply, orphan problems, stats/config and the JSON
 404. `events.rs` covers the history filters, the SSE frame contract and the

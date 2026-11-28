@@ -638,6 +638,12 @@ export type ReviewItemView = {
      * The matcher's suggestion, when its search found a candidate.
      */
     suggestion?: MatchView;
+    /**
+     * The override rule that applies to this release path, when there is one.
+     *
+     * The card merges it into every write, because the override route replaces the whole payload.
+     */
+    overrides?: OverrideView;
 };
 
 /**
@@ -744,6 +750,24 @@ export type SkippedView = {
      * Why it could not be planned.
      */
     reason: string;
+};
+
+/**
+ * One source root as the Releases page shows it.
+ */
+export type SourceRootView = {
+    /**
+     * Store id a release's `root_id` names.
+     */
+    id: number;
+    /**
+     * Absolute path of the root, as configured.
+     */
+    path: string;
+    /**
+     * The configured kind hint, `anime` or `auto`.
+     */
+    kind_hint: string;
 };
 
 /**
@@ -1262,6 +1286,22 @@ export type SearchResponses = {
 };
 
 export type SearchResponse = SearchResponses[keyof SearchResponses];
+
+export type ListSourcesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/sources';
+};
+
+export type ListSourcesResponses = {
+    /**
+     * Source roots, ordered by path
+     */
+    200: Array<SourceRootView>;
+};
+
+export type ListSourcesResponse = ListSourcesResponses[keyof ListSourcesResponses];
 
 export type StatsData = {
     body?: never;

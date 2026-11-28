@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, ServerSentEventsResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AcceptMatchData, AcceptMatchErrors, AcceptMatchResponses, ActivityData, ActivityResponses, ApplyData, ApplyErrors, ApplyResponses, ConfigData, ConfigResponses, DetailData, DetailErrors, DetailResponses, EventsData, EventsResponse, EventsResponses, ImageData, ImageErrors, ImageResponses, LibraryData, LibraryResponses, ListData, ListErrors, ListResponses, PreviewData, PreviewErrors, PreviewResponses, ProblemsData, ProblemsErrors, ProblemsResponses, QueueData, QueueResponses, ReadOverrideData, ReadOverrideErrors, ReadOverrideResponses, RescanData, RescanErrors, RescanResponses, SearchData, SearchErrors, SearchResponses, StatsData, StatsErrors, StatsResponses, WriteOverrideData, WriteOverrideErrors, WriteOverrideResponses } from './types.gen';
+import type { AcceptMatchData, AcceptMatchErrors, AcceptMatchResponses, ActivityData, ActivityResponses, ApplyData, ApplyErrors, ApplyResponses, ConfigData, ConfigResponses, DetailData, DetailErrors, DetailResponses, EventsData, EventsResponse, EventsResponses, ImageData, ImageErrors, ImageResponses, LibraryData, LibraryResponses, ListData, ListErrors, ListResponses, ListSourcesData, ListSourcesResponses, PreviewData, PreviewErrors, PreviewResponses, ProblemsData, ProblemsErrors, ProblemsResponses, QueueData, QueueResponses, ReadOverrideData, ReadOverrideErrors, ReadOverrideResponses, RescanData, RescanErrors, RescanResponses, SearchData, SearchErrors, SearchResponses, StatsData, StatsErrors, StatsResponses, WriteOverrideData, WriteOverrideErrors, WriteOverrideResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -147,10 +147,12 @@ export const writeOverride = <ThrowOnError extends boolean = false>(options: Opt
 export const rescan = <ThrowOnError extends boolean = false>(options: Options<RescanData, ThrowOnError>): RequestResult<RescanResponses, RescanErrors, ThrowOnError> => (options.client ?? client).post<RescanResponses, RescanErrors, ThrowOnError>({ url: '/api/releases/{id}/rescan', ...options });
 
 /**
- * Every release in the review state, with its suggestion.
+ * Every release in the review state, with its suggestion and effective rule.
  *
  * A release whose search found nothing has no suggestion; a person may still
- * pin a reference by hand.
+ * pin a reference by hand. The effective override travels with the item
+ * because a write replaces the whole rule, and the card must carry the file
+ * and sidecar maps it did not touch.
  */
 export const queue = <ThrowOnError extends boolean = false>(options?: Options<QueueData, ThrowOnError>): RequestResult<QueueResponses, unknown, ThrowOnError> => (options?.client ?? client).get<QueueResponses, unknown, ThrowOnError>({ url: '/api/review', ...options });
 
@@ -162,6 +164,14 @@ export const queue = <ThrowOnError extends boolean = false>(options?: Options<Qu
  * endpoint; `anilist` searches anime.
  */
 export const search = <ThrowOnError extends boolean = false>(options: Options<SearchData, ThrowOnError>): RequestResult<SearchResponses, SearchErrors, ThrowOnError> => (options.client ?? client).get<SearchResponses, SearchErrors, ThrowOnError>({ url: '/api/search/{provider}', ...options });
+
+/**
+ * Every configured source root, ordered by path.
+ *
+ * The rows are the ones the scan stage registers at startup, so a release's
+ * `root_id` resolves here.
+ */
+export const listSources = <ThrowOnError extends boolean = false>(options?: Options<ListSourcesData, ThrowOnError>): RequestResult<ListSourcesResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListSourcesResponses, unknown, ThrowOnError>({ url: '/api/sources', ...options });
 
 /**
  * The Dashboard's one call: state counts, queue depth, budgets, activity.

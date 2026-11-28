@@ -8,12 +8,12 @@ use bakalibrary_matcher::candidate::{Candidate, Format, Provider};
 use bakalibrary_store::records::state::{ManifestEntryKind, MatchMethod};
 use bakalibrary_store::records::{
     EventRecord, FileRecord, ManifestEntry, MatchRecord, OverrideRecord, ReleaseRecord,
-    ReleaseState,
+    ReleaseState, SourceRootRecord,
 };
 
 use crate::wire::{
     DuplicateView, EventView, FileView, ManifestView, MatchView, OverrideView, ReleaseSummary,
-    SearchHitView,
+    SearchHitView, SourceRootView,
 };
 
 /// The text form of a release state.
@@ -87,6 +87,16 @@ pub const fn format_name(format: Format) -> &'static str {
         Format::Special => "special",
         Format::Music => "music",
         Format::Other => "other",
+    }
+}
+
+/// One source root row.
+#[must_use]
+pub fn source_root(record: &SourceRootRecord) -> SourceRootView {
+    SourceRootView {
+        id: record.id,
+        path: record.path.clone(),
+        kind_hint: record.kind_hint.clone(),
     }
 }
 

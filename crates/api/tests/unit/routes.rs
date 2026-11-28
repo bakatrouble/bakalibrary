@@ -87,6 +87,21 @@ async fn the_release_list_filters_by_state_and_kind() {
 }
 
 #[tokio::test]
+async fn sources_list_the_configured_roots() {
+    let scratch = scratch().await;
+    let torrents = scratch.torrents.display().to_string();
+
+    let (status, _, body) = send(scratch.router, get("/api/sources")).await;
+    assert_eq!(status, 200);
+    let roots = body_json(&body);
+    let roots = roots.as_array().expect("roots");
+    assert_eq!(roots.len(), 1);
+    assert_eq!(roots[0]["id"], 1);
+    assert_eq!(roots[0]["kind_hint"], "anime");
+    assert_eq!(roots[0]["path"].as_str().expect("path"), torrents);
+}
+
+#[tokio::test]
 async fn the_review_queue_keeps_suggestions() {
     let scratch = scratch().await;
     release(&scratch.store, 10, "Anime/A", ReleaseState::Review).await;

@@ -1,12 +1,13 @@
 //! The engine actions the API calls: pin, override, preview and apply.
 
+use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use async_trait::async_trait;
 use bakalibrary_engine::pipeline::CatalogError;
 use bakalibrary_engine::{Catalog, Engine, PinFields, ProviderBudget};
 use bakalibrary_matcher::candidate::Candidate;
-use bakalibrary_schema::{MediaKind, ProviderKind, ProviderRef};
+use bakalibrary_schema::{EpisodeKey, MediaKind, ProviderKind, ProviderRef};
 use bakalibrary_store::records::{OverridePayload, ReleaseState};
 
 use crate::support::{NoArtwork, cache, matched, movie_payload, release, scratch, source_file};
@@ -117,6 +118,74 @@ async fn a_pin_writes_the_rule_the_match_and_an_actor_event() {
     assert_eq!(events[0].kind, "release.matched");
     assert_eq!(events[0].payload["actor"], "alice");
     assert_eq!(events[0].payload["ref"], "tmdb-movie:9362");
+}
+
+#[tokio::test]
+async fn a_pin_keeps_the_file_and_sidecar_overrides() {
+    let scratch = scratch().await;
+    release(&scratch.store, 10, "Tremors (1990)").await;
+    scratch
+        .store
+        .releases
+        .set_state(10, ReleaseState::Review)
+        .await
+        .expect("review");
+    let mut files = BTreeMap::new();
+    files.insert("Tremors (1990)/film.mkv".to_owned(), EpisodeKey::new(2, 5));
+    let mut sidecars = BTreeMap::new();
+    sidecars.insert(
+        "Tremors (1990)/film.rus.srt".to_owned(),
+        "Tremors (1990)/film.mkv".to_owned(),
+    );
+    let existing = OverridePayload {
+        files: files.clone(),
+        sidecars: sidecars.clone(),
+        prefer: true,
+        keep: true,
+        ..OverridePayload::default()
+    };
+    scratch
+        .store
+        .overrides
+        .put(
+            "Tremors (1990)",
+            &existing,
+            bakalibrary_store::test_helpers::instant(1),
+        )
+        .await
+        .expect("existing override");
+
+    engine(&scratch)
+        .pin_release(
+            10,
+            ProviderRef::new(ProviderKind::TmdbMovie, 9362),
+            PinFields {
+                kind: Some(MediaKind::Movie),
+                season: Some(2),
+                offset: None,
+            },
+            None,
+            bakalibrary_store::test_helpers::instant(5),
+        )
+        .await
+        .expect("pin");
+
+    let rule = scratch
+        .store
+        .overrides
+        .get("Tremors (1990)")
+        .await
+        .expect("rule")
+        .expect("stored");
+    let payload = rule.decoded_payload().expect("payload");
+    assert_eq!(payload.files, files, "the pin dropped the file keys");
+    assert_eq!(
+        payload.sidecars, sidecars,
+        "the pin dropped the sidecar moves"
+    );
+    assert!(payload.prefer, "the pin dropped the prefer flag");
+    assert!(payload.keep, "the pin dropped the keep flag");
+    assert_eq!(payload.season, Some(2), "the pin did not write the season");
 }
 
 #[tokio::test]

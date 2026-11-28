@@ -147,6 +147,12 @@ pub struct ReviewItemView {
     /// The matcher's suggestion, when its search found a candidate.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub suggestion: Option<MatchView>,
+    /// The override rule that applies to this release path, when there is one.
+    ///
+    /// The card merges it into every write, because the override route
+    /// replaces the whole payload.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub overrides: Option<OverrideView>,
 }
 
 /// Accept a candidate or pin the release to a provider reference.

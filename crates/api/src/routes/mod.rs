@@ -10,6 +10,7 @@ pub mod problems;
 pub mod releases;
 pub mod review;
 pub mod search;
+pub mod sources;
 pub mod stats;
 
 use axum::Router;
@@ -30,6 +31,7 @@ pub fn router(state: ApiState) -> Router {
         .merge(releases::router())
         .merge(review::router())
         .merge(search::router())
+        .merge(sources::router())
         .merge(stats::router())
         .fallback(error::not_found)
         .with_state(state)

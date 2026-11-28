@@ -92,13 +92,28 @@ impl Engine {
             .releases
             .find_by_rel_path(&release.rel_path)
             .await?;
-        let payload = OverridePayload {
+        let mut payload = OverridePayload {
             reference: Some(reference),
             kind: Some(fields.kind.unwrap_or_else(|| reference.kind())),
             season: fields.season,
             offset: fields.offset,
             ..OverridePayload::default()
         };
+        // A pin replaces the exact rule, which shadows any glob that applied
+        // before. Keep the per-file keys, sidecar moves and the import
+        // preferences the person set; only the match fields are the pin's.
+        if let Some(existing) = self.store.overrides.resolve(&release.rel_path).await? {
+            let existing = existing
+                .decoded_payload()
+                .map_err(|error| EngineError::Override {
+                    release: release.rel_path.clone(),
+                    reason: error.to_string(),
+                })?;
+            payload.files = existing.files;
+            payload.sidecars = existing.sidecars;
+            payload.prefer = existing.prefer;
+            payload.keep = existing.keep;
+        }
         let decisions: Vec<(MatchRecord, ReleaseState)> = targets
             .iter()
             .map(|target| {

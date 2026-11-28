@@ -419,10 +419,12 @@ paths:
                 $ref: "#/components/schemas/ProblemBody"
   /api/review:
     get:
-      summary: Every release in the review state, with its suggestion.
+      summary: Every release in the review state, with its suggestion and effective rule.
       description: |-
         A release whose search found nothing has no suggestion; a person may still
-        pin a reference by hand.
+        pin a reference by hand. The effective override travels with the item
+        because a write replaces the whole rule, and the card must carry the file
+        and sidecar maps it did not touch.
       operationId: queue
       tags:
       - Review
@@ -481,6 +483,24 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ProblemBody"
+  /api/sources:
+    get:
+      summary: Every configured source root, ordered by path.
+      description: |-
+        The rows are the ones the scan stage registers at startup, so a release's
+        `root_id` resolves here.
+      operationId: list_sources
+      tags:
+      - Releases
+      responses:
+        "200":
+          description: Source roots, ordered by path
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SourceRootView"
   /api/stats:
     get:
       summary: "The Dashboard's one call: state counts, queue depth, budgets, activity."
@@ -1197,6 +1217,12 @@ components:
         suggestion:
           $ref: "#/components/schemas/MatchView"
           description: The matcher's suggestion, when its search found a candidate.
+        overrides:
+          $ref: "#/components/schemas/OverrideView"
+          description: |-
+            The override rule that applies to this release path, when there is one.
+
+            The card merges it into every write, because the override route replaces the whole payload.
       required:
       - release
       description: One release waiting for a person.
@@ -1312,6 +1338,24 @@ components:
       - rel_path
       - reason
       description: A matched release the layout could not plan.
+    SourceRootView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Store id a release's `root_id` names.
+        path:
+          type: string
+          description: Absolute path of the root, as configured.
+        kind_hint:
+          type: string
+          description: The configured kind hint, `anime` or `auto`.
+      required:
+      - id
+      - path
+      - kind_hint
+      description: One source root as the Releases page shows it.
     StateCount:
       type: object
       properties:

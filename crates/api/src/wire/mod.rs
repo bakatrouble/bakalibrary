@@ -12,6 +12,7 @@ mod library;
 mod plan;
 mod releases;
 mod search;
+mod sources;
 mod stats;
 
 pub use config::ConfigView;
@@ -26,4 +27,5 @@ pub use releases::{
     ReleaseRunView, ReleaseSummary, RescanResponse, ReviewItemView, ReviewView, RunFailureView,
 };
 pub use search::{SearchHitView, SearchQuery, SearchView};
+pub use sources::SourceRootView;
 pub use stats::{BudgetView, StateCount, StatsView};

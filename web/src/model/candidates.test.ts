@@ -1,0 +1,108 @@
+import { describe, expect, it } from 'vitest';
+import {
+    candidateFacts,
+    candidateSynonyms,
+    candidateTitle,
+    scoreBreakdown,
+    scoredCandidates,
+    scoreText,
+} from './candidates';
+
+function stored() {
+    return [
+        {
+            candidate: {
+                provider: 'anilist',
+                provider_id: '16498',
+                kind: 'anime',
+                format: 'tv',
+                titles: ['Shingeki no Kyojin', 'Attack on Titan'],
+                episodes: 25,
+                year: 2013,
+                airing: false,
+                season: 1,
+            },
+            similarity: 0.92,
+            adjustment: { year: 0.04, format: 0.03, episodes: 0, season: 0.05 },
+            score: 1,
+        },
+        {
+            candidate: {
+                provider: 'anilist',
+                provider_id: '1',
+                kind: 'anime',
+                format: 'movie',
+                titles: [],
+                airing: true,
+            },
+            similarity: 0.5,
+            adjustment: { year: 0, format: -0.05, episodes: 0, season: 0 },
+            score: 0.45,
+        },
+    ];
+}
+
+describe('scoredCandidates', () => {
+    it('reads the stored scored list and drops entries without a candidate', () => {
+        const candidates = scoredCandidates([
+            ...stored(),
+            { similarity: 1 },
+            { candidate: { provider: 'tmdb' }, score: 1 },
+        ]);
+
+        expect(candidates).toHaveLength(2);
+        expect(candidates[0].candidate.provider_id).toBe('16498');
+        expect(candidates[0].score).toBe(1);
+        expect(candidates[1].candidate.year).toBeUndefined();
+        expect(candidates[1].candidate.airing).toBe(true);
+    });
+
+    it('returns nothing when the value is not a list', () => {
+        expect(scoredCandidates(undefined)).toEqual([]);
+        expect(scoredCandidates({ candidate: {} })).toEqual([]);
+    });
+});
+
+describe('scoreBreakdown', () => {
+    it('lists the similarity, the four adjustments and the total', () => {
+        const [first] = scoredCandidates(stored());
+
+        expect(scoreBreakdown(first)).toEqual([
+            { label: 'Title', value: 0.92 },
+            { label: 'Year', value: 0.04 },
+            { label: 'Format', value: 0.03 },
+            { label: 'Episodes', value: 0 },
+            { label: 'Season', value: 0.05 },
+            { label: 'Total', value: 1 },
+        ]);
+    });
+
+    it('formats signed scores and zero', () => {
+        expect(scoreText(0)).toBe('0.000');
+        expect(scoreText(0.5)).toBe('+0.500');
+        expect(scoreText(-0.1)).toBe('−0.100');
+    });
+});
+
+describe('candidate facts', () => {
+    it('uses the primary title and the rest as synonyms', () => {
+        const [first] = scoredCandidates(stored());
+
+        expect(candidateTitle(first.candidate)).toBe('Shingeki no Kyojin');
+        expect(candidateSynonyms(first.candidate)).toEqual(['Attack on Titan']);
+        expect(candidateFacts(first.candidate)).toEqual([
+            'anime',
+            'tv',
+            '2013',
+            '25 episodes',
+            'season 1',
+        ]);
+    });
+
+    it('falls back to the provider reference when no title exists', () => {
+        const [, second] = scoredCandidates(stored());
+
+        expect(candidateTitle(second.candidate)).toBe('anilist:1');
+        expect(candidateFacts(second.candidate)).toEqual(['anime', 'movie', 'airing']);
+    });
+});
