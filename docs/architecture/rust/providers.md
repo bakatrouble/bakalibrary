@@ -66,6 +66,10 @@ every two seconds, burst one, from the AniList spike).
   `meta_record`.
 - `middleware_client(provider)` adds `reqwest-retry`'s exponential backoff for
   the other providers.
+- `client_without_redirects(provider)` is the image proxy's client: it keeps
+  every other setting but answers a `3xx` to the caller instead of following
+  it, so an allowlisted provider URL cannot redirect the proxy to another
+  host.
 - `retry_policy()` exposes the same backoff for a plain-client provider.
 - `rate_limiter(provider)` returns the shared limiter, or `None` when the
   provider has no quota.

@@ -37,21 +37,27 @@ bakalibrary-layout = { version = "0.1.0", path = "crates/layout" }
 bakalibrary-store = { version = "0.1.0", path = "crates/store" }
 bakalibrary-sync = { version = "0.1.0", path = "crates/sync" }
 bakalibrary-engine = { version = "0.1.0", path = "crates/engine" }
+bakalibrary-api = { version = "0.1.0", path = "crates/api" }
+bakalibrary-watch = { version = "0.1.0", path = "crates/watch" }
 
 # Third-party crates.
 anitomy-ng = "=1.0.10"
 async-trait = "=0.1.92"
+axum = "=0.8.9"
 blake3 = "=1.8.7"
 cynic = "=3.14.0"
 cynic-introspection = "=3.14.0"
 clap = { version = "=4.6.8", features = ["derive", "env"] }
 deunicode = "1.6.2"
+futures-util = "=0.3.34"
 globset = "0.4.21"
 governor = "=0.10.4"
 hunch = { version = "=2.1.0", default-features = false }
+http = "=1.5.0"
 isolang = "2.4.0"
 notify = { version = "=9.0.0", default-features = false }
 notify-debouncer-full = { version = "=0.8.0", default-features = false, features = ["tokio"] }
+oas-forge = "=0.2.1"
 quick-xml = { version = "=0.42.0", features = ["serialize"] }
 regex = "1.13.2"
 sanitize-filename = "=0.6.0"
@@ -67,14 +73,17 @@ strsim = "=0.11.1"
 thiserror = "2.0.21"
 time = { version = "=0.3.55", features = ["serde-human-readable", "serde-well-known"] }
 tmdb-rs = "=1.0.4"
-tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "time", "sync", "fs"] }
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "time", "sync", "fs", "net", "signal"] }
 toml = "=1.2.3"
+tower = { version = "0.5.3", features = ["util"] }
 ttf-parser = "=0.25.1"
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
 tracing-test = "=0.2.6"
 unicode-normalization = "0.1.26"
 url = "=2.5.9"
+rust-embed = "8.14.0"
+axum-vite-spa-bundle = "1.2.0"
 tempfile = "3"
 walkdir = "2.5.1"
 whatlang = "0.18.0"
@@ -82,6 +91,7 @@ wiremock = "=0.6.5"
 
 [dependencies]
 async-trait.workspace = true
+bakalibrary-api.workspace = true
 bakalibrary-engine.workspace = true
 bakalibrary-layout.workspace = true
 bakalibrary-matcher.workspace = true
@@ -93,9 +103,13 @@ bakalibrary-sidecar.workspace = true
 bakalibrary-store.workspace = true
 bakalibrary-sync.workspace = true
 bakalibrary-telemetry.workspace = true
+bakalibrary-watch.workspace = true
+axum.workspace = true
+axum-vite-spa-bundle.workspace = true
 clap.workspace = true
 reqwest.workspace = true
 rune-config.workspace = true
+rust-embed.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
@@ -103,6 +117,9 @@ time.workspace = true
 tokio.workspace = true
 toml.workspace = true
 tracing.workspace = true
+
+[build-dependencies]
+oas-forge.workspace = true
 
 [dev-dependencies]
 bakalibrary-store = { workspace = true, features = ["test-helpers"] }

@@ -13,6 +13,7 @@
 //! because duplicate ranking and shared show documents make the sync unit the
 //! library rather than one release.
 
+pub mod actions;
 pub mod engine;
 pub mod error;
 pub mod events;
@@ -20,11 +21,12 @@ pub mod link;
 pub mod pipeline;
 pub mod queue;
 
+pub use actions::{PinFields, PinResult};
 pub use engine::Engine;
 pub use error::EngineError;
 pub use events::{Event, EventKind, Events};
 pub use pipeline::{
-    Catalog, CatalogError, PipelineConfig, ProviderCatalog, ReleaseFailure, ReleaseReport,
-    RunReport, SyncReport,
+    Catalog, CatalogError, PipelineConfig, Preview, ProviderBudget, ProviderCatalog,
+    ReleaseFailure, ReleaseReport, RunReport, SyncReport,
 };
 pub use queue::{DirtyQueue, DirtyRelease, Queue, ReleaseKey};

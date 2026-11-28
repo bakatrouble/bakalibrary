@@ -50,16 +50,18 @@ connection and expose inherent methods. There is no `Store`-wide trait.
   and moves the exact override key in the same transaction, and refuses when
   the target path already has a release. A missing id is
   `StoreError::MissingRelease`.
-- `Store::files` (`repos/file.rs`): list one release's files and `replace` its
-  scanned set in one transaction. A path that is still there keeps its row id;
-  a path that is gone loses its row; the association fields are cleared so the
-  sidecar stage runs again. `link_sidecar` writes a sidecar's `video_id` and
-  Jellyfin name.
-- `Store::events` (`repos/event.rs`): append one activity row and read the
-  history newest first, for one release or for all, and prune rows older than
-  a cutoff. The engine writes the row before broadcasting it.
+- `Store::files` (`repos/file.rs`): list one release's files, list every file
+  row for the Problems view, and `replace` a release's scanned set in one
+  transaction. A path that is still there keeps its row id; a path that is
+  gone loses its row; the association fields are cleared so the sidecar stage
+  runs again. `link_sidecar` writes a sidecar's `video_id` and Jellyfin name.
+- `Store::events` (`repos/event.rs`): append one activity row, read the history
+  newest first for one release or for all, read it with a kind filter applied
+  in the query (so a filtered page is not emptied by the limit), and prune
+  rows older than a cutoff. The engine writes the row before broadcasting it.
 - `Store::matches` (`repos/match_repo.rs`): read and upsert a `match` row,
-  clear one, and read the review queue.
+  clear one, read every row (the Releases list filters by kind) and read the
+  review queue.
 - `Store::overrides` (`repos/override_repo.rs`): list, read, write and delete
   user rules, resolve the rule that applies to a release path, and write a
   rule together with the decisions it implies.
@@ -68,9 +70,12 @@ connection and expose inherent methods. There is no `Store`-wide trait.
   upsert one row or many in one statement, and delete paths or a release's
   rows. The sync stage writes a row after every successful write and deletes
   it after a removal (PLAN section 5.7).
-- `Store::sources` (`repos/source_root.rs`): list the configured source roots
-  and read one by id. The linking stage resolves a release's `root_id` to the
-  absolute path its relative paths start from.
+- `Store::sources` (`repos/source_root.rs`): list the configured source roots,
+  read one by id or by path, and `ensure` the row for a configured path. The
+  service registers every root at startup, so the watcher and the pipeline
+  have an id; an existing row keeps its id and takes a changed kind hint. The
+  linking stage resolves a release's `root_id` to the absolute path its
+  relative paths start from.
 
 ### Match rows and the review queue
 

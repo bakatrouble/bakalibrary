@@ -145,6 +145,30 @@ async fn a_provider_override_reaches_its_own_proxy() {
 }
 
 #[tokio::test]
+async fn a_client_without_redirects_does_not_reach_the_target() {
+    let target = answering_server().await;
+    let redirect = MockServer::start().await;
+    Mock::given(any())
+        .respond_with(
+            ResponseTemplate::new(302).insert_header("location", format!("{}/image", target.uri())),
+        )
+        .mount(&redirect)
+        .await;
+    let mut settings = settings();
+    direct(&mut settings, Provider::Images);
+    let factory = factory(settings);
+    let response = factory
+        .client_without_redirects(Provider::Images)
+        .expect("client")
+        .get(format!("{}/image", redirect.uri()))
+        .send()
+        .await
+        .expect("request");
+    assert_eq!(response.status(), 302);
+    assert_eq!(target.received_requests().await.expect("target").len(), 0);
+}
+
+#[tokio::test]
 async fn socks_clients_build_without_connecting() {
     for scheme in ["socks5", "socks5h"] {
         let mut settings = settings();

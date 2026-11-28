@@ -1,7 +1,7 @@
 //! The `FileRepo`: replacing a release's file set and linking sidecars.
 
 use bakalibrary_schema::FileRole;
-use bakalibrary_store::records::FileScan;
+use bakalibrary_store::records::{FileScan, ReleaseRecord, ReleaseState};
 use bakalibrary_store::test_helpers;
 use serde_json::json;
 
@@ -135,4 +135,47 @@ async fn replace_clears_a_previous_link() {
     assert_eq!(replaced[0].id, rows[0].id);
     assert_eq!(replaced[0].video_id, None);
     assert_eq!(replaced[0].sidecar_name, None);
+}
+
+#[tokio::test]
+async fn list_all_returns_every_release_in_id_order() {
+    let scratch = scratch().await;
+    seed_root_and_release(&scratch.store, 10, "Anime/Show").await;
+    test_helpers::seed_release(
+        &scratch.store,
+        &ReleaseRecord {
+            id: 11,
+            root_id: 1,
+            rel_path: "Anime/Other".to_owned(),
+            state: ReleaseState::Matched,
+            parsed: json!({}),
+            last_scan_at: test_helpers::instant(0),
+        },
+    )
+    .await
+    .unwrap();
+    scratch
+        .store
+        .files
+        .replace(
+            10,
+            &[
+                file("Anime/Show/Show - 01.mkv", FileRole::Video, 1),
+                file("Anime/Show/Show - 01.ass", FileRole::Subtitle, 2),
+            ],
+        )
+        .await
+        .unwrap();
+    scratch
+        .store
+        .files
+        .replace(11, &[file("Anime/Other/movie.mkv", FileRole::Video, 3)])
+        .await
+        .unwrap();
+    let rows = scratch.store.files.list_all().await.unwrap();
+    assert_eq!(rows.len(), 3);
+    assert_eq!(
+        rows.iter().map(|row| row.release_id).collect::<Vec<_>>(),
+        vec![10, 10, 11]
+    );
 }

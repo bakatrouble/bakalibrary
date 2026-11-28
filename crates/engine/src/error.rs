@@ -60,4 +60,16 @@ pub enum EngineError {
         /// The decode error.
         reason: String,
     },
+    /// A release id the caller named is not in the store.
+    #[error("release {id} is not in the store")]
+    MissingRelease {
+        /// The id that was asked for.
+        id: i64,
+    },
+    /// An action's fields do not make sense together.
+    #[error("invalid action: {reason}")]
+    InvalidAction {
+        /// What is wrong.
+        reason: String,
+    },
 }

@@ -39,9 +39,26 @@ pub enum CatalogError {
     Missing(String),
 }
 
+/// One provider's rate-limit budget, for the Dashboard.
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct ProviderBudget {
+    /// Provider name (`anilist`, `tmdb`).
+    pub provider: String,
+    /// Requests allowed per minute, when the provider is paced.
+    pub limit_per_minute: Option<u32>,
+}
+
 /// Search providers and fetch the entries the layout needs.
 #[async_trait]
 pub trait Catalog: Send + Sync {
+    /// The provider rate-limit budgets this catalog knows about.
+    ///
+    /// The default is empty, so a test catalog or a provider without pacing
+    /// needs no implementation.
+    async fn budgets(&self) -> Vec<ProviderBudget> {
+        Vec::new()
+    }
+
     /// Search anime by title.
     ///
     /// # Errors
@@ -109,6 +126,16 @@ impl ProviderCatalog {
 
 #[async_trait]
 impl Catalog for ProviderCatalog {
+    async fn budgets(&self) -> Vec<ProviderBudget> {
+        match &self.anilist {
+            Some(client) => vec![ProviderBudget {
+                provider: "anilist".to_owned(),
+                limit_per_minute: Some(client.limit_per_minute().await),
+            }],
+            None => Vec::new(),
+        }
+    }
+
     async fn search_anilist(&self, query: &str) -> Result<Vec<Candidate>, CatalogError> {
         let hits = self
             .anilist()?

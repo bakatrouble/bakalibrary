@@ -1,0 +1,29 @@
+//! Wire types: exactly the JSON the routes send and receive.
+//!
+//! The records in `bakalibrary-store` describe rows; these types describe the
+//! public contract, so a field can be renamed or a store enum flattened
+//! without changing the database. `oas-forge` turns the `@openapi` markers
+//! into the committed `src/docs/openapi.yaml`, which the web client is
+//! generated from.
+
+mod config;
+mod events;
+mod library;
+mod plan;
+mod releases;
+mod search;
+mod stats;
+
+pub use config::ConfigView;
+pub use events::{ActivityQuery, EventView};
+pub use library::{LibraryEntryView, LibraryReleaseView, LibraryView};
+pub use plan::{
+    ApplyResponse, ConflictView, DuplicateView, OperationView, OrphanView, PlanSummary, PlanView,
+    ProblemsView, SkippedView, SyncView,
+};
+pub use releases::{
+    FileView, ManifestView, MatchRequest, MatchView, OverrideRequest, OverrideView, ReleaseDetail,
+    ReleaseRunView, ReleaseSummary, RescanResponse, ReviewItemView, ReviewView, RunFailureView,
+};
+pub use search::{SearchHitView, SearchQuery, SearchView};
+pub use stats::{BudgetView, StateCount, StatsView};

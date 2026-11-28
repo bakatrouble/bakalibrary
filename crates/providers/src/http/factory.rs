@@ -64,6 +64,24 @@ impl HttpClientFactory {
             })
     }
 
+    /// A client that never follows a redirect.
+    ///
+    /// The image proxy uses it: the allowlist checks the requested URL, so a
+    /// redirect must not carry the request to a host the API never approved.
+    ///
+    /// # Errors
+    ///
+    /// As [`Self::client`].
+    pub fn client_without_redirects(&self, provider: Provider) -> Result<Client, HttpError> {
+        self.builder(provider)?
+            .redirect(reqwest::redirect::Policy::none())
+            .build()
+            .map_err(|error| HttpError::Build {
+                provider: provider.as_str(),
+                reason: error.without_url().to_string(),
+            })
+    }
+
     /// A client with the retry middleware for providers that can use
     /// `reqwest-middleware`.
     ///

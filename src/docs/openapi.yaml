@@ -1,0 +1,1419 @@
+openapi: "3.1.0"
+info:
+  title: bakalibrary
+  version: "0.1.0"
+  description: >-
+    Build a Jellyfin library from torrent folders. Every route lives under `/api`;
+    the reverse proxy's forward auth is the only authentication.
+paths:
+  /api/activity:
+    get:
+      summary: The stored activity, newest first.
+      description: |-
+        This is the history the SSE stream cannot give a page that just loaded; a
+        live stream starts at the moment it subscribes.
+      operationId: activity
+      tags:
+      - Activity
+      parameters:
+      - name: limit
+        in: query
+        required: false
+        description: Page size, 50 by default and 500 at most
+        schema:
+          type: integer
+          format: int64
+      - name: release_id
+        in: query
+        required: false
+        description: Only events of one release
+        schema:
+          type: integer
+          format: int64
+      - name: kind
+        in: query
+        required: false
+        description: Comma-separated kinds to keep
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Events, newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EventView"
+  /api/config:
+    get:
+      summary: The merged configuration with every secret and proxy credential hidden.
+      description: |-
+        The view is built by the binary, which owns the typed config; the API only
+        serves the already-redacted value. Secrets are not part of the
+        configuration struct at all.
+      operationId: config
+      tags:
+      - Settings
+      responses:
+        "200":
+          description: The redacted configuration
+          content:
+            application/json:
+              schema: {}
+  /api/events:
+    get:
+      summary: Stream engine events as Server-Sent Events.
+      description: |-
+        Each frame's `event` is the dotted kind, its `id` is the store row id and
+        its data is the [`EventView`](crate::wire::EventView) JSON. A `lag` frame
+        says how many events a slow client missed; the client reloads the activity
+        history in response. The stream has no end while the process runs.
+      operationId: events
+      tags:
+      - Activity
+      responses:
+        "200":
+          description: The live event stream
+          content:
+            text/event-stream:
+              schema:
+                type: string
+  /api/images:
+    get:
+      summary: Fetch one allowlisted provider image.
+      description: |-
+        The URL must be `https` on `s4.anilist.co` or `image.tmdb.org`. The bytes
+        are cached by URL hash, so the provider is asked once per image.
+      operationId: image
+      tags:
+      - Images
+      parameters:
+      - name: url
+        in: query
+        required: true
+        description: >-
+          The provider image URL, percent-encoded; https on s4.anilist.co or
+          image.tmdb.org.
+        schema:
+          type: string
+      responses:
+        "200":
+          description: The image bytes
+          content:
+            image/jpeg:
+              schema:
+                type: string
+        "400":
+          description: The URL is not an allowlisted provider image
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemBody"
+        "502":
+          description: The provider request failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemBody"
+  /api/library:
+    get:
+      summary: Every owned output path, with the release that contributes it.
+      description: |-
+        The paths are relative to the output root and start with one of the four
+        library folders, so a client can group the tree from the strings alone.
+        The compare tree comes from the manifest: what the sync stage actually
+        wrote, not what the matcher would like to write.
+      operationId: library
+      tags:
+      - Library
+      responses:
+        "200":
+          description: The manifest tree and the releases it names
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LibraryView"
+  /api/plan:
+    get:
+      summary: Build the plan for the whole library without writing anything.
+      description: |-
+        Artwork is downloaded to hash it, because the hash decides between
+        "unchanged" and "retarget"; the output root is not touched.
+      operationId: preview
+      tags:
+      - Output
+      responses:
+        "200":
+          description: Every operation and conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlanView"
+        "500":
+          description: The linking stage or the disk read failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemBody"
+  /api/apply:
+    post:
+      summary: Relink the library and apply the resulting operations.
+      description: |-
+        The releases are not rescanned: the stored matches and metadata decide the
+        tree. The caller's forward-auth name is recorded in the activity log.
+      operationId: apply
+      tags:
+      - Output
+      responses:
+        "200":
+          description: What the reconcile wrote
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApplyResponse"
+        "500":
+          description: The linking stage, the artwork download or a write failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemBody"
+  /api/problems:
+    get:
+      summary: Everything that needs a person's attention.
+      description: |-
+        Duplicates, skipped releases and conflicts come from the same linking
+        pass the plan uses; the orphan sidecars come from the stored file rows.
+      operationId: problems
+      tags:
+      - Problems
+      responses:
+        "200":
+          description: Orphans, duplicates, conflicts, skipped releases and provider failures
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProblemsView"
+        "500":
+          description: The linking stage or a store read failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemBody"
+  /api/releases:
+    get:
+      summary: List releases, ordered by path.
+      description: |-
+        The filters combine. `kind` and a text query read the match row, so a
+        release without a match never answers a kind filter.
+      operationId: list
+      tags:
+      - Releases
+      parameters:
+      - name: state
+        in: query
+        required: false
+        description: "Pipeline state: pending, matched, review, ignored or empty."
+        schema:
+          type: string
+      - name: root_id
+        in: query
+        required: false
+        description: Source root id.
+        schema:
+          type: integer
+          format: int64
+      - name: kind
+        in: query
+        required: false
+        description: "Media kind of the match: anime, movie or show."
+        schema:
+          type: string
+      - name: q
+        in: query
+        required: false
+        description: Case-insensitive release path substring.
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Releases, ordered by path
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ReleaseSummary"
+        "400":
+          description: An unknown state or kind
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemBody"
+  "/api/releases/{id}":
+    get:
+      summary: One release with its files, match, owned paths and effective override.
+      operationId: detail
+      tags:
+      - Releases
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: The release
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReleaseDetail"
+        "404":
+          description: No release has that id
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemBody"
+  "/api/releases/{id}/match":
+    post:
+      summary: Accept a reviewed candidate, or pin the release to a provider reference.
+      description: |-
+        The body carries either `candidate` (an index into the release's stored
+        candidate list) or `ref`. The resulting override rule is keyed by the
+        release path, so every release at that path moves to `matched`. The
+        caller's forward-auth name is recorded in the activity log.
+      operationId: accept_match
+      tags:
+      - Releases
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MatchRequest"
+        required: true
+        description: A candidate index or a provider reference
+      responses:
+        "200":
+          description: The release after the decision
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReleaseDetail"
+        "400":
+          description: Neither a candidate nor a reference, or a malformed value
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemBody"
+        "404":
+          description: No release has that id, or the candidate index is out of range
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemBody"
+  "/api/releases/{id}/overrides":
+    get:
+      summary: The effective override rule of one release.
+      operationId: read_override
+      tags:
+      - Releases
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: The rule that applies to this release path
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OverrideView"
+        "404":
+          description: No release has that id or no rule applies
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemBody"
+    put:
+      summary: Write the override rule for one release's path.
+      description: |-
+        A rule with a reference marks the release matched; `ignore` marks it
+        ignored; any other rule puts it back in `pending` so the next pass
+        recomputes. The caller's forward-auth name is recorded in the activity log.
+      operationId: write_override
+      tags:
+      - Releases
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OverrideRequest"
+        required: true
+        description: The rule fields to store
+      responses:
+        "200":
+          description: The stored rule
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OverrideView"
+        "400":
+          description: A field cannot be parsed, or the rule sets nothing
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemBody"
+        "404":
+          description: No release has that id
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemBody"
+  "/api/releases/{id}/rescan":
+    post:
+      summary: Rescan one release now, then reconcile the library.
+      description: |-
+        The pass runs the same stages the watcher feeds. Its own queue entry is
+        not consumed, so a pending filesystem event still fires later.
+      operationId: rescan
+      tags:
+      - Releases
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: What the pass did
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RescanResponse"
+        "404":
+          description: No release has that id
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemBody"
+  /api/review:
+    get:
+      summary: Every release in the review state, with its suggestion.
+      description: |-
+        A release whose search found nothing has no suggestion; a person may still
+        pin a reference by hand.
+      operationId: queue
+      tags:
+      - Review
+      responses:
+        "200":
+          description: The review queue, ordered by path
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewView"
+  "/api/search/{provider}":
+    get:
+      summary: Search one provider by title.
+      description: |-
+        The request goes through the provider client, so its disk cache, rate
+        limit and metadata cache apply. `tmdb-movie` and `tmdb-tv` choose the TMDB
+        endpoint; `anilist` searches anime.
+      operationId: search
+      tags:
+      - Search
+      parameters:
+      - name: q
+        in: query
+        required: true
+        description: Title to search for
+        schema:
+          type: string
+      - name: year
+        in: query
+        required: false
+        description: Release year, for the TMDB endpoints
+        schema:
+          type: integer
+          format: int32
+      - name: provider
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: The provider hits
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SearchView"
+        "400":
+          description: An empty query or an unknown provider
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemBody"
+        "502":
+          description: The provider request failed or the provider is not configured
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemBody"
+  /api/stats:
+    get:
+      summary: "The Dashboard's one call: state counts, queue depth, budgets, activity."
+      operationId: stats
+      tags:
+      - Dashboard
+      responses:
+        "200":
+          description: Counts and the newest activity
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatsView"
+        "500":
+          description: A store read failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemBody"
+components:
+  schemas:
+    ApplyResponse:
+      type: object
+      properties:
+        sync:
+          $ref: "#/components/schemas/SyncView"
+          description: What the reconcile wrote.
+        skipped:
+          type: array
+          items:
+            $ref: "#/components/schemas/SkippedView"
+          description: Matched releases the layout could not plan.
+      required:
+      - sync
+      - skipped
+      description: The result of an apply.
+    BudgetView:
+      type: object
+      properties:
+        provider:
+          type: string
+          description: "`anilist` or `tmdb`."
+        limit_per_minute:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 4294967295
+          description: Requests allowed per minute, when the provider is paced.
+      required:
+      - provider
+      description: One provider's rate-limit budget.
+    ConflictView:
+      type: object
+      properties:
+        path:
+          type: string
+          description: Path relative to the output root.
+        reason:
+          type: string
+          description: The conflict's explanation.
+      required:
+      - path
+      - reason
+      description: A path the plan left alone and why.
+    DuplicateView:
+      type: object
+      properties:
+        slot:
+          description: The library slot, as the matcher wrote it (a tagged JSON object).
+        winner:
+          type: string
+          description: The release that links the slot.
+        duplicate:
+          type: string
+          description: The release that lost.
+        reason:
+          type: string
+          description: "`override`, `source`, `resolution`, `version` or `tie`."
+      required:
+      - slot
+      - winner
+      - duplicate
+      - reason
+      description: A duplicate that lost its slot, for the Problems page.
+    EventView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Store row id; the SSE `id` and the ordering key.
+        at:
+          type: string
+          format: date-time
+          description: When it happened.
+        kind:
+          type: string
+          description: Dotted kind (`release.matched`, `sync.applied`, ...).
+        release_id:
+          type: integer
+          format: int64
+          description: The release it is about, when there is one.
+        payload:
+          description: The details the Activity page shows; a person action carries `actor`.
+      required:
+      - id
+      - at
+      - kind
+      - payload
+      description: One activity event.
+    FileView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Store id.
+        rel_path:
+          type: string
+          description: Path relative to the source root.
+        role:
+          type: string
+          description: Video, subtitle, audio, font, extra, image or ignored.
+        inode:
+          type: integer
+          format: int64
+          description: Inode at the last scan.
+        size:
+          type: integer
+          format: int64
+          description: Size in bytes at the last scan.
+        mtime:
+          type: string
+          format: date-time
+          description: Modification time at the last scan.
+        parsed:
+          description: Parser output for this file.
+        video_id:
+          type: integer
+          format: int64
+          description: The video a sidecar belongs to; absent for a video or an orphan.
+        episode_key:
+          type: string
+          description: Episode key the file maps to.
+        sidecar_name:
+          type: string
+          description: Jellyfin name of a linked sidecar.
+      required:
+      - id
+      - rel_path
+      - role
+      - inode
+      - size
+      - mtime
+      - parsed
+      description: One file of a release.
+    LibraryEntryView:
+      type: object
+      properties:
+        path:
+          type: string
+          description: >-
+            Path relative to the output root; the four library folders are the first
+            segment, so a client can group the tree from these values.
+        kind:
+          type: string
+          description: "`dir`, `symlink`, `nfo` or `image`."
+        target_or_hash:
+          type: string
+          description: Symlink target, or the content hash of an NFO or image.
+        release_id:
+          type: integer
+          format: int64
+          description: The release that owns the path; absent for the fallback-font folder.
+      required:
+      - path
+      - kind
+      description: One owned output path.
+    LibraryReleaseView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Store id.
+        rel_path:
+          type: string
+          description: Path relative to its source root.
+        state:
+          type: string
+          description: Pipeline state.
+      required:
+      - id
+      - rel_path
+      - state
+      description: One release that contributes to the library.
+    LibraryView:
+      type: object
+      properties:
+        output:
+          type: string
+          description: Absolute output root.
+        entries:
+          type: array
+          items:
+            $ref: "#/components/schemas/LibraryEntryView"
+          description: Every owned path, ordered.
+        releases:
+          type: array
+          items:
+            $ref: "#/components/schemas/LibraryReleaseView"
+          description: Every release the store knows, so a path's owner has a name.
+      required:
+      - output
+      - entries
+      - releases
+      description: The output tree and the releases it comes from.
+    ManifestView:
+      type: object
+      properties:
+        path:
+          type: string
+          description: Path relative to the output root.
+        kind:
+          type: string
+          description: "`dir`, `symlink`, `nfo` or `image`."
+        target_or_hash:
+          type: string
+          description: Symlink target, or the content hash of an NFO or image.
+        release_id:
+          type: integer
+          format: int64
+          description: The release that owns the path; absent for a global entry.
+      required:
+      - path
+      - kind
+      description: One output path the release owns.
+    MatchRequest:
+      type: object
+      properties:
+        candidate:
+          type:
+          - integer
+          - "null"
+          format: int64
+          minimum: 0
+          description: Index into `match.candidates` the release should link to.
+        ref:
+          type:
+          - string
+          - "null"
+          description: "`anilist:<id>`, `tmdb-tv:<id>` or `tmdb-movie:<id>`."
+        kind:
+          type:
+          - string
+          - "null"
+          description: "`anime`, `movie` or `show`; must agree with the reference."
+        season:
+          type:
+          - integer
+          - "null"
+          format: int32
+          description: Library season to force.
+        offset:
+          type:
+          - integer
+          - "null"
+          format: int32
+          description: Added to every parsed episode number.
+      description: |-
+        Accept a candidate or pin the release to a provider reference.
+
+        The body names either a `candidate` index from the stored list, or a `ref`. The reference's own kind is used unless `kind` says otherwise; the season and offset override the automatic resolution for this release.
+    MatchView:
+      type: object
+      properties:
+        release_id:
+          type: integer
+          format: int64
+          description: The release it belongs to.
+        provider:
+          type: string
+          description: "`anilist` or `tmdb`."
+        provider_id:
+          type: string
+          description: The provider's own id.
+        kind:
+          type: string
+          description: "`anime`, `movie` or `show`."
+        season:
+          type: integer
+          format: int32
+          description: Library season, when resolved.
+        episode_offset:
+          type: integer
+          format: int32
+          description: Added to every parsed episode number.
+        score:
+          type: number
+          format: double
+          description: The scorer's winning score; absent for a manual pin.
+        method:
+          type: string
+          description: "`auto`, `review` or `override`."
+        candidates:
+          description: The scored candidate list the decision was made from.
+        decided_at:
+          type: string
+          format: date-time
+          description: When the match was decided.
+      required:
+      - release_id
+      - provider
+      - provider_id
+      - kind
+      - episode_offset
+      - method
+      - candidates
+      - decided_at
+      description: One accepted match or review suggestion.
+    OperationView:
+      type: object
+      properties:
+        action:
+          type: string
+          description: "`create`, `retarget` or `remove`."
+        path:
+          type: string
+          description: Path relative to the output root.
+        kind:
+          type: string
+          description: "`dir`, `symlink`, `nfo` or `image`."
+        owner:
+          type: integer
+          format: int64
+          description: The release that owns the path.
+        target_or_hash:
+          type: string
+          description: The new link target or content hash; for a removal, the old one.
+      required:
+      - action
+      - path
+      - kind
+      description: One operation the reconcile would perform.
+    OrphanView:
+      type: object
+      properties:
+        release_id:
+          type: integer
+          format: int64
+          description: The release the file sits in.
+        release:
+          type: string
+          description: The release path relative to its source root.
+        file:
+          $ref: "#/components/schemas/FileView"
+          description: The file row.
+      required:
+      - release_id
+      - release
+      - file
+      description: "An orphan sidecar: a subtitle, audio or font file no video owns."
+    OverrideRequest:
+      type: object
+      properties:
+        ref:
+          type:
+          - string
+          - "null"
+          description: The provider entry to link to.
+        kind:
+          type:
+          - string
+          - "null"
+          description: The media kind, when it must be forced.
+        season:
+          type:
+          - integer
+          - "null"
+          format: int32
+          description: The library season.
+        offset:
+          type:
+          - integer
+          - "null"
+          format: int32
+          description: Added to every parsed episode number.
+        files:
+          type:
+          - object
+          - "null"
+          additionalProperties:
+            type: string
+          description: Per-file episode keys, by path relative to the source root.
+        sidecars:
+          type:
+          - object
+          - "null"
+          additionalProperties:
+            type: string
+          description: Sidecar-to-video moves, by path relative to the source root.
+        ignore:
+          type:
+          - boolean
+          - "null"
+          description: Do not link the release.
+        prefer:
+          type:
+          - boolean
+          - "null"
+          description: Link this release instead of the duplicate winner.
+        keep:
+          type:
+          - boolean
+          - "null"
+          description: Never offer the folder for cleanup.
+      description: |-
+        The typed override payload the web UI writes.
+
+        Every field is optional; see `OverridePayload` for the rules. `ignore` and `keep` cannot both be set.
+    OverrideView:
+      type: object
+      properties:
+        key:
+          type: string
+          description: Release path or glob the rule applies to.
+        payload:
+          description: >-
+            The rule fields (`ref`, `kind`, `season`, `offset`, `files`, `sidecars`,
+            `ignore`, `prefer`, `keep`).
+        updated_at:
+          type: string
+          format: date-time
+          description: When the rule was last written.
+      required:
+      - key
+      - payload
+      - updated_at
+      description: One override rule.
+    PlanSummary:
+      type: object
+      properties:
+        releases:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Releases the plan owns.
+        create:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Created paths.
+        retarget:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Retargeted paths.
+        remove:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Removed paths.
+        conflicts:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Paths left alone because of a conflict.
+        skipped:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Releases the layout could not plan.
+        duplicates:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Releases that lost a duplicate slot.
+        fonts_linked:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Font files linked into the fallback folder.
+        fonts_skipped:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Font files no subtitle referenced.
+        font_issues:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Font files that could not be read.
+        fonts_bytes:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Total bytes in the fallback folder.
+      required:
+      - releases
+      - create
+      - retarget
+      - remove
+      - conflicts
+      - skipped
+      - duplicates
+      - fonts_linked
+      - fonts_skipped
+      - font_issues
+      - fonts_bytes
+      description: The counts above a plan.
+    PlanView:
+      type: object
+      properties:
+        operations:
+          type: array
+          items:
+            $ref: "#/components/schemas/OperationView"
+          description: Every operation, writes first and removals deepest-first.
+        conflicts:
+          type: array
+          items:
+            $ref: "#/components/schemas/ConflictView"
+          description: Every path the plan left alone.
+        summary:
+          $ref: "#/components/schemas/PlanSummary"
+          description: The counts above the list.
+        skipped:
+          type: array
+          items:
+            $ref: "#/components/schemas/SkippedView"
+          description: Matched releases the layout could not plan.
+      required:
+      - operations
+      - conflicts
+      - summary
+      - skipped
+      description: "The dry run: every operation and conflict, with the counts."
+    ProblemBody:
+      type: object
+      properties:
+        type:
+          type: string
+          description: The stable problem URN.
+        title:
+          type: string
+          description: The status reason phrase.
+        status:
+          type: integer
+          format: int32
+          minimum: 0
+          maximum: 65535
+          description: The numeric status.
+        detail:
+          type: string
+          description: The handler's message.
+        error:
+          type: string
+          description: The stable code, the URN suffix.
+      required:
+      - type
+      - title
+      - status
+      - detail
+      - error
+      description: |-
+        One RFC 9457 problem document.
+
+        The `type` is a stable `bakalibrary:problem:<code>` URN, so a client can match it without reading the prose, and `detail` is the handler's message.
+    ProblemsView:
+      type: object
+      properties:
+        orphans:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrphanView"
+          description: Sidecars with no video in their release.
+        duplicates:
+          type: array
+          items:
+            $ref: "#/components/schemas/DuplicateView"
+          description: Releases that lost a duplicate slot.
+        conflicts:
+          type: array
+          items:
+            $ref: "#/components/schemas/ConflictView"
+          description: Output paths a reconcile would leave alone.
+        skipped:
+          type: array
+          items:
+            $ref: "#/components/schemas/SkippedView"
+          description: Matched releases the layout could not plan.
+        failed_events:
+          type: array
+          items:
+            $ref: "#/components/schemas/EventView"
+          description: The newest `release.failed` events, with their provider errors.
+      required:
+      - orphans
+      - duplicates
+      - conflicts
+      - skipped
+      - failed_events
+      description: The Problems page's one call.
+    ReleaseDetail:
+      type: object
+      properties:
+        release:
+          $ref: "#/components/schemas/ReleaseSummary"
+          description: The release row.
+        files:
+          type: array
+          items:
+            $ref: "#/components/schemas/FileView"
+          description: Every scanned file.
+        manifest:
+          type: array
+          items:
+            $ref: "#/components/schemas/ManifestView"
+          description: Every output path the release owns.
+        overrides:
+          $ref: "#/components/schemas/OverrideView"
+          description: The rule that applies to this release path, when there is one.
+      required:
+      - release
+      - files
+      - manifest
+      description: One release with its files, match, owned paths and effective override.
+    ReleaseRunView:
+      type: object
+      properties:
+        release_id:
+          type: integer
+          format: int64
+          description: Store id.
+        state:
+          type: string
+          description: Pipeline state after the pass.
+        files:
+          type: integer
+          format: int64
+          minimum: 0
+          description: How many file rows the scan stored.
+        videos:
+          type: integer
+          format: int64
+          minimum: 0
+          description: How many main videos the release holds.
+      required:
+      - release_id
+      - state
+      - files
+      - videos
+      description: What one release's pipeline pass did.
+    ReleaseSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Store id.
+        root_id:
+          type: integer
+          format: int64
+          description: Source root the release lives under.
+        rel_path:
+          type: string
+          description: Path relative to the source root.
+        state:
+          type: string
+          description: Pipeline state (`pending`, `matched`, `review`, `ignored`, `empty`).
+        parsed:
+          description: Parser output (title candidates, season hints and parsed files).
+        last_scan_at:
+          type: string
+          format: date-time
+          description: When the release was last scanned.
+        match:
+          $ref: "#/components/schemas/MatchView"
+          description: The accepted or suggested match, when there is one.
+      required:
+      - id
+      - root_id
+      - rel_path
+      - state
+      - parsed
+      - last_scan_at
+      description: One release row as the lists show it.
+    RescanResponse:
+      type: object
+      properties:
+        releases:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReleaseRunView"
+          description: Releases whose pass completed.
+        failures:
+          type: array
+          items:
+            $ref: "#/components/schemas/RunFailureView"
+          description: Releases that failed, with their reason.
+        sync:
+          $ref: "#/components/schemas/SyncView"
+          description: What the reconcile after the pass wrote.
+      required:
+      - releases
+      - failures
+      description: The result of an explicit rescan.
+    ReviewItemView:
+      type: object
+      properties:
+        release:
+          $ref: "#/components/schemas/ReleaseSummary"
+          description: The release needing a decision.
+        suggestion:
+          $ref: "#/components/schemas/MatchView"
+          description: The matcher's suggestion, when its search found a candidate.
+      required:
+      - release
+      description: One release waiting for a person.
+    ReviewView:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReviewItemView"
+          description: One item per release in the review state, ordered by path.
+      required:
+      - items
+      description: The review queue.
+    RunFailureView:
+      type: object
+      properties:
+        rel_path:
+          type: string
+          description: The release path.
+        reason:
+          type: string
+          description: The stage error.
+      required:
+      - rel_path
+      - reason
+      description: A release the rescan could not process.
+    SearchHitView:
+      type: object
+      properties:
+        provider:
+          type: string
+          description: "`anilist` or `tmdb`."
+        provider_id:
+          type: string
+          description: The provider's own id.
+        reference:
+          type: string
+          description: The provider reference (`anilist:<id>`, `tmdb-tv:<id>`, `tmdb-movie:<id>`).
+        kind:
+          type: string
+          description: "`anime`, `movie` or `show`."
+        format:
+          type: string
+          description: "`movie`, `tv`, `tv_short`, `ova`, `ona`, `special`, `music` or `other`."
+        titles:
+          type: array
+          items:
+            type: string
+          description: Every title the provider gave, primary ones first.
+        episodes:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 4294967295
+          description: Episode count, when the search answer carries one.
+        year:
+          type: integer
+          format: int32
+          description: Season or release year.
+        airing:
+          type: boolean
+          description: True while the entry is still releasing.
+        season:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 4294967295
+          description: The library season, when the season resolver filled it in.
+      required:
+      - provider
+      - provider_id
+      - reference
+      - kind
+      - format
+      - titles
+      - airing
+      description: One provider entry the search returned.
+    SearchView:
+      type: object
+      properties:
+        provider:
+          type: string
+          description: The provider path the request named (`anilist`, `tmdb-movie`, `tmdb-tv`).
+        query:
+          type: string
+          description: The query that was sent.
+        hits:
+          type: array
+          items:
+            $ref: "#/components/schemas/SearchHitView"
+          description: The hits, best first as the provider returned them.
+      required:
+      - provider
+      - query
+      - hits
+      description: The search result.
+    SkippedView:
+      type: object
+      properties:
+        release_id:
+          type: integer
+          format: int64
+          description: Store id.
+        rel_path:
+          type: string
+          description: Release path relative to its source root.
+        reason:
+          type: string
+          description: Why it could not be planned.
+      required:
+      - release_id
+      - rel_path
+      - reason
+      description: A matched release the layout could not plan.
+    StateCount:
+      type: object
+      properties:
+        state:
+          type: string
+          description: "`pending`, `matched`, `review`, `ignored` or `empty`."
+        count:
+          type: integer
+          format: int64
+          minimum: 0
+          description: How many releases have it.
+      required:
+      - state
+      - count
+      description: How many releases are in one pipeline state.
+    StatsView:
+      type: object
+      properties:
+        states:
+          type: array
+          items:
+            $ref: "#/components/schemas/StateCount"
+          description: Releases per state, every state present.
+        releases:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Every release in the store.
+        files:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Every stored file row.
+        queue_depth:
+          type: integer
+          format: int64
+          minimum: 0
+          description: How many releases the watcher has queued.
+        last_scan_at:
+          type: string
+          format: date-time
+          description: The newest scan time, when anything was scanned.
+        store_healthy:
+          type: boolean
+          description: The database answered a trivial query.
+        budgets:
+          type: array
+          items:
+            $ref: "#/components/schemas/BudgetView"
+          description: Provider rate-limit budgets.
+        recent_events:
+          type: array
+          items:
+            $ref: "#/components/schemas/EventView"
+          description: The newest events, for the Dashboard's activity strip.
+        last_rescan:
+          $ref: "#/components/schemas/EventView"
+          description: The newest `watch.rescan` event, when one happened.
+        last_sync:
+          $ref: "#/components/schemas/EventView"
+          description: The newest `sync.applied` event, when one happened.
+      required:
+      - states
+      - releases
+      - files
+      - queue_depth
+      - store_healthy
+      - budgets
+      - recent_events
+      description: The Dashboard's one call.
+    SyncView:
+      type: object
+      properties:
+        written:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Paths created or retargeted.
+        removed:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Paths removed.
+        conflicts:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Paths the plan left alone.
+        planned:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Releases the plan owns.
+        duplicates:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Releases that lost a duplicate slot.
+      required:
+      - written
+      - removed
+      - conflicts
+      - planned
+      - duplicates
+      description: What one reconcile wrote.

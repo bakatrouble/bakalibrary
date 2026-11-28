@@ -112,7 +112,7 @@ pub async fn run(
 }
 
 /// The crosswalk copy in the state folder, when it exists and decodes.
-fn load_crosswalk(config: &Config) -> Option<Crosswalk> {
+pub(crate) fn load_crosswalk(config: &Config) -> Option<Crosswalk> {
     let path = config.state_dir.join(FILE_NAME);
     let bytes = std::fs::read(&path).ok()?;
     match Crosswalk::from_json(&bytes) {

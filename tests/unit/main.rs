@@ -7,5 +7,6 @@
 mod cli;
 mod config;
 mod inspect;
+mod openapi;
 mod overrides;
 mod support;

@@ -73,6 +73,38 @@ impl EventRepo {
             .map_err(StoreError::from)
     }
 
+    /// The newest events, optionally narrowed to one release and a set of
+    /// kinds, newest first.
+    ///
+    /// The filter is part of the query, before the limit: an Activity page
+    /// filtered by kind still sees the newest matching rows, not whichever
+    /// kinds happen to be in the newest rows overall.
+    ///
+    /// # Errors
+    ///
+    /// A database failure.
+    pub async fn filtered(
+        &self,
+        limit: u64,
+        release_id: Option<i64>,
+        kinds: &[&str],
+    ) -> Result<Vec<EventRecord>, StoreError> {
+        let mut query = Entity::find();
+        if let Some(release_id) = release_id {
+            query = query.filter(Column::ReleaseId.eq(release_id));
+        }
+        if !kinds.is_empty() {
+            query = query.filter(Column::Kind.is_in(kinds.iter().map(|kind| (*kind).to_owned())));
+        }
+        query
+            .order_by_desc(Column::Id)
+            .limit(limit)
+            .all(self.sql.db())
+            .await
+            .map(|rows| rows.into_iter().map(Model::into_record).collect())
+            .map_err(StoreError::from)
+    }
+
     /// The events of one release, newest first.
     ///
     /// # Errors

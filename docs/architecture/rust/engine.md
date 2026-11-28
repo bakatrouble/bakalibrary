@@ -1,7 +1,8 @@
 # engine
 
-Files: `crates/engine/src/lib.rs`, `engine.rs`, `queue.rs`, `events.rs`,
-`error.rs`, `pipeline/mod.rs`, `pipeline/release.rs`, `pipeline/scan.rs`,
+Files: `crates/engine/src/lib.rs`, `engine.rs`, `actions.rs`, `queue.rs`,
+`events.rs`, `error.rs`, `pipeline/mod.rs`, `pipeline/release.rs`,
+`pipeline/scan.rs`,
 `pipeline/match.rs`, `pipeline/catalog.rs`, `pipeline/sync.rs`,
 `link/mod.rs`, `link/prepare.rs`, `link/item.rs`, `link/entries.rs`,
 `link/meta.rs`, `link/error.rs`.
@@ -83,14 +84,39 @@ AniList entry, search TMDB as a film or a show, and warm an entry's details.
 missing TMDB token makes the TMDB route fail one release with
 `CatalogError::NotConfigured` instead of taking the daemon down. The season
 resolver reads entries through the same trait, so no client is built inside
-the matcher.
+the matcher. `Catalog::budgets` has a default empty answer and the production
+catalog reports the AniList pace for the Dashboard.
+
+## Actions
+
+`actions.rs` holds the rules the web UI triggers. The API crate calls these
+methods and never writes a rule itself.
+
+- `pin_release(id, ref, fields, actor, now)` writes the override keyed by the
+  release path and the `method = override` match rows for every release at
+  that path in one transaction, then publishes `release.matched` with the
+  `actor` in the payload when one was passed.
+- `write_override(id, payload, actor, now)` writes the rule; a reference also
+  writes the match rows and marks the releases matched, `ignore` marks them
+  ignored, and any other payload returns them to `pending`. It publishes
+  `override.written` with the actor.
+- `rescan_by_id(id, actor, now)` publishes `release.rescan` and runs the
+  release through the normal pipeline.
+- `preview()` locks the worker, links the library and builds the plan without
+  writing.
+- `apply_now(actor, now)` links, plans and applies, and `sync.applied` carries
+  the actor.
+- `Engine::catalog()` exposes the search seam to the API.
+
+A missing actor adds no `actor` key, so a person action is distinguishable
+from the pipeline's own events.
 
 ## Events
 
 `events::EventKind` is the engine-owned vocabulary (`release.scanned`,
 `release.matched`, `release.review`, `release.ignored`, `release.empty`,
 `release.skipped`, `release.linked`, `release.failed`, `sync.applied`,
-`watch.rescan`). `Events::publish` appends the row through `EventRepo` first
+`watch.rescan`, `release.rescan`, `override.written`). `Events::publish` appends the row through `EventRepo` first
 and then broadcasts the stored `Event` on a bounded `tokio::sync::broadcast`
 channel. A subscriber that lags loses broadcasts but can reload the history
 from the store; no subscriber is not an error.
@@ -98,8 +124,9 @@ from the store; no subscriber is not an error.
 ## Linking
 
 `link::link_library(store, options)` returns the desired entries for every
-release that can be linked, the global font folder, the skipped releases and
-the duplicate count.
+release that can be linked, the global font folder, the skipped releases, the
+duplicate count and the full `DuplicateReport` (the Problems page lists the
+losers and why they lost).
 
 1. It reads the source roots and the releases in `release.state = matched`.
    Releases in `empty` are added afterwards with an empty entry list, which is
@@ -166,4 +193,7 @@ a pin and a provider failure, and that review/ignored releases keep the rows
 they linked before; `prefer.rs` checks that an override switches the duplicate
 winner and `send.rs` that the link and engine futures are `Send` and run from
 a spawned task. `link.rs` covers the linking stage and `offset.rs` the episode
-offset.
+offset. `actions.rs` covers the pin and override writes with the actor in the
+event payload, the pending transition of a non-reference rule, and that
+`preview` writes nothing while `apply_now` writes the tree and publishes the
+actor.

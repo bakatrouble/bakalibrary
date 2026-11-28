@@ -5,14 +5,19 @@
 //! only what the binary needs before a stage runs. `inspect` renders the
 //! offline report and reads no config. `review`, `pin` and `overrides
 //! export|import` open the SQLite store at `state_dir` and read or write the
-//! review queue and the override rules. Every other subcommand is a stub.
+//! review queue and the override rules. `serve` runs the watcher, the engine
+//! worker and the HTTP API with the embedded web bundle. `match` and
+//! `refresh` remain stubs.
 
 pub mod cli;
 pub mod config;
 pub mod error;
 pub mod inspect;
 pub mod library;
+pub mod openapi;
 pub mod overrides;
+pub mod serve;
+pub mod web;
 
 use std::future::Future;
 use std::io::Write as _;
@@ -30,8 +35,9 @@ use error::Error;
 ///
 /// The report could not be built ([`Error::Inspect`]), the config failed to
 /// load or validate, a command failed on the store
-/// ([`Error::Overrides`], [`Error::Store`]), the runtime could not start, or
-/// the command is still a stub ([`Error::NotImplemented`]).
+/// ([`Error::Overrides`], [`Error::Store`]), the runtime could not start, the
+/// service could not serve ([`Error::Serve`]), or the command is still a stub
+/// ([`Error::NotImplemented`]).
 pub fn run(cli: &Cli) -> Result<(), Error> {
     let command = cli.command.clone().unwrap_or_default();
     if let Command::Inspect { path, root } = &command {
@@ -44,11 +50,16 @@ pub fn run(cli: &Cli) -> Result<(), Error> {
     tracing::debug!("config: {}", loaded.config.summary());
     tracing::debug!("secrets: {}", loaded.secrets.summary());
 
-    run_command(&command, &loaded.config)
+    run_command(&command, &loaded.config, &loaded.secrets)
 }
 
-fn run_command(command: &Command, config: &config::Config) -> Result<(), Error> {
+fn run_command(
+    command: &Command,
+    config: &config::Config,
+    secrets: &config::Secrets,
+) -> Result<(), Error> {
     match command {
+        Command::Serve => blocking(async move { serve::run(config, secrets).await }),
         Command::Review => {
             let url = database_url(config)?;
             let text = blocking(async move {

@@ -485,3 +485,38 @@ fn an_empty_or_repeated_release_rank_is_rejected() {
         assert_eq!(key, "naming.release_rank", "{toml}");
     }
 }
+
+#[test]
+fn the_forward_auth_header_defaults_and_reads_from_the_environment() {
+    assert_eq!(Config::default().web.user_header, "x-auth-request-user");
+    let loaded = load_vars(&[("BAKALIBRARY_WEB_USER_HEADER", "x-forwarded-user")]).unwrap();
+    assert_eq!(loaded.config.web.user_header, "x-forwarded-user");
+    let loaded = load_toml("[web]\nuser_header = \"x-auth-request-email\"\n");
+    assert_eq!(loaded.config.web.user_header, "x-auth-request-email");
+    let mut config = Config::default();
+    config.web.user_header = "  ".to_owned();
+    let error = config.validate().unwrap_err();
+    let ConfigError::Invalid { key, .. } = error else {
+        panic!("expected an invalid setting");
+    };
+    assert_eq!(key, "web.user_header");
+}
+
+#[test]
+fn the_public_view_hides_proxy_credentials() {
+    let loaded = load_toml(
+        r#"
+[http]
+proxy = "socks5h://user:secret@proxy.example:1080"
+[http.anilist]
+proxy = "http://user:secret@anilist.example:3128"
+"#,
+    );
+    let view = loaded.config.public_view();
+    assert_eq!(view["http"]["proxy"], "socks5h://***@proxy.example:1080");
+    assert_eq!(
+        view["http"]["anilist"]["proxy"],
+        "http://***@anilist.example:3128"
+    );
+    assert!(view.get("tmdb_token").is_none());
+}

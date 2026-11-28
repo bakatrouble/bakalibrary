@@ -40,6 +40,24 @@ impl FileRepo {
             .map_err(StoreError::from)
     }
 
+    /// Every file of every release, ordered by release and path.
+    ///
+    /// The Problems page joins these rows with the release list to find
+    /// orphan sidecars and count the library by role.
+    ///
+    /// # Errors
+    ///
+    /// A database failure.
+    pub async fn list_all(&self) -> Result<Vec<FileRecord>, StoreError> {
+        Entity::find()
+            .order_by_asc(Column::ReleaseId)
+            .order_by_asc(Column::RelPath)
+            .all(self.sql.db())
+            .await
+            .map(|rows| rows.into_iter().map(Model::into_record).collect())
+            .map_err(StoreError::from)
+    }
+
     /// Replace the scanned file set of one release.
     ///
     /// Rows whose path is again in `scanned` are updated in place and keep

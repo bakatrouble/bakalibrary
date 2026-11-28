@@ -20,6 +20,15 @@ pub enum Error {
     /// Building or applying the library plan failed.
     #[error(transparent)]
     Library(#[from] crate::library::LibraryError),
+    /// The HTTP client factory or an outbound client could not be built.
+    #[error(transparent)]
+    Http(#[from] bakalibrary_providers::http::HttpError),
+    /// The watcher could not be built or started.
+    #[error(transparent)]
+    Watch(#[from] bakalibrary_watch::WatchError),
+    /// The service could not start or serve.
+    #[error("{0}")]
+    Serve(String),
     /// Opening the store or one of its calls failed.
     #[error(transparent)]
     Store(#[from] bakalibrary_store::StoreError),

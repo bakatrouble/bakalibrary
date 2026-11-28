@@ -80,6 +80,9 @@ pub struct LinkedLibrary {
     pub fonts_bytes: u64,
     /// Slots another release won.
     pub duplicate_count: usize,
+    /// Every slot several releases claimed, with the winners and why the
+    /// others lost. The Problems page lists the duplicates.
+    pub duplicates: DuplicateReport,
 }
 
 /// The settings the linking stage reads.
@@ -117,7 +120,8 @@ pub async fn link_library(
     let releases = store.releases.list(ReleaseState::Matched).await?;
     let empty = store.releases.list(ReleaseState::Empty).await?;
     let collected = collect(store, releases, &roots, options).await?;
-    let (winners, duplicate_count) = rank(&collected.built, options);
+    let (winners, duplicates) = rank(&collected.built, options);
+    let duplicate_count = duplicates.duplicate_count();
     let (mut linked, mut skipped) = link(collected.built, &winners);
     skipped.extend(collected.skipped);
     // A release that lost its last video keeps no output: its empty entry
@@ -136,6 +140,7 @@ pub async fn link_library(
         font_issues: collected.font_summary.issues.len(),
         fonts_bytes: collected.fonts.total_bytes(),
         duplicate_count,
+        duplicates,
     })
 }
 
@@ -188,11 +193,11 @@ async fn collect(
     })
 }
 
-/// The slots the ranked winners link, and how many releases lost a slot.
+/// The slots the ranked winners link, and every slot several releases claimed.
 fn rank(
     built: &[BuiltRelease],
     options: &LinkOptions<'_>,
-) -> (BTreeSet<(String, LibrarySlot)>, usize) {
+) -> (BTreeSet<(String, LibrarySlot)>, DuplicateReport) {
     let claims: Vec<ReleaseClaim> = built
         .iter()
         .flat_map(|release| release.built.claims.iter().cloned())
@@ -202,7 +207,7 @@ fn rank(
         .winners()
         .map(|claim| (claim.release.clone(), claim.slot))
         .collect();
-    (winners, report.duplicate_count())
+    (winners, report)
 }
 
 /// The phase-B result: entries for every planned release, and the releases

@@ -128,6 +128,11 @@ const KEYS: &[(&str, &str, ValueKind)] = &[
         "telemetry.log_filter",
         ValueKind::String,
     ),
+    (
+        "BAKALIBRARY_WEB_USER_HEADER",
+        "web.user_header",
+        ValueKind::String,
+    ),
 ];
 
 /// The mapping from [`KEYS`] names to config keys, for

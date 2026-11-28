@@ -4,6 +4,7 @@
     reason = "test code: a panic is the failure report"
 )]
 
+mod actions;
 mod catalog;
 mod engine_decisions;
 mod engine_pipeline;

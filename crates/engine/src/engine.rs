@@ -14,18 +14,18 @@ use time::OffsetDateTime;
 
 use crate::error::EngineError;
 use crate::events::{DEFAULT_CAPACITY, Events};
-use crate::pipeline::{Pipeline, PipelineConfig, RunReport, SharedArtwork, SharedCatalog};
+use crate::pipeline::{Catalog, Pipeline, PipelineConfig, RunReport, SharedArtwork, SharedCatalog};
 use crate::queue::{Queue, ReleaseKey};
 
 /// The pipeline handle the binary holds.
 pub struct Engine {
-    store: Store,
-    queue: Queue,
-    events: Events,
-    catalog: SharedCatalog,
-    artwork: SharedArtwork,
-    config: Arc<PipelineConfig>,
-    worker: tokio::sync::Mutex<()>,
+    pub(crate) store: Store,
+    pub(crate) queue: Queue,
+    pub(crate) events: Events,
+    pub(crate) catalog: SharedCatalog,
+    pub(crate) artwork: SharedArtwork,
+    pub(crate) config: Arc<PipelineConfig>,
+    pub(crate) worker: tokio::sync::Mutex<()>,
 }
 
 impl fmt::Debug for Engine {
@@ -70,6 +70,12 @@ impl Engine {
     #[must_use]
     pub const fn events(&self) -> &Events {
         &self.events
+    }
+
+    /// The provider catalog, for a manual search from the web UI.
+    #[must_use]
+    pub fn catalog(&self) -> &dyn Catalog {
+        self.catalog.as_ref()
     }
 
     /// The settings this engine runs with.

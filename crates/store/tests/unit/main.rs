@@ -17,4 +17,5 @@ mod release_scan;
 mod repos;
 mod roundtrip;
 mod schema;
+mod sources;
 mod support;

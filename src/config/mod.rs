@@ -25,6 +25,7 @@ mod loader;
 mod naming;
 mod secrets;
 mod source;
+mod web;
 
 use std::net::{Ipv4Addr, SocketAddr};
 use std::path::PathBuf;
@@ -38,6 +39,7 @@ pub use loader::{DEFAULT_CONFIG_FILE, load, load_with};
 pub use naming::{AnimeAltTitle, AnimeTitle, NamingConfig, TmdbTitle};
 pub use secrets::Secrets;
 pub use source::{SourceConfig, SourceDefault, SourceKind};
+pub use web::WebConfig;
 
 /// Everything the service reads from its TOML file and the environment.
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -65,6 +67,8 @@ pub struct Config {
     pub naming: NamingConfig,
     /// Logging.
     pub telemetry: TelemetryConfig,
+    /// Web UI access and the forward-auth user header.
+    pub web: WebConfig,
     /// Source roots to watch (`[[source]]` in TOML).
     pub source: Vec<SourceConfig>,
 }
@@ -83,6 +87,7 @@ impl Default for Config {
             matching: MatchingConfig::default(),
             naming: NamingConfig::default(),
             telemetry: TelemetryConfig::default(),
+            web: WebConfig::default(),
             source: Vec::new(),
         }
     }
@@ -218,6 +223,12 @@ impl Config {
         require_not_empty("state_dir", &self.state_dir)?;
         require_at_least_one("rescan_hours", self.rescan_hours)?;
         require_at_least_one("cleanup.purge_after_days", self.cleanup.purge_after_days)?;
+        if self.web.user_header.trim().is_empty() {
+            return Err(ConfigError::Invalid {
+                key: "web.user_header",
+                reason: "must not be empty".to_owned(),
+            });
+        }
         require_at_least_one("http.connect_timeout_secs", self.http.connect_timeout_secs)?;
         require_at_least_one("http.timeout_secs", self.http.timeout_secs)?;
         if self.http.user_agent.trim().is_empty() {
@@ -265,5 +276,38 @@ impl Config {
             self.matching.margin,
             self.telemetry.log_directive(),
         )
+    }
+
+    /// The configuration as the Settings page shows it.
+    ///
+    /// Proxy URLs keep their scheme and host but lose any credentials. The
+    /// two secrets are not part of [`Config`], so they cannot leak here.
+    #[must_use]
+    pub fn public_view(&self) -> serde_json::Value {
+        let mut value = serde_json::to_value(self).unwrap_or_else(|_| serde_json::json!({}));
+        for path in [
+            "http.proxy",
+            "http.anilist.proxy",
+            "http.tmdb.proxy",
+            "http.jellyfin.proxy",
+        ] {
+            redact_path(&mut value, path);
+        }
+        value
+    }
+}
+
+/// Redact one string value at a dotted path, when it is a proxy URL.
+fn redact_path(value: &mut serde_json::Value, path: &str) {
+    let mut segments = path.split('.');
+    let Some(first) = segments.next() else {
+        return;
+    };
+    let mut current = value.get_mut(first);
+    for segment in segments {
+        current = current.and_then(|value| value.get_mut(segment));
+    }
+    if let Some(serde_json::Value::String(text)) = current {
+        *text = bakalibrary_telemetry::redact::redact_url(text);
     }
 }

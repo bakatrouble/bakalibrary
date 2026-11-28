@@ -52,6 +52,12 @@ pub enum EventKind {
     /// A watcher asked for a full rescan (an overflow or a timer).
     #[serde(rename = "watch.rescan")]
     WatchRescan,
+    /// A person asked for one release to be scanned again.
+    #[serde(rename = "release.rescan")]
+    ReleaseRescan,
+    /// A person wrote an override rule (the web UI's actions).
+    #[serde(rename = "override.written")]
+    OverrideWritten,
 }
 
 impl EventKind {
@@ -69,6 +75,8 @@ impl EventKind {
             Self::ReleaseFailed => "release.failed",
             Self::SyncApplied => "sync.applied",
             Self::WatchRescan => "watch.rescan",
+            Self::ReleaseRescan => "release.rescan",
+            Self::OverrideWritten => "override.written",
         }
     }
 
@@ -87,6 +95,8 @@ impl EventKind {
             "release.failed" => Self::ReleaseFailed,
             "sync.applied" => Self::SyncApplied,
             "watch.rescan" => Self::WatchRescan,
+            "release.rescan" => Self::ReleaseRescan,
+            "override.written" => Self::OverrideWritten,
             _ => return None,
         })
     }

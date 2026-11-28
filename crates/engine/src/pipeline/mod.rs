@@ -11,7 +11,7 @@ pub mod catalog;
 mod r#match;
 mod release;
 mod scan;
-mod sync;
+pub(crate) mod sync;
 
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -26,8 +26,8 @@ use crate::error::EngineError;
 use crate::events::Events;
 use crate::queue::ReleaseKey;
 
-pub use catalog::{Catalog, CatalogError, ProviderCatalog};
-pub use sync::SyncReport;
+pub use catalog::{Catalog, CatalogError, ProviderBudget, ProviderCatalog};
+pub use sync::{Preview, SyncReport};
 
 /// The settings one pipeline run reads.
 ///
@@ -135,7 +135,7 @@ impl<'a> Pipeline<'a> {
             }
         }
         if !report.releases.is_empty() {
-            report.sync = Some(sync::reconcile(self, now).await?);
+            report.sync = Some(sync::reconcile(self, now, None).await?);
         }
         Ok(report)
     }

@@ -41,6 +41,22 @@ impl MatchRepo {
             .map_err(StoreError::from)
     }
 
+    /// Every match row, ordered by release id.
+    ///
+    /// The Releases list filters by kind, which lives on the match row.
+    ///
+    /// # Errors
+    ///
+    /// A database failure.
+    pub async fn list_all(&self) -> Result<Vec<MatchRecord>, StoreError> {
+        Entity::find()
+            .order_by_asc(Column::ReleaseId)
+            .all(self.sql.db())
+            .await
+            .map(|rows| rows.into_iter().map(Model::into_record).collect())
+            .map_err(StoreError::from)
+    }
+
     /// Insert the row, or replace every field except the key.
     ///
     /// This does not move the release's state; use [`Self::apply`] for a
