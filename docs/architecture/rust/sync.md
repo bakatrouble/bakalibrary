@@ -27,7 +27,9 @@ It then diffs the merged map:
 
 - a manifest row with the same kind and target or hash is unchanged;
 - a row a run does not plan (`planned` holds the release ids whose rows may
-  go) is left alone and reported as `ForeignOwner`;
+  go) is left alone and reported as `ForeignOwner`; the engine plans only
+  matched, empty and duplicate-losing releases, so a release in `review`,
+  `ignored` or `pending` keeps its rows;
 - a different row owned by a planned release is retargeted;
 - a missing row whose path exists on disk is a `ForeignFile` unless the
   desired kind is a directory, in which case an existing directory is

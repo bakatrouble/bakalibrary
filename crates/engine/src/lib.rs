@@ -1,12 +1,30 @@
 //! Own the dirty-release queue, run the pipeline stages and publish domain
 //! events.
 //!
-//! The queue and the daemon's timers land with the watch stage. The linking
-//! part lives here because it is a business rule, not a pure stage:
-//! [`link::link_library`] runs the scan, parse, sidecar, season and layout
-//! stages over every matched release, ranks duplicate claims, and returns the
-//! desired entries the sync stage reconciles (PLAN sections 5.4 and 5.7).
-//! The stage is offline: it reads the provider payloads the matcher cached and
-//! reports a release with missing metadata as skipped.
+//! [`Engine`] is the daemon's one handle: the watcher marks releases dirty on
+//! [`Engine::queue`], a worker calls [`Engine::run_due`] after the settle
+//! window, and the API subscribes to [`Engine::events`]. One pass scans,
+//! parses, associates sidecars and matches a release, then relinks the library
+//! and reconciles it against the manifest (PLAN sections 3, 5.7 and 5.8).
+//!
+//! The linking stage itself is [`link::link_library`]: it turns every matched
+//! release into the desired output entries, ranks duplicates and returns the
+//! global fallback-font folder. The pipeline calls it after each batch,
+//! because duplicate ranking and shared show documents make the sync unit the
+//! library rather than one release.
 
+pub mod engine;
+pub mod error;
+pub mod events;
 pub mod link;
+pub mod pipeline;
+pub mod queue;
+
+pub use engine::Engine;
+pub use error::EngineError;
+pub use events::{Event, EventKind, Events};
+pub use pipeline::{
+    Catalog, CatalogError, PipelineConfig, ProviderCatalog, ReleaseFailure, ReleaseReport,
+    RunReport, SyncReport,
+};
+pub use queue::{DirtyQueue, DirtyRelease, Queue, ReleaseKey};

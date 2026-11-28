@@ -15,6 +15,8 @@ use tempfile::TempDir;
 pub struct Scratch {
     /// Where the source roots live.
     pub torrents: PathBuf,
+    /// Where the sync stage writes the library.
+    pub output: PathBuf,
     /// The store with the roots, releases and matches.
     pub store: Store,
     _dir: TempDir,
@@ -22,9 +24,16 @@ pub struct Scratch {
 
 /// An empty scratch store with source root 1 at `<dir>/torrents`.
 pub async fn scratch() -> Scratch {
+    scratch_with_hint("auto").await
+}
+
+/// A scratch store whose source root has this kind hint (`anime` or `auto`).
+pub async fn scratch_with_hint(kind_hint: &str) -> Scratch {
     let dir = tempfile::tempdir().expect("temporary folder");
     let torrents = dir.path().join("torrents");
+    let output = dir.path().join("library");
     std::fs::create_dir_all(&torrents).expect("source root");
+    std::fs::create_dir_all(&output).expect("output root");
     let store = test_helpers::connect_db_file(&dir.path().join("bakalibrary.db"))
         .await
         .expect("open scratch store");
@@ -33,13 +42,14 @@ pub async fn scratch() -> Scratch {
         &SourceRootRecord {
             id: 1,
             path: torrents.display().to_string(),
-            kind_hint: "auto".to_owned(),
+            kind_hint: kind_hint.to_owned(),
         },
     )
     .await
     .expect("seed source root");
     Scratch {
         torrents,
+        output,
         store,
         _dir: dir,
     }
@@ -232,5 +242,31 @@ impl bakalibrary_sync::ArtworkSource for NoArtwork {
             url: url.to_owned(),
             reason: "these tests have no artwork".to_owned(),
         })
+    }
+}
+
+/// The pipeline settings these tests run with.
+pub fn config(output: &Path) -> bakalibrary_engine::PipelineConfig {
+    bakalibrary_engine::PipelineConfig {
+        output: output.to_path_buf(),
+        settle: time::Duration::seconds(60),
+        thresholds: bakalibrary_matcher::Thresholds::default(),
+        naming: bakalibrary_layout::Naming::default(),
+        release_rank: ["bdrip", "web-dl", "webrip", "hdtv", "dvdrip"]
+            .map(str::to_owned)
+            .to_vec(),
+        default_sub_langs: ["rus", "eng"].map(str::to_owned).to_vec(),
+        fonts_only_referenced: false,
+        crosswalk: None,
+    }
+}
+
+/// An artwork source that answers every URL with the same few bytes.
+pub struct StubArtwork;
+
+#[async_trait::async_trait]
+impl bakalibrary_sync::ArtworkSource for StubArtwork {
+    async fn fetch(&self, _url: &str) -> Result<Vec<u8>, bakalibrary_sync::SyncError> {
+        Ok(b"image".to_vec())
     }
 }

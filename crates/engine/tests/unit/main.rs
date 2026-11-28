@@ -4,5 +4,14 @@
     reason = "test code: a panic is the failure report"
 )]
 
+mod catalog;
+mod engine_decisions;
+mod engine_pipeline;
+mod events_bus;
 mod link;
+mod offset;
+mod pipeline_helpers;
+mod prefer;
+mod queue;
+mod send;
 mod support;

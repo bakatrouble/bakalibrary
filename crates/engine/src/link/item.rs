@@ -94,7 +94,7 @@ async fn tmdb_show(
     let Some(payload) = meta::show(store, id).await? else {
         return Ok(Err("the TMDB show payload is not cached".to_owned()));
     };
-    let numbers = payload.seasons.iter().map(|season| season.season_number);
+    let numbers: Vec<u32> = payload.seasons.iter().map(season_number).collect();
     let seasons = meta::seasons(store, id, numbers).await?;
     let show = match Show::from_tmdb(&payload, &seasons, naming) {
         Ok(show) => show,
@@ -219,7 +219,7 @@ async fn anilist_show(
         let Some(payload) = meta::show(store, id).await? else {
             return Ok(Err("the grouped TMDB show payload is not cached".to_owned()));
         };
-        let numbers = payload.seasons.iter().map(|season| season.season_number);
+        let numbers: Vec<u32> = payload.seasons.iter().map(season_number).collect();
         let seasons = meta::seasons(store, id, numbers).await?;
         match Show::from_grouped_anime(target, crosswalk_entry, &payload, &seasons, naming) {
             Ok(show) => show,
@@ -254,6 +254,11 @@ fn with_match_season(parsed: &ParsedRelease, matched: &MatchRecord) -> ParsedRel
             .filter(|season| *season > 0);
     }
     parsed
+}
+
+/// A show payload's season numbers.
+fn season_number(season: &bakalibrary_providers::tmdb::SeasonSummary) -> u32 {
+    season.season_number
 }
 
 /// One provider id as a number.

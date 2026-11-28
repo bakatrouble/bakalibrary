@@ -85,9 +85,9 @@ round trip.
 
 `prefer = true` is the per-release switch PLAN decision 3 puts on the Problems
 page: when another release claims the same episode or film, the duplicate
-ranking links this one instead of the release its quality would pick. The rule
-and its TOML copy are stored now; the engine that reads it into a claim's
-`preferred` flag and the page itself are still stubs. `ignore` and `prefer`
+ranking links this one instead of the release its quality would pick. The
+engine resolves the rule in the linking stage and marks every claim of the
+release `preferred`; the page itself is still to come. `ignore` and `prefer`
 cannot both be set, because one says not to link the release and the other
 says to link it.
 

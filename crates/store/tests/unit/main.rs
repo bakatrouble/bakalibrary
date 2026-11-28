@@ -5,11 +5,14 @@
 )]
 
 mod constraints;
+mod events;
+mod files;
 mod fixtures;
 mod lifecycle;
 mod manifest;
 mod meta;
 mod overrides;
+mod release_scan;
 mod repos;
 mod roundtrip;
 mod schema;

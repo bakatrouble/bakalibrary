@@ -235,11 +235,11 @@ unchanged library and make the result independent of input order.
 `DuplicateReport::problems()` pairs every duplicate with its slot; that is the
 list the Problems page will show.
 
-The override side is stored but not wired: `OverridePayload.prefer` round
-trips through the store and the TOML export/import, and `ReleaseClaim` has the
-`preferred` flag the ranking honours, but the engine and the Problems page
-that would resolve a rule onto a claim do not exist yet. Until then only tests
-set the flag through `ReleaseClaim::preferred`.
+The engine reads an override's `prefer` flag in `link::prepare`: every claim
+of a release whose resolved rule sets it is marked with
+`ReleaseClaim::preferred`, which is what the ranking sees. The Problems page
+that would let a person set the flag is still to come; the CLI and the stored
+`OverridePayload` already carry it.
 
 ## Tests
 

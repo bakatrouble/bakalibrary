@@ -15,4 +15,12 @@ pub enum LinkError {
     /// A match row's provider id is not a number.
     #[error("{0:?} is not a numeric provider id")]
     InvalidId(String),
+    /// A stored override does not decode into its typed payload.
+    #[error("override for {release} is invalid: {source}")]
+    Override {
+        /// The release path the rule is keyed by.
+        release: String,
+        /// The decode error.
+        source: serde_json::Error,
+    },
 }

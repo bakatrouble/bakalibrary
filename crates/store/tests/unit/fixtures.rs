@@ -58,6 +58,26 @@ pub fn meta_record(kind: MediaKind) -> bakalibrary_store::records::MetaRecord {
     }
 }
 
+/// Seed root 1 and one release with an arbitrary path.
+pub async fn seed_root_and_release(store: &Store, id: i64, rel_path: &str) {
+    test_helpers::seed_source_root(store, &source_root(1))
+        .await
+        .unwrap();
+    test_helpers::seed_release(
+        store,
+        &ReleaseRecord {
+            id,
+            root_id: 1,
+            rel_path: rel_path.to_owned(),
+            state: ReleaseState::Matched,
+            parsed: json!({}),
+            last_scan_at: test_helpers::instant(0),
+        },
+    )
+    .await
+    .unwrap();
+}
+
 /// Seed root 1, release 10, a video with a linked subtitle, a match, one
 /// owned output path and one activity entry.
 pub async fn matched(store: &Store) {

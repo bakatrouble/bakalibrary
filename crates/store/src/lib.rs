@@ -7,8 +7,9 @@
 //!
 //! * [`records`]: the durable records other crates see (`SourceRootRecord`,
 //!   `ReleaseRecord`, `FileRecord`, ...). These are plain data.
-//! * [`repos`]: one module per repo. `MetaRepo` reads and writes the
-//!   provider metadata cache; the other repos join it as their crates land.
+//! * [`repos`]: one module per repo. The store keeps the provider metadata
+//!   cache, the releases and their files, match decisions, overrides, the
+//!   manifest, source roots and the activity log.
 //! * [`store`]: the outer [`Store`] handle. It exposes one repo field per
 //!   stage and the connection's health.
 //! * `sql`: the SeaORM connection, the entities and the migrations. Both the

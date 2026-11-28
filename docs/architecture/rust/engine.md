@@ -1,11 +1,96 @@
 # engine
 
-Files: `crates/engine/src/lib.rs`, `link/mod.rs`, `link/prepare.rs`,
-`link/item.rs`, `link/entries.rs`, `link/meta.rs`, `link/error.rs`.
+Files: `crates/engine/src/lib.rs`, `engine.rs`, `queue.rs`, `events.rs`,
+`error.rs`, `pipeline/mod.rs`, `pipeline/release.rs`, `pipeline/scan.rs`,
+`pipeline/match.rs`, `pipeline/catalog.rs`, `pipeline/sync.rs`,
+`link/mod.rs`, `link/prepare.rs`, `link/item.rs`, `link/entries.rs`,
+`link/meta.rs`, `link/error.rs`.
 
-The crate owns the business rules that are not a pure stage. The
-dirty-release queue, the settle timers and the event channel land with the
-watch stage; the linking stage is here now.
+The crate is the daemon's core: the dirty-release queue, the per-release
+pipeline, the library reconcile and the domain event bus. The linking stage
+also lives here because it is a business rule, not a pure stage.
+
+## Queue
+
+`queue::ReleaseKey` is `(root_id, rel_path)`, the same pair the store keys a
+release by. `DirtyQueue` is an in-memory `BTreeMap` of dirty releases with
+their first and latest event. `mark` restarts the settle window on every
+event; `ready(now, settle)` returns the releases quiet for the window and
+`take_ready` removes them. `Queue` is the shared mutex wrapper the watcher and
+the worker use (the watcher lands with the watch stage).
+
+A release marked again while its pass is running is queued afresh: the run in
+flight finishes, and the next tick waits for another settle window. The queue
+is not persisted. The startup rescan compares snapshots and marks what changed
+while the process was down.
+
+## Pipeline
+
+`Engine` owns the store, the queue, the events, the provider catalog, the
+artwork source and `PipelineConfig`. `run_due(now)` drains the due keys;
+`run_keys` and `rescan` run named releases now. One `tokio::sync::Mutex`
+serialises batches, so two passes never write the same release or manifest.
+
+One release goes through `pipeline::release::process`:
+
+1. `scan_and_store` scans the release with `scan`, stores the file rows
+   (`FileRepo::replace`), parses the main videos with `parse`, records the
+   parse on the release, and associates sidecars with `sidecar`, storing each
+   link's `video_id` and Jellyfin name. A folder that vanished is `Empty`
+   (gone), and a folder with no main video is `Empty`; both replace the file
+   rows so the UI stops showing stale files.
+2. The override rule for the release path is decoded. `ignore` sets
+   `release.state = ignored` and stops.
+3. `match` runs only when the release has no accepted match yet. A release in
+   `review` keeps its suggestion; a matched release keeps its row. The stage
+   routes `anime` roots to AniList and `auto` roots to TMDB (film or show from
+   the parsed episode numbers), searches with the parsed titles, annotates
+   AniList candidates with their sequel-chain season, applies the thresholds
+   and resolves the season the name states. A hint neither the chain nor the
+   crosswalk reaches is a review even when the title matched. The chosen
+   entry is warmed in `meta_record` (`Catalog::warm`), so the layout needs no
+   provider call.
+4. A pinned `ref` override writes a `match` row with `method = override` and
+   warms the entry without searching. Its `season`, `offset` and `kind` fields
+   win over automatic values.
+5. The new row and the release state are written in one transaction
+   (`MatchRepo::apply`, or `review_without_candidate` for a search without
+   hits), then a `release.matched` or `release.review` event is published.
+
+After the batch, `pipeline::sync::reconcile` runs the linking stage over the
+whole library, builds the plan, applies it and publishes `release.linked`,
+`release.skipped` and `sync.applied`. The sync unit is the library, not one
+release, because duplicate ranking and shared show documents span releases.
+Releases in `review`, `ignored` and `pending` are not planned: their manifest
+rows stay until a person or a later run decides, as PLAN section 5.7 says.
+Only matched releases, empty releases and duplicate losers are in the planned
+set.
+
+A release that fails on its own (a provider error, for example) becomes a
+`release.failed` event with the stage error and does not stop the batch. A
+whole-batch failure (a store read, the linking stage, the reconcile) is
+returned; the keys have already left the queue, and the startup rescan covers
+the next attempt.
+
+## Matching seam
+
+`pipeline::catalog::Catalog` is the provider seam: search AniList, read one
+AniList entry, search TMDB as a film or a show, and warm an entry's details.
+`ProviderCatalog` implements it over `AnilistClient` and `TmdbClient`; a
+missing TMDB token makes the TMDB route fail one release with
+`CatalogError::NotConfigured` instead of taking the daemon down. The season
+resolver reads entries through the same trait, so no client is built inside
+the matcher.
+
+## Events
+
+`events::EventKind` is the engine-owned vocabulary (`release.scanned`,
+`release.matched`, `release.review`, `release.ignored`, `release.empty`,
+`release.skipped`, `release.linked`, `release.failed`, `sync.applied`,
+`watch.rescan`). `Events::publish` appends the row through `EventRepo` first
+and then broadcasts the stored `Event` on a bounded `tokio::sync::broadcast`
+channel. A subscriber that lags loses broadcasts but can reload the history
+from the store; no subscriber is not an error.
 
 ## Linking
 
@@ -17,10 +102,10 @@ the duplicate count.
    Releases in `empty` are added afterwards with an empty entry list, which is
    how sync removes the output of a release that lost its last video.
 2. For each matched release it scans the release folder with `scan`, parses
-   the main videos with `parse`, associates sidecars with `sidecar`, and
-   registers the release's fonts in the layout `FontFolder`. Fonts are
-   contributed even by a release whose metadata is missing, because the font
-   bytes do not depend on a provider.
+   the main videos with `parse`, applies the match's episode offset, associates
+   sidecars with `sidecar`, and registers the release's fonts in the layout
+   `FontFolder`. Fonts are contributed even by a release whose metadata is
+   missing, because the font bytes do not depend on a provider.
 3. `link/item.rs` builds the library item:
    - a `tmdb` film from the cached `MoviePayload`;
    - a `tmdb` show from the cached `ShowPayload` and every cached season, with
@@ -34,9 +119,11 @@ the duplicate count.
      written under the wrong folder. Entries without a crosswalk group stay
      their own show (`[anilistid-N]`).
 4. Duplicate ranking runs over every claim (`DuplicateReport::select` with
-   `naming.release_rank`). Only the winning release of a film or episode
-   slot contributes that entry; a release that loses all its slots stays in
-   the result with no entries.
+   `naming.release_rank`). An override's `prefer = true` marks every claim of
+   its release first, and that flag beats source, resolution and version, so a
+   person can switch a slot without editing the release. Only the winning
+   release of a film or episode slot contributes that entry; a release that
+   loses all its slots stays in the result with no entries.
 5. The layout stage turns the winning assignment into directories, symlinks,
    NFOs and image URLs. Sidecar folders are read there; nothing else on this
    path touches the disk except the font scanner.
@@ -51,19 +138,29 @@ The stage is offline by design: it never calls a provider. The matcher owns
 
 ## Boundaries
 
-- `episode_offset` and override file keys are not applied here yet; the
-  matcher writes them and the override path will feed them into the episode
-  map.
+- Per-file keys and sidecar moves are not fed into the episode map yet.
+  `ignore`, `ref`, `kind`, `season`, `offset` and `prefer` are.
 - An AniList episode that resolves into a related entry's show is claimed, but
-  the layout item covers only one show per release. The daemon's linking stage
-  will build the related items; until then such an episode is not written.
+  the layout item covers only one show per release. The linking stage will
+  build the related items; until then such an episode is not written.
 - The duplicate `current` flag is false: the manifest does not yet map a slot
   to the release path that links it.
+- File rows store role, parse and sidecar association; the episode key column
+  stays empty until the map is persisted for the API.
+- A matched release is not re-matched on every filesystem event; metadata
+  refresh is the daemon's timer, not this stage.
 
 ## Tests
 
-`crates/engine/tests/unit/link.rs` seeds a real SQLite store and a temporary
-source tree. It covers a TMDB film, a TMDB show, the season fallback, an
-AniList series, duplicate ranking by source, missing metadata, a vanished
-folder, an empty release, and a full link → sync plan → apply run that checks
-the symlink and NFO on disk.
+`crates/store/tests/unit/events.rs`, `files.rs` and `release_scan.rs` cover
+the new repos on a real SQLite file. `crates/engine/tests/unit/queue.rs`
+covers the settle window, re-marking and the shared queue;
+`events_bus.rs` covers persistence, broadcast and the kind text forms;
+`engine_pipeline.rs` runs the whole pipeline against a temp source tree and
+store with a fixed catalog for the film, series, anime, empty and settle
+paths; `engine_decisions.rs` covers review, a search without hits, ignore,
+a pin and a provider failure, and that review/ignored releases keep the rows
+they linked before; `prefer.rs` checks that an override switches the duplicate
+winner and `send.rs` that the link and engine futures are `Send` and run from
+a spawned task. `link.rs` covers the linking stage and `offset.rs` the episode
+offset.

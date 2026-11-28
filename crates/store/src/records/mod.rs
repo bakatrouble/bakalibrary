@@ -18,7 +18,7 @@ pub mod state;
 pub mod trash_item;
 
 pub use event::EventRecord;
-pub use file::FileRecord;
+pub use file::{FileRecord, FileScan};
 pub use manifest::ManifestEntry;
 pub use match_record::MatchRecord;
 pub use meta_record::MetaRecord;

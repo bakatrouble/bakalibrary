@@ -40,10 +40,20 @@ connection and expose inherent methods. There is no `Store`-wide trait.
 - `Store::meta` (`repos/meta.rs`): the provider metadata cache, one upsert on
   `(provider, provider_id, kind)`. The provider client decides staleness; the
   repo only stores what it is given.
-- `Store::releases` (`repos/release.rs`): read one release, list the releases
-  in a state in path order, and set a release's state. The state update is one
-  `UPDATE`, so a concurrent rescan cannot drop a column it does not touch. A
-  missing id is `StoreError::MissingRelease`.
+- `Store::releases` (`repos/release.rs`): read one release, find it by root
+  and path, list the releases in a state or all of them, record a scan's parse
+  and time, `ensure` the row a watcher first reports (created `pending`), and
+  set a release's state. The state update is one `UPDATE`, so a concurrent
+  rescan cannot drop a column it does not touch. A missing id is
+  `StoreError::MissingRelease`.
+- `Store::files` (`repos/file.rs`): list one release's files and `replace` its
+  scanned set in one transaction. A path that is still there keeps its row id;
+  a path that is gone loses its row; the association fields are cleared so the
+  sidecar stage runs again. `link_sidecar` writes a sidecar's `video_id` and
+  Jellyfin name.
+- `Store::events` (`repos/event.rs`): append one activity row and read the
+  history newest first, for one release or for all, and prune rows older than
+  a cutoff. The engine writes the row before broadcasting it.
 - `Store::matches` (`repos/match_repo.rs`): read and upsert a `match` row,
   clear one, and read the review queue.
 - `Store::overrides` (`repos/override_repo.rs`): list, read, write and delete
@@ -121,7 +131,10 @@ folder, never an in-memory fake. `support::scratch()` opens one;
 `test_helpers` (the `test-helpers` feature the dev-dependency enables) seeds
 records and inspects the schema. `repos.rs` covers the release state moves,
 the match upsert, the transactional `apply`, the rollback on a missing release
-and the review queue with and without a suggestion. `manifest.rs` covers the
+and the review queue with and without a suggestion. `files.rs` covers the
+file-set replacement and sidecar links, `events.rs` the append, history and
+prune paths, and `release_scan.rs` the `ensure`/`record_scan` lookups.
+`manifest.rs` covers the
 manifest round trip, the upsert replacing kind/target/owner, the list scopes
 (everything, one release, global), the batch upsert, path deletes, the row a
 release deletion leaves unowned, and the source-root reads. `overrides.rs`

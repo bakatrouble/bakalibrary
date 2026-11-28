@@ -5,7 +5,10 @@
 //! is private, so callers cannot run SQL without a repo method.
 
 use crate::error::StoreError;
-use crate::repos::{ManifestRepo, MatchRepo, MetaRepo, OverrideRepo, ReleaseRepo, SourceRootRepo};
+use crate::repos::{
+    EventRepo, FileRepo, ManifestRepo, MatchRepo, MetaRepo, OverrideRepo, ReleaseRepo,
+    SourceRootRepo,
+};
 use crate::sql::SqlStore;
 
 /// The store handle: the SQLite connection, plus one repo field per stage as
@@ -17,6 +20,8 @@ pub struct Store {
     pub meta: MetaRepo,
     /// Releases and their pipeline state (`release`).
     pub releases: ReleaseRepo,
+    /// The scanned files of each release (`file`).
+    pub files: FileRepo,
     /// Match decisions and the review queue (`match`).
     pub matches: MatchRepo,
     /// User overrides keyed by release path or glob (`override`).
@@ -25,6 +30,8 @@ pub struct Store {
     pub manifest: ManifestRepo,
     /// The configured source roots (`source_root`).
     pub sources: SourceRootRepo,
+    /// The activity log the engine writes and the API reads (`event`).
+    pub events: EventRepo,
 }
 
 impl std::fmt::Debug for Store {
@@ -50,10 +57,12 @@ impl Store {
         Ok(Self {
             meta: MetaRepo::new(sql.clone()),
             releases: ReleaseRepo::new(sql.clone()),
+            files: FileRepo::new(sql.clone()),
             matches: MatchRepo::new(sql.clone()),
             overrides: OverrideRepo::new(sql.clone()),
             manifest: ManifestRepo::new(sql.clone()),
             sources: SourceRootRepo::new(sql.clone()),
+            events: EventRepo::new(sql.clone()),
             sql,
         })
     }

@@ -7,6 +7,8 @@
 //! records the owned output paths, and `SourceRootRepo` resolves a release's
 //! root.
 
+pub mod event;
+pub mod file;
 pub mod manifest;
 pub mod match_repo;
 pub mod meta;
@@ -14,6 +16,8 @@ pub mod override_repo;
 pub mod release;
 pub mod source_root;
 
+pub use event::EventRepo;
+pub use file::FileRepo;
 pub use manifest::ManifestRepo;
 pub use match_repo::MatchRepo;
 pub use meta::MetaRepo;
