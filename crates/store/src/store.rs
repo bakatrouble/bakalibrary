@@ -1,0 +1,56 @@
+//! The storage handle.
+//!
+//! [`Store`] is the one value the rest of the workspace holds. It wraps the
+//! SQL connection today; each stage's repo becomes a field as that stage
+//! lands, holding a clone of the same connection. The connection itself is
+//! private, so callers cannot run SQL without a repo method.
+
+use crate::error::StoreError;
+use crate::sql::SqlStore;
+
+/// The store handle: the SQLite connection, plus one repo field per stage as
+/// those crates land.
+#[derive(Clone)]
+pub struct Store {
+    pub(crate) sql: SqlStore,
+}
+
+impl std::fmt::Debug for Store {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Store").finish_non_exhaustive()
+    }
+}
+
+impl Store {
+    /// Open the SQLite database at `database_url` (a `sqlite:` URL), create
+    /// the file and its parent folders when missing, run the pending
+    /// migrations, and leave the connection in WAL mode with foreign keys on.
+    ///
+    /// The caller forms the URL from the configured state folder, for example
+    /// `sqlite:///var/lib/bakalibrary/bakalibrary.db`.
+    ///
+    /// # Errors
+    ///
+    /// The URL is not a `sqlite:` URL, a parent folder cannot be created, the
+    /// file cannot be opened, or a migration fails.
+    pub async fn connect(database_url: &str) -> Result<Self, StoreError> {
+        Ok(Self {
+            sql: SqlStore::connect(database_url).await?,
+        })
+    }
+
+    /// Whether the database answers a trivial query. Used by the startup log
+    /// and the Dashboard, not to gate individual operations.
+    pub async fn is_healthy(&self) -> bool {
+        self.sql.is_healthy().await
+    }
+
+    /// Close the connection pool, waiting for in-flight statements.
+    ///
+    /// # Errors
+    ///
+    /// A pooled connection cannot be closed.
+    pub async fn close(self) -> Result<(), StoreError> {
+        self.sql.close().await
+    }
+}

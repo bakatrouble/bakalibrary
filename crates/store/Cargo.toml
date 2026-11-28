@@ -3,5 +3,26 @@ name = "bakalibrary-store"
 version = "0.1.0"
 edition = "2024"
 
+[dependencies]
+async-trait.workspace = true
+bakalibrary-schema = { workspace = true, features = ["sea-orm"] }
+sea-orm.workspace = true
+sea-orm-migration.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+time.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+# The `tests/unit` target is an external crate, so the `test-helpers` feature
+# has to be enabled from here for its fixtures and migration inspection.
+bakalibrary-store = { path = ".", features = ["test-helpers"] }
+tempfile.workspace = true
+
+# Fixtures and schema inspection, so release builds never carry them.
+[features]
+test-helpers = []
+
 [lints]
 workspace = true

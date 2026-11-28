@@ -1,0 +1,25 @@
+//! The store's error type: connection, configuration and query failures.
+
+use std::path::PathBuf;
+
+use thiserror::Error;
+
+/// Everything a store call can fail with.
+#[derive(Debug, Error)]
+pub enum StoreError {
+    /// A SeaORM or SQLite failure (a broken query, a constraint violation, a
+    /// closed pool).
+    #[error("store database error: {0}")]
+    Db(#[from] sea_orm::DbErr),
+    /// The database URL is not a `sqlite:` URL.
+    #[error("unsupported store database URL {0:?}: only sqlite: URLs are supported")]
+    UnsupportedUrl(String),
+    /// The database file's parent directory could not be created.
+    #[error("cannot create the database directory {}: {source}", path.display())]
+    Directory {
+        /// Directory that was needed.
+        path: PathBuf,
+        /// Why it could not be created.
+        source: std::io::Error,
+    },
+}

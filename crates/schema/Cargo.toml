@@ -3,5 +3,15 @@ name = "bakalibrary-schema"
 version = "0.1.0"
 edition = "2024"
 
+[dependencies]
+serde.workspace = true
+# Optional so crates that only read the domain types (the web wire schema,
+# the parser) do not pull SeaORM in.
+sea-orm = { workspace = true, optional = true }
+
+[features]
+# Derives the SeaORM `ActiveEnum` conversions the store's entities need.
+sea-orm = ["dep:sea-orm"]
+
 [lints]
 workspace = true
