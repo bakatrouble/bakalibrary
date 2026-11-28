@@ -7,9 +7,10 @@
 //!
 //! * [`records`]: the durable records other crates see (`SourceRootRecord`,
 //!   `ReleaseRecord`, `FileRecord`, ...). These are plain data.
-//! * [`store`]: the outer [`Store`] handle. Repos join it as fields as their
-//!   crates land; for now it exposes the connection's health and closes the
-//!   pool.
+//! * [`repos`]: one module per repo. `MetaRepo` reads and writes the
+//!   provider metadata cache; the other repos join it as their crates land.
+//! * [`store`]: the outer [`Store`] handle. It exposes one repo field per
+//!   stage and the connection's health.
 //! * `sql`: the SeaORM connection, the entities and the migrations. Both the
 //!   entities and their row conversions are crate-private, so a `Model` never
 //!   reaches another crate.
@@ -18,6 +19,7 @@
 
 pub mod error;
 pub mod records;
+pub mod repos;
 mod sql;
 pub mod store;
 

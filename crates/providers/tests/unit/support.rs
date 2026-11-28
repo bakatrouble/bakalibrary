@@ -1,6 +1,13 @@
-//! Wiremock servers and settings shared by the provider tests.
+//! Wiremock servers, recorded fixtures and a real SQLite cache for the
+//! provider tests.
 
+use std::num::NonZeroU32;
+
+use bakalibrary_providers::anilist::AnilistClient;
 use bakalibrary_providers::http::{HttpClientFactory, HttpSettings, Provider, ProviderProxy};
+use bakalibrary_store::Store;
+use governor::Quota;
+use tempfile::TempDir;
 use wiremock::{Mock, MockServer, ResponseTemplate, matchers::any};
 
 /// Settings with test-sized timeouts; the proxy settings stay unset.
@@ -35,4 +42,51 @@ pub fn direct(settings: &mut HttpSettings, provider: Provider) {
             proxy: Some("none".to_owned()),
         },
     );
+}
+
+/// AniList settings for a fixture server: no middleware retries (the client
+/// retries `429` itself), a fast limiter, and a direct connection. Recorded
+/// responses carry no rate-limit headers, so the pace stays fast unless a
+/// test adds one.
+pub fn anilist_settings() -> HttpSettings {
+    let mut settings = settings();
+    settings.retries = 0;
+    direct(&mut settings, Provider::Anilist);
+    settings.limits.insert(
+        Provider::Anilist,
+        Quota::per_second(NonZeroU32::new(1000).expect("non-zero quota")),
+    );
+    settings
+}
+
+/// An AniList client pointed at `server`, backed by a real SQLite cache.
+pub struct AnilistHarness {
+    /// The client under test.
+    pub client: AnilistClient,
+    /// The store holding the metadata cache.
+    pub store: Store,
+    // Keeps the database folder alive for the whole test.
+    _dir: TempDir,
+}
+
+/// Build a harness with [`anilist_settings`].
+pub async fn anilist(server: &MockServer) -> AnilistHarness {
+    anilist_with(server, anilist_settings()).await
+}
+
+/// Build a harness with the given settings.
+pub async fn anilist_with(server: &MockServer, settings: HttpSettings) -> AnilistHarness {
+    let dir = tempfile::tempdir().expect("temporary folder");
+    let db = dir.path().join("bakalibrary.db");
+    let store = Store::connect(&format!("sqlite://{}", db.display()))
+        .await
+        .expect("open scratch store");
+    let client = AnilistClient::new(&factory(settings), store.meta.clone())
+        .expect("AniList client")
+        .with_endpoint(format!("{}/graphql", server.uri()));
+    AnilistHarness {
+        client,
+        store,
+        _dir: dir,
+    }
 }

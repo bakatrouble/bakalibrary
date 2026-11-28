@@ -1,7 +1,9 @@
 # providers
 
 Files: `crates/providers/src/lib.rs`, `http/mod.rs`, `http/settings.rs`,
-`http/factory.rs`, `http/error.rs`.
+`http/factory.rs`, `http/error.rs`, `anilist/mod.rs`, `anilist/client.rs`,
+`anilist/graphql.rs`, `anilist/cache.rs`, `anilist/rate_limit.rs`,
+`anilist/error.rs`, plus the committed `schema/anilist.graphql`.
 
 The crate owns every outbound client. Its first part is the shared HTTP
 stack; the AniList client, the TMDB client and the crosswalk loader build on it
@@ -66,6 +68,48 @@ deliberately does not retry `429`: AniList and the crosswalk read
 `Retry-After` or `X-RateLimit-Reset` themselves, and TMDB retries once inside
 its own `send`.
 
+## AniList client
+
+`AnilistClient::new` takes the factory and the store's `MetaRepo`. It builds
+the factory's middleware client for `Provider::Anilist`, so the proxy, user
+agent, timeouts and retry policy apply, and it shares the factory's governor
+limiter.
+
+Two documents, typed with `cynic` against the committed SDL in
+`crates/providers/schema/anilist.graphql`:
+
+- `search(query, per_page)` sends `Page(media(search:, type: ANIME))` and
+  decodes `SearchHit` values: the three titles, synonyms, format, episodes,
+  season year, status, cover and banner.
+- `media(id)` sends `Media(id:)` and decodes the full entry with its relation
+  edges (`Media`, `RelationMedia`, `MediaEdge`). A `404` from that query is
+  `Ok(None)`: AniList reports a missing id as a GraphQL error with a null
+  `Media`.
+
+The fragments are decode-only. The cache stores the raw `Media` JSON object,
+so a `meta_record.payload` is exactly the provider's shape. `media` answers
+from `meta_record` while `refresh_after` is in the future; an expired or
+undecodable record is fetched again and replaced. The window is one day for
+`RELEASING` and `NOT_YET_RELEASED` entries and fourteen days otherwise
+(`anilist::refresh_after`). Writes go through `MetaRepo::put`, one upsert on
+`(provider, provider_id, kind)`, with `kind = anime`.
+
+`429` handling is ours because the retry middleware leaves it alone. A call
+waits `Retry-After`, then the remaining time to `x-ratelimit-reset`, then one
+minute, and is tried at most three times. The limiter starts at one request
+every two seconds. When a response reports a lower `x-ratelimit-limit` than
+the configured quota, the pace is rebuilt to match it and the next request
+waits one new period first: a fresh `governor` bucket starts full, and without
+that pause the request after the change would be let through at once, forming
+a burst of two around the change. A report at or above the configured quota
+changes nothing; the config is a ceiling and the client never sends faster
+than it. So the default two-second pace stays at 30/min when the server
+reports 60, and a report of 15 spaces requests four seconds apart.
+
+The SDL is regenerated only by the `schema-gen` feature-gated binary
+(`cargo run -p bakalibrary-providers --features schema-gen --bin schema-gen`),
+never by `build.rs`: introspection spends the rate budget.
+
 ## Tests
 
 `crates/providers/tests/unit/` starts a wiremock server as the proxy. The
@@ -74,3 +118,11 @@ tests check that every client sends absolute-form requests to it, that
 global proxy, that the user agent and timeout are applied, that server errors
 retry the configured number of times, that the limiter is shared and paced,
 and that a proxy password never appears in the captured log output.
+
+The AniList tests serve the recorded responses in
+`crates/providers/tests/fixtures/anilist/` (a Frieren search, Shingeki no
+Kyojin with relations, a missing id) and use a real SQLite file for the
+metadata cache. They check the request body, decoding, the cache hit, an
+expired record, an unreadable record, a `404`, a server error, the `429`
+retry and the limit correction. The live test is `#[ignore]`d and rebuilds
+nothing: it only proves the endpoint still answers.

@@ -1,11 +1,11 @@
 //! The storage handle.
 //!
 //! [`Store`] is the one value the rest of the workspace holds. It wraps the
-//! SQL connection today; each stage's repo becomes a field as that stage
-//! lands, holding a clone of the same connection. The connection itself is
-//! private, so callers cannot run SQL without a repo method.
+//! SQL connection and exposes one repo field per stage. The connection itself
+//! is private, so callers cannot run SQL without a repo method.
 
 use crate::error::StoreError;
+use crate::repos::MetaRepo;
 use crate::sql::SqlStore;
 
 /// The store handle: the SQLite connection, plus one repo field per stage as
@@ -13,6 +13,8 @@ use crate::sql::SqlStore;
 #[derive(Clone)]
 pub struct Store {
     pub(crate) sql: SqlStore,
+    /// Cached provider payloads (`meta_record`).
+    pub meta: MetaRepo,
 }
 
 impl std::fmt::Debug for Store {
@@ -34,8 +36,10 @@ impl Store {
     /// The URL is not a `sqlite:` URL, a parent folder cannot be created, the
     /// file cannot be opened, or a migration fails.
     pub async fn connect(database_url: &str) -> Result<Self, StoreError> {
+        let sql = SqlStore::connect(database_url).await?;
         Ok(Self {
-            sql: SqlStore::connect(database_url).await?,
+            meta: MetaRepo::new(sql.clone()),
+            sql,
         })
     }
 

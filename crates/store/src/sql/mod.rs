@@ -1,5 +1,13 @@
 //! The SQLite connection: WAL, foreign keys and the migration head.
 
+// The entity modules have no production reader yet apart from `meta_record`;
+// their models are exercised by the migration and fixture tests, and each one
+// gains a repo as its stage lands. The allow is therefore scoped to the
+// entity tree and is removed once every entity has a repo.
+#[allow(
+    dead_code,
+    reason = "entities without a repo yet are used only by the test fixtures; dropping it would force a test-only cfg on production code"
+)]
 pub(crate) mod entities;
 mod migration;
 

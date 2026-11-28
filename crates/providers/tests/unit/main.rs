@@ -4,6 +4,9 @@
     reason = "test code: a panic is the failure report"
 )]
 
+mod anilist;
+mod anilist_live;
+mod anilist_policy;
 mod limits;
 mod logs;
 mod proxy;

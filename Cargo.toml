@@ -32,10 +32,13 @@ bakalibrary-parse = { version = "0.1.0", path = "crates/parse" }
 bakalibrary-telemetry = { version = "0.1.0", path = "crates/telemetry" }
 bakalibrary-sidecar = { version = "0.1.0", path = "crates/sidecar" }
 bakalibrary-providers = { version = "0.1.0", path = "crates/providers" }
+bakalibrary-store = { version = "0.1.0", path = "crates/store" }
 
 # Third-party crates.
 anitomy-ng = "=1.0.10"
 async-trait = "=0.1.92"
+cynic = "=3.14.0"
+cynic-introspection = "=3.14.0"
 clap = { version = "=4.6.8", features = ["derive", "env"] }
 deunicode = "1.6.2"
 globset = "0.4.21"
@@ -44,7 +47,7 @@ hunch = { version = "=2.1.0", default-features = false }
 isolang = "2.4.0"
 regex = "1.13.2"
 reqwest = { version = "=0.13.5", default-features = false, features = ["hickory-dns", "json", "query", "rustls", "socks", "system-proxy"] }
-reqwest-middleware = "=0.5.2"
+reqwest-middleware = { version = "=0.5.2", features = ["json"] }
 reqwest-retry = "=0.9.1"
 rune-config = "=0.2.0"
 sea-orm = { version = "2.0.4", default-features = false, features = ["macros", "sqlx-sqlite", "runtime-tokio", "with-json", "with-time"] }

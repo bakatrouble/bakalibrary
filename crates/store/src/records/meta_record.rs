@@ -19,7 +19,9 @@ pub struct MetaRecord {
     pub provider_id: String,
     /// What the record describes.
     pub kind: MediaKind,
-    /// The provider response, normalised to the fields bakalibrary uses.
+    /// The provider's own response object, carrying the fields bakalibrary
+    /// uses. It is kept as the provider sent it, not normalised, so the same
+    /// fragment decodes a cached payload and a live answer.
     pub payload: Json,
     /// When the record was fetched.
     pub fetched_at: OffsetDateTime,

@@ -4,19 +4,37 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+bakalibrary-schema.workspace = true
+bakalibrary-store.workspace = true
 bakalibrary-telemetry.workspace = true
+cynic.workspace = true
+cynic-introspection = { workspace = true, optional = true }
 governor.workspace = true
 reqwest.workspace = true
 reqwest-middleware.workspace = true
 reqwest-retry.workspace = true
+serde.workspace = true
+serde_json.workspace = true
 thiserror.workspace = true
+time.workspace = true
+tokio.workspace = true
 tracing.workspace = true
 url.workspace = true
 
 [dev-dependencies]
+tempfile.workspace = true
 tokio.workspace = true
 tracing-test = { workspace = true, features = ["no-env-filter"] }
 wiremock.workspace = true
+
+# Regenerating `schema/anilist.graphql` spends AniList rate budget, so the
+# introspection tool is a feature-gated binary and never part of a build.
+[features]
+schema-gen = ["dep:cynic-introspection"]
+
+[[bin]]
+name = "schema-gen"
+required-features = ["schema-gen"]
 
 [lints]
 workspace = true
