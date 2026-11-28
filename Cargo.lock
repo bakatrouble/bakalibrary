@@ -395,6 +395,8 @@ dependencies = [
 name = "bakalibrary"
 version = "0.1.0"
 dependencies = [
+ "async-trait",
+ "bakalibrary-engine",
  "bakalibrary-layout",
  "bakalibrary-matcher",
  "bakalibrary-parse",
@@ -403,8 +405,10 @@ dependencies = [
  "bakalibrary-schema",
  "bakalibrary-sidecar",
  "bakalibrary-store",
+ "bakalibrary-sync",
  "bakalibrary-telemetry",
  "clap",
+ "reqwest",
  "rune-config",
  "serde",
  "serde_json",
@@ -423,6 +427,24 @@ version = "0.1.0"
 [[package]]
 name = "bakalibrary-engine"
 version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "bakalibrary-layout",
+ "bakalibrary-matcher",
+ "bakalibrary-parse",
+ "bakalibrary-providers",
+ "bakalibrary-scan",
+ "bakalibrary-schema",
+ "bakalibrary-sidecar",
+ "bakalibrary-store",
+ "bakalibrary-sync",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+]
 
 [[package]]
 name = "bakalibrary-layout"
@@ -563,6 +585,17 @@ dependencies = [
 [[package]]
 name = "bakalibrary-sync"
 version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "bakalibrary-schema",
+ "bakalibrary-store",
+ "blake3",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+]
 
 [[package]]
 name = "bakalibrary-telemetry"

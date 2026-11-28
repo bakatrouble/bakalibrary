@@ -7,6 +7,7 @@
 mod constraints;
 mod fixtures;
 mod lifecycle;
+mod manifest;
 mod meta;
 mod overrides;
 mod repos;

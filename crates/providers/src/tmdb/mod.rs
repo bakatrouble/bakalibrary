@@ -14,7 +14,7 @@
 //! the proxy settings apply (spike: tmdb-client). [`TmdbClient`] takes a token
 //! from `BAKALIBRARY__TMDB_TOKEN`; nothing here reads configuration.
 
-mod cache;
+pub mod cache;
 mod client;
 mod convert;
 mod error;

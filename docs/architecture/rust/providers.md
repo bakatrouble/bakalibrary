@@ -9,7 +9,10 @@ Files: `crates/providers/src/lib.rs`, `meta.rs`, `http/mod.rs`,
 `crosswalk/index.rs`, `crosswalk/loader.rs`, `crosswalk/error.rs`, plus the
 committed `schema/anilist.graphql`.
 
-The crate owns every outbound client. Its first part is the shared HTTP
+The crate owns every outbound client. The TMDB payload cache keys
+(`movie/<id>`, `tv/<id>`, `tv/<id>/season/<n>`, `tv/<id>/season/<n>/episode/<n>`)
+are public through `tmdb::cache`, because the engine's offline linking stage
+reads those rows directly. Its first part is the shared HTTP
 stack; the AniList client, the TMDB client and the crosswalk loader build on it
 (PLAN section 5.10). No other crate creates a `reqwest::Client`.
 

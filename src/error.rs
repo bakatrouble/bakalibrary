@@ -17,6 +17,9 @@ pub enum Error {
     /// An override command failed.
     #[error(transparent)]
     Overrides(#[from] crate::overrides::OverridesError),
+    /// Building or applying the library plan failed.
+    #[error(transparent)]
+    Library(#[from] crate::library::LibraryError),
     /// Opening the store or one of its calls failed.
     #[error(transparent)]
     Store(#[from] bakalibrary_store::StoreError),

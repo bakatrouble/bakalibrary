@@ -21,8 +21,9 @@ pub struct Cli {
     pub command: Option<Command>,
 }
 
-/// One work mode. `inspect`, `review`, `pin` and `overrides` are implemented;
-/// the rest are stubs until their PLAN phase, which [`Command::phase`] names.
+/// One work mode. `inspect`, `review`, `pin`, `overrides`, `plan` and `apply`
+/// are implemented; the rest are stubs until their PLAN phase, which
+/// [`Command::phase`] names.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Subcommand)]
 pub enum Command {
     /// Watch the sources and serve the web UI and API (default).

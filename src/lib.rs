@@ -11,6 +11,7 @@ pub mod cli;
 pub mod config;
 pub mod error;
 pub mod inspect;
+pub mod library;
 pub mod overrides;
 
 use std::future::Future;
@@ -67,6 +68,13 @@ fn run_command(command: &Command, config: &config::Config) -> Result<(), Error> 
                         .render(),
                 )
             })?;
+            write_stdout(&text)
+        }
+        Command::Plan | Command::Apply => {
+            let url = database_url(config)?;
+            let apply = matches!(command, Command::Apply);
+            let text =
+                blocking(async move { Ok::<_, Error>(library::run(&url, config, apply).await?) })?;
             write_stdout(&text)
         }
         Command::Overrides { cmd } => {

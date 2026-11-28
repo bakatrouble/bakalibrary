@@ -49,6 +49,14 @@ connection and expose inherent methods. There is no `Store`-wide trait.
 - `Store::overrides` (`repos/override_repo.rs`): list, read, write and delete
   user rules, resolve the rule that applies to a release path, and write a
   rule together with the decisions it implies.
+- `Store::manifest` (`repos/manifest.rs`): list every owned output path, list
+  one release's rows or the global rows (`release_id` is null), read one path,
+  upsert one row or many in one statement, and delete paths or a release's
+  rows. The sync stage writes a row after every successful write and deletes
+  it after a removal (PLAN section 5.7).
+- `Store::sources` (`repos/source_root.rs`): list the configured source roots
+  and read one by id. The linking stage resolves a release's `root_id` to the
+  absolute path its relative paths start from.
 
 ### Match rows and the review queue
 
@@ -113,6 +121,9 @@ folder, never an in-memory fake. `support::scratch()` opens one;
 `test_helpers` (the `test-helpers` feature the dev-dependency enables) seeds
 records and inspects the schema. `repos.rs` covers the release state moves,
 the match upsert, the transactional `apply`, the rollback on a missing release
-and the review queue with and without a suggestion. `overrides.rs` covers the
-rule round trip, the payload validation, exact-key and glob resolution and the
-transactional pin write.
+and the review queue with and without a suggestion. `manifest.rs` covers the
+manifest round trip, the upsert replacing kind/target/owner, the list scopes
+(everything, one release, global), the batch upsert, path deletes, the row a
+release deletion leaves unowned, and the source-root reads. `overrides.rs`
+covers the rule round trip, the payload validation, exact-key and glob
+resolution and the transactional pin write.

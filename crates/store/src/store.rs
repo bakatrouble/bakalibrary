@@ -5,7 +5,7 @@
 //! is private, so callers cannot run SQL without a repo method.
 
 use crate::error::StoreError;
-use crate::repos::{MatchRepo, MetaRepo, OverrideRepo, ReleaseRepo};
+use crate::repos::{ManifestRepo, MatchRepo, MetaRepo, OverrideRepo, ReleaseRepo, SourceRootRepo};
 use crate::sql::SqlStore;
 
 /// The store handle: the SQLite connection, plus one repo field per stage as
@@ -21,6 +21,10 @@ pub struct Store {
     pub matches: MatchRepo,
     /// User overrides keyed by release path or glob (`override`).
     pub overrides: OverrideRepo,
+    /// The output paths bakalibrary owns (`manifest`).
+    pub manifest: ManifestRepo,
+    /// The configured source roots (`source_root`).
+    pub sources: SourceRootRepo,
 }
 
 impl std::fmt::Debug for Store {
@@ -48,6 +52,8 @@ impl Store {
             releases: ReleaseRepo::new(sql.clone()),
             matches: MatchRepo::new(sql.clone()),
             overrides: OverrideRepo::new(sql.clone()),
+            manifest: ManifestRepo::new(sql.clone()),
+            sources: SourceRootRepo::new(sql.clone()),
             sql,
         })
     }
