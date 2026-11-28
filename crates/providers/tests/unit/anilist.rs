@@ -136,6 +136,30 @@ async fn media_decodes_the_entry_relations_and_caches_it() {
             .and_then(|cover| cover.extra_large.as_deref())
             .is_some_and(|url| url.starts_with("https://"))
     );
+    assert!(
+        media
+            .description
+            .as_deref()
+            .is_some_and(|plot| plot.contains("titans"))
+    );
+    assert_eq!(
+        media.genres.as_ref().map(Vec::len),
+        Some(4),
+        "the fixture lists Action, Drama, Fantasy and Mystery"
+    );
+    assert_eq!(media.average_score, Some(85));
+    assert_eq!(
+        media
+            .studios
+            .as_ref()
+            .and_then(|studios| studios.nodes.as_ref())
+            .into_iter()
+            .flatten()
+            .flatten()
+            .map(|studio| studio.name.as_str())
+            .collect::<Vec<_>>(),
+        ["WIT STUDIO"]
+    );
     let sequel = media
         .relations
         .as_ref()
@@ -158,6 +182,11 @@ async fn media_decodes_the_entry_relations_and_caches_it() {
         .expect("the fetch was cached");
     assert_eq!(record.payload["id"], 16_498);
     assert_eq!(record.payload["title"]["romaji"], "Shingeki no Kyojin");
+    let requests = server.received_requests().await.expect("requests");
+    let body: Value = serde_json::from_slice(&requests[0].body).expect("request body");
+    let query = body["query"].as_str().expect("query string");
+    assert!(query.contains("description"), "no plot in the media query");
+    assert!(query.contains("studios(isMain: true)"), "no main studios");
     assert_eq!(record.refresh_after, record.fetched_at + FINISHED_REFRESH);
 
     let again = harness

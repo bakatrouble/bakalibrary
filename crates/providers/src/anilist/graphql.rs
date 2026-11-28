@@ -143,6 +143,9 @@ pub mod fragments {
     }
 
     /// One entry with everything the matcher and layout need.
+    ///
+    /// `description` is AniList's markdown, which still carries the `<br>` and
+    /// `<i>` tags its editors write; the layout flattens it for the NFO.
     #[derive(cynic::QueryFragment, Debug)]
     pub struct Media {
         pub id: i32,
@@ -154,9 +157,26 @@ pub mod fragments {
         pub season_year: Option<i32>,
         pub status: Option<MediaStatus>,
         pub start_date: Option<FuzzyDate>,
+        pub description: Option<String>,
+        pub genres: Option<Vec<Option<String>>>,
+        pub average_score: Option<i32>,
+        #[arguments(isMain: true)]
+        pub studios: Option<StudioConnection>,
         pub cover_image: Option<MediaCoverImage>,
         pub banner_image: Option<String>,
         pub relations: Option<MediaConnection>,
+    }
+
+    /// The main studios of an entry.
+    #[derive(cynic::QueryFragment, Debug)]
+    pub struct StudioConnection {
+        pub nodes: Option<Vec<Option<Studio>>>,
+    }
+
+    /// One animation studio.
+    #[derive(cynic::QueryFragment, Debug)]
+    pub struct Studio {
+        pub name: String,
     }
 
     /// The three AniList title variants.

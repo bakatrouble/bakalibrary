@@ -5,37 +5,10 @@ use serde::{Deserialize, Serialize};
 
 use super::ConfigError;
 
-/// Title used as the display name of an anime entry.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
-#[serde(rename_all = "lowercase")]
-pub enum AnimeTitle {
-    /// AniList `title.romaji`.
-    Romaji,
-    /// AniList `title.english`.
-    English,
-    /// AniList `title.native`.
-    Native,
-}
-
-/// Title written to an anime entry's `<originaltitle>`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
-#[serde(rename_all = "lowercase")]
-pub enum AnimeAltTitle {
-    /// AniList `title.english`.
-    English,
-    /// AniList `title.native`.
-    Native,
-}
-
-/// Title used for TMDB movies and shows.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
-#[serde(rename_all = "lowercase")]
-pub enum TmdbTitle {
-    /// TMDB `original_title` / `original_name`.
-    Original,
-    /// The `en-US` title.
-    English,
-}
+/// The title choices are the layout's own types, so the config file and the
+/// layout stage cannot drift apart. They are re-exported here because the
+/// config is where a person reads them.
+pub use bakalibrary_layout::{AnimeAltTitle, AnimeTitle, TmdbTitle};
 
 /// Naming settings; see PLAN section 5.6.
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -71,6 +44,16 @@ impl Default for NamingConfig {
 }
 
 impl NamingConfig {
+    /// The title choices the layout stage applies.
+    #[must_use]
+    pub fn names(&self) -> bakalibrary_layout::Naming {
+        bakalibrary_layout::Naming {
+            anime_title: self.anime_title,
+            anime_alt_title: self.anime_alt_title,
+            tmdb_title: self.tmdb_title,
+        }
+    }
+
     /// The duplicate ranking the matcher uses.
     ///
     /// The matcher crate takes a plain best-first list so it does not depend

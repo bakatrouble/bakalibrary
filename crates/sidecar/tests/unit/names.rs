@@ -54,6 +54,25 @@ fn a_group_in_the_suffix_and_in_the_folder_is_not_repeated() {
 }
 
 #[test]
+fn a_link_is_renamed_onto_the_library_stem() {
+    let scratch = Scratch::new();
+    let release = release(
+        "Show",
+        vec![
+            file("Show/Show - 01.mkv", FileRole::Video, FolderClass::Main),
+            subtitle("Show/RUS Subs/Show - 01.rus.forced.ass"),
+        ],
+    );
+    let association = associate(&scratch.path, &release, &plain());
+    let link = link(&association, "Show/RUS Subs/Show - 01.rus.forced.ass");
+    assert_eq!(link.name, "Show - 01.rus.forced.ass");
+    assert_eq!(
+        link.name_for_stem("Show S01E01"),
+        "Show S01E01.rus.forced.ass"
+    );
+}
+
+#[test]
 fn signs_are_rewritten_to_forced() {
     let scratch = Scratch::new();
     let release = release(

@@ -87,9 +87,10 @@ Two documents, typed with `cynic` against the committed SDL in
   decodes `SearchHit` values: the three titles, synonyms, format, episodes,
   season year, status, cover and banner.
 - `media(id)` sends `Media(id:)` and decodes the full entry with its relation
-  edges (`Media`, `RelationMedia`, `MediaEdge`). A `404` from that query is
-  `Ok(None)`: AniList reports a missing id as a GraphQL error with a null
-  `Media`.
+  edges (`Media`, `RelationMedia`, `MediaEdge`) and the fields the NFO needs:
+  the description, genres, average score and main studios (`Studio`,
+  `StudioConnection`). A `404` from that query is `Ok(None)`: AniList reports
+  a missing id as a GraphQL error with a null `Media`.
 
 The fragments are decode-only. The cache stores the raw `Media` JSON object,
 so a `meta_record.payload` is exactly the provider's shape. `media` answers

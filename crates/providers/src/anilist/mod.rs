@@ -29,6 +29,7 @@ pub use client::{AnilistClient, DEFAULT_PAGE_SIZE, ENDPOINT};
 pub use error::AnilistError;
 pub use graphql::fragments::{
     FuzzyDate, Media, MediaConnection, MediaCoverImage, MediaEdge, MediaFormat, MediaQuery,
-    MediaRelation, MediaStatus, MediaTitle, RelationMedia, SearchHit, SearchQuery,
+    MediaRelation, MediaStatus, MediaTitle, RelationMedia, SearchHit, SearchQuery, Studio,
+    StudioConnection,
 };
 pub use rate_limit::{DEFAULT_LIMIT_PER_MINUTE, RateLimitHeaders};

@@ -395,6 +395,7 @@ dependencies = [
 name = "bakalibrary"
 version = "0.1.0"
 dependencies = [
+ "bakalibrary-layout",
  "bakalibrary-matcher",
  "bakalibrary-parse",
  "bakalibrary-providers",
@@ -426,6 +427,19 @@ version = "0.1.0"
 [[package]]
 name = "bakalibrary-layout"
 version = "0.1.0"
+dependencies = [
+ "bakalibrary-matcher",
+ "bakalibrary-providers",
+ "bakalibrary-scan",
+ "bakalibrary-schema",
+ "bakalibrary-sidecar",
+ "quick-xml",
+ "sanitize-filename",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "time",
+]
 
 [[package]]
 name = "bakalibrary-matcher"
@@ -2656,6 +2670,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "quick-xml"
+version = "0.42.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "41b1177fdf999d2321d3fb46ff47159d9c1fb9ad66a4879f8c50a0b504615e9b"
+dependencies = [
+ "memchr",
+ "serde",
+]
+
+[[package]]
 name = "quinn"
 version = "0.11.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3151,6 +3175,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "93fc1dc3aaa9bfed95e02e6eadabb4baf7e3078b0bd1b4d7b6b0b68378900502"
 dependencies = [
  "winapi-util",
+]
+
+[[package]]
+name = "sanitize-filename"
+version = "0.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "bc984f4f9ceb736a7bb755c3e3bd17dc56370af2600c9780dcc48c66453da34d"
+dependencies = [
+ "regex",
 ]
 
 [[package]]

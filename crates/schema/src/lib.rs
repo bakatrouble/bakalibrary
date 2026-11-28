@@ -8,9 +8,11 @@
 
 use serde::{Deserialize, Serialize};
 
+mod desired;
 mod episode;
 mod provider;
 
+pub use desired::{DesiredContent, DesiredEntry};
 pub use episode::{EpisodeKey, InvalidEpisodeKey};
 pub use provider::{InvalidProviderRef, ProviderKind, ProviderRef};
 

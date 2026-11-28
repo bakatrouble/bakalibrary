@@ -1,0 +1,46 @@
+{
+  "id": 16498,
+  "idMal": 16498,
+  "title": {
+    "romaji": "Shingeki no Kyojin",
+    "english": "Attack on Titan",
+    "native": "進撃の巨人"
+  },
+  "synonyms": [
+    "SnK",
+    "AoT"
+  ],
+  "format": "TV",
+  "episodes": 25,
+  "seasonYear": 2013,
+  "status": "FINISHED",
+  "startDate": {
+    "year": 2013,
+    "month": 4,
+    "day": 7
+  },
+  "description": "Several hundred years ago, humans were nearly exterminated by titans.<br><br>\r\nEren vows that he will <i>murder</i> every single titan &amp; take revenge.",
+  "genres": [
+    "Action",
+    "Drama",
+    "Fantasy",
+    "Mystery"
+  ],
+  "averageScore": 85,
+  "studios": {
+    "nodes": [
+      {
+        "name": "WIT STUDIO"
+      }
+    ]
+  },
+  "coverImage": {
+    "extraLarge": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx16498-buvcRTBx4NSm.jpg",
+    "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx16498-buvcRTBx4NSm.jpg",
+    "color": "#f1a143"
+  },
+  "bannerImage": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/16498-8jpFCOcDmneX.jpg",
+  "relations": {
+    "edges": []
+  }
+}

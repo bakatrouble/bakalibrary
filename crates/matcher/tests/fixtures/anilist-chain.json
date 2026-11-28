@@ -84,7 +84,11 @@
           }
         }
       ]
-    }
+    },
+    "description": null,
+    "genres": null,
+    "averageScore": null,
+    "studios": null
   },
   {
     "id": 1023,
@@ -128,7 +132,11 @@
           }
         }
       ]
-    }
+    },
+    "description": null,
+    "genres": null,
+    "averageScore": null,
+    "studios": null
   },
   {
     "id": 112641,
@@ -226,7 +234,11 @@
           }
         }
       ]
-    }
+    },
+    "description": null,
+    "genres": null,
+    "averageScore": null,
+    "studios": null
   },
   {
     "id": 125368,
@@ -303,7 +315,11 @@
           }
         }
       ]
-    }
+    },
+    "description": null,
+    "genres": null,
+    "averageScore": null,
+    "studios": null
   },
   {
     "id": 202,
@@ -365,6 +381,10 @@
           }
         }
       ]
-    }
+    },
+    "description": null,
+    "genres": null,
+    "averageScore": null,
+    "studios": null
   }
 ]

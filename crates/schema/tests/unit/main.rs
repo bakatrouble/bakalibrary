@@ -4,5 +4,6 @@
     reason = "test code: a panic is the failure report"
 )]
 
+mod desired;
 mod episode;
 mod provider;

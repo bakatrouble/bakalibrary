@@ -48,6 +48,31 @@ pub struct SidecarLink {
     pub name: String,
 }
 
+impl SidecarLink {
+    /// The Jellyfin name this link gets when its video is linked under a
+    /// different stem, such as `Show S01E01`.
+    ///
+    /// Association names a link after the source video's stem, because that is
+    /// the only stem it knows. The layout replaces it with the stem the video
+    /// gets in the library, and Jellyfin still finds the sidecar because both
+    /// names share that stem. Title, language and flags are kept, so the
+    /// collision suffix (`#2`) and the one `default` flag survive.
+    #[must_use]
+    pub fn name_for_stem(&self, video_stem: &str) -> String {
+        let extension = Path::new(&self.sidecar)
+            .extension()
+            .and_then(|value| value.to_str())
+            .map_or_default(str::to_ascii_lowercase);
+        crate::name::jellyfin_name(
+            video_stem,
+            self.title.as_deref(),
+            self.language.as_deref(),
+            self.flags,
+            &extension,
+        )
+    }
+}
+
 /// A sidecar no rule could link.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Orphan {

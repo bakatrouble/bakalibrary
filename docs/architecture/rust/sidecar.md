@@ -110,6 +110,11 @@ appended to the title. Flag and role words are not used, because they describe
 the sidecar, not the track, and Jellyfin would show them as a title. The first
 sidecar keeps the plain name.
 
+The association only knows the source video's stem. The layout links the video
+under a library stem (`Show S01E01`), so it calls `SidecarLink::name_for_stem`
+to rebuild the name on that stem; title, language and flags are kept, so the
+collision suffix and the one `default` flag survive.
+
 Jellyfin reads an external audio track's embedded language and title tags
 before the file name. Those effective values are recorded where the file's
 media tags are read; this crate only names the link and is the fallback for an
