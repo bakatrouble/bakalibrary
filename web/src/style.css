@@ -1,0 +1,18 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+@theme inline {
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+    color-scheme: dark;
+    --ui-primary: var(--color-amber-500);
+    --ui-radius: 0.5rem;
+}
+
+@layer base {
+    body {
+        @apply bg-default font-sans text-default antialiased;
+    }
+}
