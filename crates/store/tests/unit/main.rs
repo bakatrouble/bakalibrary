@@ -8,6 +8,7 @@ mod constraints;
 mod fixtures;
 mod lifecycle;
 mod meta;
+mod overrides;
 mod repos;
 mod roundtrip;
 mod schema;

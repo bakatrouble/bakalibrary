@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 mod episode;
 mod provider;
 
-pub use episode::EpisodeKey;
+pub use episode::{EpisodeKey, InvalidEpisodeKey};
 pub use provider::{InvalidProviderRef, ProviderKind, ProviderRef};
 
 #[cfg(feature = "sea-orm")]

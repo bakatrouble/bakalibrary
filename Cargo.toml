@@ -60,6 +60,7 @@ thiserror = "2.0.21"
 time = { version = "=0.3.55", features = ["serde-human-readable", "serde-well-known"] }
 tmdb-rs = "=1.0.4"
 tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "time", "sync", "fs"] }
+toml = "=1.2.3"
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
 tracing-test = "=0.2.6"
@@ -77,14 +78,20 @@ bakalibrary-providers.workspace = true
 bakalibrary-scan.workspace = true
 bakalibrary-schema.workspace = true
 bakalibrary-sidecar.workspace = true
+bakalibrary-store.workspace = true
 bakalibrary-telemetry.workspace = true
 clap.workspace = true
 rune-config.workspace = true
 serde.workspace = true
+serde_json.workspace = true
 thiserror.workspace = true
+time.workspace = true
+tokio.workspace = true
+toml.workspace = true
 tracing.workspace = true
 
 [dev-dependencies]
+bakalibrary-store = { workspace = true, features = ["test-helpers"] }
 tempfile.workspace = true
 
 # Lint policy, shared by the root and every member crate (`lints.workspace`).

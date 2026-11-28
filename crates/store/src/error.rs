@@ -28,4 +28,12 @@ pub enum StoreError {
         /// The id the caller asked for.
         id: i64,
     },
+    /// An override key, payload or glob is not usable.
+    #[error("invalid override {key:?}: {reason}")]
+    InvalidOverride {
+        /// The key that was rejected.
+        key: String,
+        /// Why it cannot be stored.
+        reason: String,
+    },
 }

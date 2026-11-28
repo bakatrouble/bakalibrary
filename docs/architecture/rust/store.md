@@ -29,7 +29,8 @@ writes; `MediaKind` and `FileRole` come from the schema crate.
 The public record types are plain `serde` data: `SourceRootRecord`,
 `ReleaseRecord`, `FileRecord`, `MatchRecord`, `MetaRecord`, `ManifestEntry`,
 `OverrideRecord`, `EventRecord`, `TrashItemRecord`, and the composed
-`ReviewItem`.
+`ReviewItem`. `OverridePayload` is the typed shape of `OverrideRecord`'s JSON
+payload.
 
 ## Repos
 
@@ -45,6 +46,9 @@ connection and expose inherent methods. There is no `Store`-wide trait.
   missing id is `StoreError::MissingRelease`.
 - `Store::matches` (`repos/match_repo.rs`): read and upsert a `match` row,
   clear one, and read the review queue.
+- `Store::overrides` (`repos/override_repo.rs`): list, read, write and delete
+  user rules, resolve the rule that applies to a release path, and write a
+  rule together with the decisions it implies.
 
 ### Match rows and the review queue
 
@@ -71,6 +75,28 @@ the release plus an optional suggestion: a release whose search found no
 candidate has no row and still belongs in the queue, because a person can pin
 a ref by hand.
 
+### Overrides
+
+An `override` row is one user rule, keyed by a release path or a glob. The
+payload column is JSON so the web UI and the CLI can edit it without a
+migration; `OverridePayload` is its typed shape and the store validates it on
+every write. It carries the provider `ref`, the `kind`, a `season`, an
+`offset` added to every parsed episode, per-file `EpisodeKey`s, sidecar moves
+(sidecar path to video path), `ignore` and `keep`. A rule must set at least
+one field, `ignore` and `keep` are exclusive, a `kind` must agree with its
+`ref`, and unknown JSON fields are rejected so a typo in an imported file is
+reported rather than dropped.
+
+A key containing `*` or `?` is a glob (`**` crosses folders, `*` and `?` stop
+at `/`); any other key is the exact release path, so a folder such as
+`[VCB-Studio] Paprika` needs no escaping. `OverrideRepo::resolve(path)` returns
+the exact key when there is one, otherwise the longest matching glob, with a
+tie broken by the lexicographically smaller key. `put` and `put_many` validate
+every rule first, so a bad import writes nothing; `put_many` is one
+transaction. `apply(key, payload, decisions, now)` upserts the rule and writes
+each decision's `match` row and release state in the same transaction, which
+keeps a `pin` visible in the review queue before the next rescan.
+
 ## Migrations
 
 One file per migration under `sql/migration/`; never edit one that has run.
@@ -87,4 +113,6 @@ folder, never an in-memory fake. `support::scratch()` opens one;
 `test_helpers` (the `test-helpers` feature the dev-dependency enables) seeds
 records and inspects the schema. `repos.rs` covers the release state moves,
 the match upsert, the transactional `apply`, the rollback on a missing release
-and the review queue with and without a suggestion.
+and the review queue with and without a suggestion. `overrides.rs` covers the
+rule round trip, the payload validation, exact-key and glob resolution and the
+transactional pin write.

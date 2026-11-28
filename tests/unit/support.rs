@@ -3,7 +3,24 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use bakalibrary_store::{Store, test_helpers};
 use tempfile::TempDir;
+
+/// An open store on a database in a temporary folder.
+pub struct StoreScratch {
+    /// The open store, migrated and ready.
+    pub store: Store,
+    _dir: TempDir,
+}
+
+/// Open a fresh store on a new temporary database file.
+pub async fn store() -> StoreScratch {
+    let dir = tempfile::tempdir().expect("temporary folder");
+    let store = test_helpers::connect_db_file(&dir.path().join("bakalibrary.db"))
+        .await
+        .expect("open scratch store");
+    StoreScratch { store, _dir: dir }
+}
 
 /// A temporary folder removed when the value drops.
 pub struct Scratch {

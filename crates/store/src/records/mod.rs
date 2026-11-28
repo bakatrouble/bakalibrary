@@ -22,7 +22,7 @@ pub use file::FileRecord;
 pub use manifest::ManifestEntry;
 pub use match_record::MatchRecord;
 pub use meta_record::MetaRecord;
-pub use override_record::OverrideRecord;
+pub use override_record::{OverridePayload, OverrideRecord};
 pub use release::ReleaseRecord;
 pub use review_item::ReviewItem;
 pub use source_root::SourceRootRecord;

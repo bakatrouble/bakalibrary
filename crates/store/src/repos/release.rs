@@ -55,6 +55,24 @@ impl ReleaseRepo {
             .map_err(StoreError::from)
     }
 
+    /// Every release whose relative path is `rel_path`, ordered by id.
+    ///
+    /// An override key is the relative path, so a folder name that appears
+    /// under two source roots returns one row per root.
+    ///
+    /// # Errors
+    ///
+    /// A database failure.
+    pub async fn find_by_rel_path(&self, rel_path: &str) -> Result<Vec<ReleaseRecord>, StoreError> {
+        Entity::find()
+            .filter(Column::RelPath.eq(rel_path))
+            .order_by_asc(Column::Id)
+            .all(self.sql.db())
+            .await
+            .map(|rows| rows.into_iter().map(Model::into_record).collect())
+            .map_err(StoreError::from)
+    }
+
     /// Set one release's state.
     ///
     /// # Errors

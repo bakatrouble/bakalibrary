@@ -1,5 +1,7 @@
-//! Top-level error: config load failures, the offline report and the
-//! not-yet-implemented stubs.
+//! Top-level error: config load failures, the offline report, the override
+//! commands and the not-yet-implemented stubs.
+
+use std::path::PathBuf;
 
 use thiserror::Error;
 
@@ -12,6 +14,26 @@ pub enum Error {
     /// The offline release report could not be built or printed.
     #[error(transparent)]
     Inspect(#[from] crate::inspect::InspectError),
+    /// An override command failed.
+    #[error(transparent)]
+    Overrides(#[from] crate::overrides::OverridesError),
+    /// Opening the store or one of its calls failed.
+    #[error(transparent)]
+    Store(#[from] bakalibrary_store::StoreError),
+    /// The state folder could not be made absolute for the SQLite URL.
+    #[error("cannot resolve the state folder {}: {source}", path.display())]
+    StateDir {
+        /// The configured folder.
+        path: PathBuf,
+        /// The underlying error.
+        source: std::io::Error,
+    },
+    /// The async runtime the command needs could not start.
+    #[error("cannot start the async runtime: {0}")]
+    Runtime(std::io::Error),
+    /// Writing command output to stdout failed.
+    #[error("writing to stdout: {0}")]
+    Output(#[from] std::io::Error),
     /// The subcommand is a stub for a later PLAN phase.
     #[error("{command} is not implemented yet (PLAN phase {phase})")]
     NotImplemented {
