@@ -28,6 +28,7 @@ members = [
 # First-party crates (path dependencies).
 bakalibrary-schema = { version = "0.1.0", path = "crates/schema" }
 bakalibrary-scan = { version = "0.1.0", path = "crates/scan" }
+bakalibrary-parse = { version = "0.1.0", path = "crates/parse" }
 bakalibrary-telemetry = { version = "0.1.0", path = "crates/telemetry" }
 
 # Third-party crates.
@@ -37,6 +38,7 @@ clap = { version = "=4.6.8", features = ["derive", "env"] }
 deunicode = "1.6.2"
 globset = "0.4.21"
 hunch = { version = "=2.1.0", default-features = false }
+isolang = "2.4.0"
 regex = "1.13.2"
 rune-config = "=0.2.0"
 sea-orm = { version = "2.0.4", default-features = false, features = ["macros", "sqlx-sqlite", "runtime-tokio", "with-json", "with-time"] }
@@ -52,6 +54,7 @@ unicode-normalization = "0.1.26"
 url = "=2.5.9"
 tempfile = "3"
 walkdir = "2.5.1"
+whatlang = "0.18.0"
 
 [dependencies]
 bakalibrary-telemetry.workspace = true

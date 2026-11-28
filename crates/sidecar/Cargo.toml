@@ -3,5 +3,16 @@ name = "bakalibrary-sidecar"
 version = "0.1.0"
 edition = "2024"
 
+[dependencies]
+bakalibrary-parse.workspace = true
+bakalibrary-scan.workspace = true
+bakalibrary-schema.workspace = true
+isolang.workspace = true
+whatlang.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+time.workspace = true
+
 [lints]
 workspace = true
