@@ -15,9 +15,12 @@ also lives here because it is a business rule, not a pure stage.
 `queue::ReleaseKey` is `(root_id, rel_path)`, the same pair the store keys a
 release by. `DirtyQueue` is an in-memory `BTreeMap` of dirty releases with
 their first and latest event. `mark` restarts the settle window on every
-event; `ready(now, settle)` returns the releases quiet for the window and
-`take_ready` removes them. `Queue` is the shared mutex wrapper the watcher and
-the worker use (the watcher lands with the watch stage).
+event; `mark_finished` records a close-after-write and makes the release due
+at the next tick; a later `mark` clears that flag. `ready(now, settle)`
+returns the releases quiet for the window or closed after writing, and
+`take_ready` removes them. `Queue` is the shared `Arc<Mutex<_>>` wrapper the
+watcher and the worker clone, so the watch stage can mark releases without
+owning the engine.
 
 A release marked again while its pass is running is queued afresh: the run in
 flight finishes, and the next tick waits for another settle window. The queue

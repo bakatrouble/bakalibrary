@@ -148,7 +148,7 @@ fn longest_owner<'a>(videos: &'a [(String, String)], sidecar_stem: &str) -> Opti
 
 /// True when `sidecar_stem` is `video_stem` or extends it at a word boundary,
 /// so `Movie.rus` belongs to `Movie` but `MovieNight` does not.
-fn shares_stem(video_stem: &str, sidecar_stem: &str) -> bool {
+pub(crate) fn shares_stem(video_stem: &str, sidecar_stem: &str) -> bool {
     let Some(rest) = sidecar_stem.strip_prefix(video_stem) else {
         return false;
     };

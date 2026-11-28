@@ -2,13 +2,14 @@
 //! state a match decision needs.
 
 use sea_orm::sea_query::Expr;
-use sea_orm::{ColumnTrait, EntityTrait, QueryFilter, QueryOrder, Set};
+use sea_orm::{ColumnTrait, EntityTrait, QueryFilter, QueryOrder, Set, TransactionTrait};
 
 use crate::error::StoreError;
 use crate::records::ReleaseRecord;
 use crate::records::state::ReleaseState;
 use crate::sql::SqlStore;
 use crate::sql::entities::release::{ActiveModel, Column, Entity, Model};
+use crate::sql::entities::{file, override_record};
 
 /// Reads, creation and state changes for `release` rows.
 ///
@@ -107,6 +108,101 @@ impl ReleaseRepo {
             .map_err(StoreError::from)
     }
 
+    /// Every release under one source root, ordered by path.
+    ///
+    /// The full rescan compares this against the tree under that root.
+    ///
+    /// # Errors
+    ///
+    /// A database failure.
+    pub async fn list_for_root(&self, root_id: i64) -> Result<Vec<ReleaseRecord>, StoreError> {
+        Entity::find()
+            .filter(Column::RootId.eq(root_id))
+            .order_by_asc(Column::RelPath)
+            .all(self.sql.db())
+            .await
+            .map(|rows| rows.into_iter().map(Model::into_record).collect())
+            .map_err(StoreError::from)
+    }
+
+    /// Move the release at `from` to `to` under one root, keeping its id.
+    ///
+    /// A folder rename is the same release: its match, its state, its files and
+    /// its manifest rows all hang off the id, so updating the path carries
+    /// them over. The file rows get the new path prefix, and an exact override
+    /// key moves with the path. Returns `None` when there is no release at
+    /// `from`, or when `to` already has one: the caller then lets the pipeline
+    /// see both paths as ordinary changes rather than merging two releases.
+    ///
+    /// # Errors
+    ///
+    /// A database failure.
+    pub async fn move_to(
+        &self,
+        root_id: i64,
+        from: &str,
+        to: &str,
+    ) -> Result<Option<ReleaseRecord>, StoreError> {
+        let transaction = self.sql.db().begin().await?;
+        let found = Entity::find()
+            .filter(Column::RootId.eq(root_id))
+            .filter(Column::RelPath.eq(from))
+            .one(&transaction)
+            .await?;
+        let Some(old) = found else {
+            transaction.rollback().await?;
+            return Ok(None);
+        };
+        let occupied = Entity::find()
+            .filter(Column::RootId.eq(root_id))
+            .filter(Column::RelPath.eq(to))
+            .one(&transaction)
+            .await?;
+        if occupied.is_some() {
+            transaction.rollback().await?;
+            return Ok(None);
+        }
+        let files = file::Entity::find()
+            .filter(file::Column::ReleaseId.eq(old.id))
+            .all(&transaction)
+            .await?;
+        for scanned in files {
+            let Some(rekeyed) = rekey(&scanned.rel_path, from, to) else {
+                continue;
+            };
+            file::Entity::update_many()
+                .col_expr(file::Column::RelPath, Expr::value(rekeyed))
+                .filter(file::Column::Id.eq(scanned.id))
+                .exec(&transaction)
+                .await?;
+        }
+        let rule = override_record::Entity::find()
+            .filter(override_record::Column::Key.eq(from))
+            .one(&transaction)
+            .await?;
+        if let Some(rule) = rule
+            && override_record::Entity::find()
+                .filter(override_record::Column::Key.eq(to))
+                .one(&transaction)
+                .await?
+                .is_none()
+        {
+            override_record::Entity::update_many()
+                .col_expr(override_record::Column::Key, Expr::value(to.to_owned()))
+                .filter(override_record::Column::Id.eq(rule.id))
+                .exec(&transaction)
+                .await?;
+        }
+        Entity::update_many()
+            .col_expr(Column::RelPath, Expr::value(to.to_owned()))
+            .filter(Column::Id.eq(old.id))
+            .exec(&transaction)
+            .await?;
+        let moved = Entity::find_by_id(old.id).one(&transaction).await?;
+        transaction.commit().await?;
+        Ok(moved.map(Model::into_record))
+    }
+
     /// The release at one path, created in the `pending` state when the row
     /// does not exist yet.
     ///
@@ -183,4 +279,17 @@ impl ReleaseRepo {
         }
         Ok(())
     }
+}
+
+/// A file path inside the release at `from`, rewritten under `to`.
+///
+/// A loose release's video row equals the release path; sidecar rows of a
+/// loose release keep their own root-level names and are replaced by the next
+/// scan.
+fn rekey(rel_path: &str, from: &str, to: &str) -> Option<String> {
+    if rel_path == from {
+        return Some(to.to_owned());
+    }
+    let rest = rel_path.strip_prefix(from)?.strip_prefix('/')?;
+    Some(format!("{to}/{rest}"))
 }

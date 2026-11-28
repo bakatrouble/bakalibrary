@@ -50,6 +50,8 @@ globset = "0.4.21"
 governor = "=0.10.4"
 hunch = { version = "=2.1.0", default-features = false }
 isolang = "2.4.0"
+notify = { version = "=9.0.0", default-features = false }
+notify-debouncer-full = { version = "=0.8.0", default-features = false, features = ["tokio"] }
 quick-xml = { version = "=0.42.0", features = ["serialize"] }
 regex = "1.13.2"
 sanitize-filename = "=0.6.0"

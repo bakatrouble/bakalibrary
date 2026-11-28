@@ -41,10 +41,14 @@ connection and expose inherent methods. There is no `Store`-wide trait.
   `(provider, provider_id, kind)`. The provider client decides staleness; the
   repo only stores what it is given.
 - `Store::releases` (`repos/release.rs`): read one release, find it by root
-  and path, list the releases in a state or all of them, record a scan's parse
-  and time, `ensure` the row a watcher first reports (created `pending`), and
-  set a release's state. The state update is one `UPDATE`, so a concurrent
-  rescan cannot drop a column it does not touch. A missing id is
+  and path, list the releases in a state, under one root or all of them,
+  record a scan's parse and time, `ensure` the row a watcher first reports
+  (created `pending`), set a release's state, and `move_to` a release when its
+  folder is renamed. The state update is one `UPDATE`, so a concurrent rescan
+  cannot drop a column it does not touch. `move_to` keeps the release id, so
+  its match, state and manifest rows follow; it rewrites the file path prefix
+  and moves the exact override key in the same transaction, and refuses when
+  the target path already has a release. A missing id is
   `StoreError::MissingRelease`.
 - `Store::files` (`repos/file.rs`): list one release's files and `replace` its
   scanned set in one transaction. A path that is still there keeps its row id;

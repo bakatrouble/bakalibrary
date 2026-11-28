@@ -60,9 +60,13 @@ impl IgnoreGlobs {
         &self.patterns
     }
 
-    /// Compile the patterns into a matcher. Invalid patterns fail the scan
-    /// instead of silently ignoring the wrong files.
-    pub(crate) fn compile(&self) -> Result<Matcher, ScanError> {
+    /// Compile the patterns once, so a caller that matches many paths (the
+    /// watcher on every event) does not rebuild the glob set each time.
+    ///
+    /// # Errors
+    ///
+    /// A pattern does not compile.
+    pub fn matcher(&self) -> Result<IgnoreMatcher, ScanError> {
         let mut builder = GlobSetBuilder::new();
         for pattern in &self.patterns {
             let glob = GlobBuilder::new(pattern)
@@ -79,18 +83,20 @@ impl IgnoreGlobs {
             pattern: self.patterns.join(", "),
             source,
         })?;
-        Ok(Matcher { set })
+        Ok(IgnoreMatcher { set })
     }
 }
 
 /// A compiled [`IgnoreGlobs`].
-pub(crate) struct Matcher {
+#[derive(Clone, Debug)]
+pub struct IgnoreMatcher {
     set: GlobSet,
 }
 
-impl Matcher {
+impl IgnoreMatcher {
     /// True when `rel_path` or one of its parent folders matches a glob.
-    pub(crate) fn is_ignored(&self, rel_path: &Path) -> bool {
+    #[must_use]
+    pub fn is_ignored(&self, rel_path: &Path) -> bool {
         let mut prefix = PathBuf::new();
         for component in rel_path.components() {
             prefix.push(component);

@@ -12,6 +12,7 @@ mod lifecycle;
 mod manifest;
 mod meta;
 mod overrides;
+mod release_move;
 mod release_scan;
 mod repos;
 mod roundtrip;

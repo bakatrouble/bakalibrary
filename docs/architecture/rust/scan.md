@@ -15,6 +15,13 @@ the whole root; `Scanner::scan_release` rescans one release for the dirty
 queue. A path with `..`, an absolute path, an ignored top-level folder, or a
 loose file that belongs to no video is `ScanError::NotARelease`.
 
+`Scanner::release_path` is the watcher's mapping rule without the requirement
+that the path still exists: it returns the first component under the root for
+a path inside a release folder, and the loose video for a root-level file.
+A removed root-level name maps from its extension: a video is its own release,
+a known sidecar belongs to the surviving video with the same stem, and any
+other name is a release folder that disappeared.
+
 `ReleaseKind` is `Directory` or `Loose`. `Release::has_video` counts
 `FileRole::Extra` as a video, so a folder holding only creditless OP/EDs is not
 offered for cleanup. `Release::main_videos` leaves extras out, which is what
@@ -54,7 +61,8 @@ set. The default set is `**/.unwanted/**`, `**/.*`, `**/*.parts`, `**/*.!qB`,
 case-insensitively with literal separators against every path from the release
 root down, so a match on a folder ignores everything below it even when the
 pattern only matches entries inside. Gitignore's `!` negation is not supported;
-there is no need for it yet.
+there is no need for it yet. `IgnoreGlobs::matcher` compiles the set once for
+a caller that matches many paths, such as the watcher on every event.
 
 ## Snapshots
 

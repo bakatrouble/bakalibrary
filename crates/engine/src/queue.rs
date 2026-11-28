@@ -7,12 +7,18 @@
 //! with a fresh timestamp; the run in flight finishes, and the next tick sees
 //! it as dirty after another settle window.
 //!
+//! A close-after-write event is the kernel's completion signal: the file was
+//! closed for the last time, so the release does not need another full settle
+//! window. [`DirtyQueue::mark_finished`] records that and makes the release
+//! due at the next tick; a later modify event clears the flag and restarts
+//! the window, because the writer reopened the file.
+//!
 //! The queue is in memory only. It is rebuilt from scans after a restart: the
 //! startup rescan marks every release whose snapshot changed, so nothing that
 //! happened while the process was down is lost.
 
 use std::collections::BTreeMap;
-use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use serde::{Deserialize, Serialize};
 use time::{Duration, OffsetDateTime};
@@ -50,6 +56,10 @@ pub struct DirtyRelease {
     pub first_seen: OffsetDateTime,
     /// The latest event, which starts the settle window again.
     pub last_event: OffsetDateTime,
+    /// A close-after-write was seen after the latest event, so the release is
+    /// complete and is due at the next tick instead of after the settle
+    /// window.
+    pub finished: bool,
 }
 
 /// The dirty releases, with the time each was last touched.
@@ -71,19 +81,44 @@ impl DirtyQueue {
 
     /// Mark a release dirty at `at`. An entry that is already dirty keeps its
     /// first sighting and takes the later timestamp, so every new event
-    /// restarts the settle window.
+    /// restarts the settle window. A close-after-write flag is cleared,
+    /// because this event happened after it.
     pub fn mark(&mut self, key: ReleaseKey, at: OffsetDateTime) {
         self.entries
             .entry(key.clone())
-            .and_modify(|dirty| dirty.last_event = dirty.last_event.max(at))
+            .and_modify(|dirty| {
+                dirty.last_event = dirty.last_event.max(at);
+                dirty.finished = false;
+            })
             .or_insert(DirtyRelease {
                 key,
                 first_seen: at,
                 last_event: at,
+                finished: false,
             });
     }
 
-    /// The releases that have been quiet for at least `settle`, in key order.
+    /// Mark a release dirty at `at` with a close-after-write, which means the
+    /// release is complete: it is due at the next tick, without waiting for
+    /// the settle window. A later [`Self::mark`] clears the flag and restarts
+    /// the window.
+    pub fn mark_finished(&mut self, key: ReleaseKey, at: OffsetDateTime) {
+        self.entries
+            .entry(key.clone())
+            .and_modify(|dirty| {
+                dirty.last_event = dirty.last_event.max(at);
+                dirty.finished = true;
+            })
+            .or_insert(DirtyRelease {
+                key,
+                first_seen: at,
+                last_event: at,
+                finished: true,
+            });
+    }
+
+    /// The releases that have been quiet for at least `settle` or that carry
+    /// a close-after-write, in key order.
     ///
     /// The entries stay queued; [`Self::take_ready`] removes them. A negative
     /// age (a clock that stepped back) is never ready.
@@ -91,7 +126,7 @@ impl DirtyQueue {
     pub fn ready(&self, now: OffsetDateTime, settle: Duration) -> Vec<ReleaseKey> {
         self.entries
             .values()
-            .filter(|dirty| now - dirty.last_event >= settle)
+            .filter(|dirty| dirty.finished || now - dirty.last_event >= settle)
             .map(|dirty| dirty.key.clone())
             .collect()
     }
@@ -136,9 +171,12 @@ impl DirtyQueue {
 /// and no `.await` is held across the lock. A panic while holding it poisons
 /// the mutex; the queue then recovers the data instead of failing the daemon,
 /// because losing the dirty set is worse than a possibly inconsistent entry.
-#[derive(Debug, Default)]
+///
+/// Cloning shares the same map, so the watcher can hold one handle and the
+/// engine another.
+#[derive(Debug, Default, Clone)]
 pub struct Queue {
-    inner: Mutex<DirtyQueue>,
+    inner: Arc<Mutex<DirtyQueue>>,
 }
 
 impl Queue {
@@ -153,13 +191,20 @@ impl Queue {
         self.lock().mark(key, at);
     }
 
-    /// The releases quiet for `settle`, without removing them.
+    /// Mark a release complete with a close-after-write.
+    pub fn mark_finished(&self, key: ReleaseKey, at: OffsetDateTime) {
+        self.lock().mark_finished(key, at);
+    }
+
+    /// The releases quiet for `settle` or completed with a close-after-write,
+    /// without removing them.
     #[must_use]
     pub fn ready(&self, now: OffsetDateTime, settle: Duration) -> Vec<ReleaseKey> {
         self.lock().ready(now, settle)
     }
 
     /// Take the releases quiet for `settle`.
+    #[must_use]
     pub fn take_ready(&self, now: OffsetDateTime, settle: Duration) -> Vec<ReleaseKey> {
         self.lock().take_ready(now, settle)
     }

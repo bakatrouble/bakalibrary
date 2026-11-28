@@ -8,6 +8,7 @@ mod classify;
 mod corpus;
 mod grouping;
 mod ignore_globs;
+mod release_path;
 mod scan_release;
 mod snapshot;
 mod support;

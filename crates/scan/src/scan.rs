@@ -10,7 +10,7 @@ use walkdir::WalkDir;
 
 use crate::classify::{self, FolderClass};
 use crate::error::ScanError;
-use crate::ignore::{IgnoreGlobs, Matcher};
+use crate::ignore::{IgnoreGlobs, IgnoreMatcher};
 use crate::release::{Release, ReleaseKind, ScannedFile, SourceScan, group_loose};
 use crate::snapshot::Snapshot;
 
@@ -53,7 +53,7 @@ impl Scanner {
     /// empty release. Top-level ignored folders are skipped entirely.
     pub fn scan(&self) -> Result<SourceScan, ScanError> {
         self.ensure_root()?;
-        let matcher = self.ignore.compile()?;
+        let matcher = self.ignore.matcher()?;
         let (folders, root_files) = self.read_root(&matcher)?;
         let mut releases = Vec::with_capacity(folders.len());
         for folder in folders {
@@ -65,6 +65,83 @@ impl Scanner {
         Ok(SourceScan { releases, loose })
     }
 
+    /// The release a root-relative path belongs to, whether or not that path
+    /// still exists.
+    ///
+    /// This is the watcher's mapping rule: the first component under the root
+    /// for a path inside a release folder, and the loose video a root-level
+    /// file belongs to. A removed path still resolves from the name, so a
+    /// release folder that disappeared can be marked empty. `None` means the
+    /// path is ignored or is a stray root file with no video.
+    ///
+    /// # Errors
+    ///
+    /// The root is missing, or a path or its parents cannot be read.
+    pub fn release_path(&self, rel_path: &Path) -> Result<Option<String>, ScanError> {
+        validate_release_path(rel_path)?;
+        self.ensure_root()?;
+        let matcher = self.ignore.matcher()?;
+        if matcher.is_ignored(rel_path) {
+            return Ok(None);
+        }
+        let mut components = rel_path.components();
+        let first = components.next().and_then(|part| match part {
+            Component::Normal(name) => name.to_str(),
+            _ => None,
+        });
+        let Some(first) = first else {
+            return Err(ScanError::NonUtf8Path(rel_path.to_path_buf()));
+        };
+        if components.next().is_some() {
+            return Ok(Some(first.to_owned()));
+        }
+        self.root_release(first, &matcher)
+    }
+
+    /// The release of one root-level entry, existing or gone.
+    fn root_release(
+        &self,
+        name: &str,
+        matcher: &IgnoreMatcher,
+    ) -> Result<Option<String>, ScanError> {
+        let path = self.root.join(name);
+        if let Ok(metadata) = fs::symlink_metadata(&path) {
+            if metadata.is_dir() {
+                return Ok(Some(name.to_owned()));
+            }
+            let (_, root_files) = self.read_root(matcher)?;
+            return Ok(group_loose(classify_files(root_files))
+                .0
+                .into_iter()
+                .find(|release| release.rel_path == name || release.file(name).is_some())
+                .map(|release| release.rel_path)
+                .or_else(|| video_name(name)));
+        }
+        let role = classify::role(Path::new(name), FolderClass::Main, false);
+        if role == FileRole::Video {
+            return Ok(Some(name.to_owned()));
+        }
+        let (_, root_files) = self.read_root(matcher)?;
+        let owner = group_loose(classify_files(root_files))
+            .0
+            .into_iter()
+            .filter(|release| release.kind == ReleaseKind::Loose)
+            .find(|release| release.files.iter().any(|file| owns_stem(file, name)))
+            .map(|release| release.rel_path);
+        if owner.is_some()
+            || matches!(
+                role,
+                FileRole::Subtitle | FileRole::Audio | FileRole::Font | FileRole::Image
+            )
+        {
+            return Ok(owner);
+        }
+        // An extension-less or unknown-extension name that is gone is a
+        // release folder, not a file: only a video or a known sidecar can be a
+        // loose root file worth reporting.
+        Ok(Some(name.to_owned()))
+    }
+
     /// Rescan one release: a top-level folder or a loose root file.
     ///
     /// A loose sidecar returns the release it belongs to. A path that is not
@@ -72,7 +149,7 @@ impl Scanner {
     pub fn scan_release(&self, rel_path: &Path) -> Result<Release, ScanError> {
         validate_release_path(rel_path)?;
         self.ensure_root()?;
-        let matcher = self.ignore.compile()?;
+        let matcher = self.ignore.matcher()?;
         let absolute = self.root.join(rel_path);
         let metadata = match fs::symlink_metadata(&absolute) {
             Ok(metadata) => metadata,
@@ -119,7 +196,10 @@ impl Scanner {
     }
 
     /// Read the top level: release folders and the raw files beside them.
-    fn read_root(&self, matcher: &Matcher) -> Result<(Vec<String>, Vec<RawEntry>), ScanError> {
+    fn read_root(
+        &self,
+        matcher: &IgnoreMatcher,
+    ) -> Result<(Vec<String>, Vec<RawEntry>), ScanError> {
         let mut folders = Vec::new();
         let mut files = Vec::new();
         for entry in read_dir(&self.root)? {
@@ -149,7 +229,7 @@ impl Scanner {
     }
 
     /// Walk one release folder.
-    fn collect_dir(&self, folder: &str, matcher: &Matcher) -> Result<Release, ScanError> {
+    fn collect_dir(&self, folder: &str, matcher: &IgnoreMatcher) -> Result<Release, ScanError> {
         let base = self.root.join(folder);
         let mut raw = Vec::new();
         for entry in WalkDir::new(&base).sort_by_file_name().follow_links(false) {
@@ -237,6 +317,29 @@ fn has_extension(path: &Path, extension: &str) -> bool {
     path.extension()
         .and_then(|value| value.to_str())
         .is_some_and(|value| value.eq_ignore_ascii_case(extension))
+}
+
+/// A root-level name that is itself a loose video.
+fn video_name(name: &str) -> Option<String> {
+    let role = classify::role(Path::new(name), FolderClass::Main, false);
+    (role == FileRole::Video).then(|| name.to_owned())
+}
+
+/// True when `file` is the video a loose root file called `name` belongs to.
+fn owns_stem(file: &ScannedFile, name: &str) -> bool {
+    if file.role != FileRole::Video {
+        return false;
+    }
+    let Some(video) = Path::new(&file.rel_path)
+        .file_stem()
+        .and_then(|stem| stem.to_str())
+    else {
+        return false;
+    };
+    let Some(sidecar) = Path::new(name).file_stem().and_then(|stem| stem.to_str()) else {
+        return false;
+    };
+    crate::release::shares_stem(video, sidecar)
 }
 
 fn read_dir(path: &Path) -> Result<Vec<fs::DirEntry>, ScanError> {

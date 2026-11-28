@@ -3,5 +3,23 @@ name = "bakalibrary-watch"
 version = "0.1.0"
 edition = "2024"
 
+[dependencies]
+bakalibrary-engine.workspace = true
+bakalibrary-scan.workspace = true
+bakalibrary-store.workspace = true
+notify.workspace = true
+notify-debouncer-full.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+time.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+bakalibrary-schema.workspace = true
+bakalibrary-store = { workspace = true, features = ["test-helpers"] }
+tempfile.workspace = true
+tokio.workspace = true
+
 [lints]
 workspace = true

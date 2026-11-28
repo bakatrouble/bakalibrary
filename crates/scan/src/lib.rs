@@ -5,7 +5,8 @@
 //! and every loose video at the root is one release together with the loose
 //! sidecars that share its stem. [`Scanner::scan`] returns the whole root for
 //! the startup scan; [`Scanner::scan_release`] returns one release for the
-//! dirty-release queue.
+//! dirty-release queue, and [`Scanner::release_path`] maps an event path to
+//! the release it changes.
 //!
 //! Classification is pure ([`classify`]): the only I/O here is reading the
 //! tree and its metadata. Folder classes are the folder-path facts that the

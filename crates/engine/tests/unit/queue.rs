@@ -43,6 +43,33 @@ fn a_new_event_restarts_the_window_and_keeps_the_first_sighting() {
 }
 
 #[test]
+fn a_close_after_write_is_ready_at_the_next_tick() {
+    let mut queue = DirtyQueue::new();
+    queue.mark_finished(key("Show"), test_helpers::instant(10));
+    assert_eq!(
+        queue.ready(test_helpers::instant(11), Duration::seconds(60)),
+        vec![key("Show")]
+    );
+    assert!(queue.get(&key("Show")).unwrap().finished);
+}
+
+#[test]
+fn a_modify_after_close_restarts_the_settle_window() {
+    let mut queue = DirtyQueue::new();
+    queue.mark_finished(key("Show"), test_helpers::instant(10));
+    queue.mark(key("Show"), test_helpers::instant(11));
+    assert!(
+        queue
+            .ready(test_helpers::instant(30), Duration::seconds(60))
+            .is_empty()
+    );
+    assert_eq!(
+        queue.ready(test_helpers::instant(71), Duration::seconds(60)),
+        vec![key("Show")]
+    );
+}
+
+#[test]
 fn take_ready_removes_only_the_due_releases_in_key_order() {
     let mut queue = DirtyQueue::new();
     queue.mark(key("Later"), test_helpers::instant(50));
