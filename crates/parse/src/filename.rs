@@ -51,6 +51,9 @@ fn from_elements(elements: &[Element], input: &str, siblings: &[&str]) -> Parsed
     let episode_title =
         first(elements, ElementKind::EpisodeTitle).map(|value| value.trim().to_owned());
     let media_type = first(elements, ElementKind::Type).map(|value| value.trim().to_owned());
+    let source = source_value(elements);
+    let resolution =
+        first(elements, ElementKind::VideoResolution).map(|value| value.trim().to_owned());
     let episode = first(elements, ElementKind::Episode).and_then(|value| value.parse().ok());
     let season = first(elements, ElementKind::Season).and_then(|value| value.parse().ok());
     let (episode, season, cleaned) = if episode.is_none()
@@ -83,6 +86,8 @@ fn from_elements(elements: &[Element], input: &str, siblings: &[&str]) -> Parsed
         release_group,
         release_version,
         media_type,
+        source,
+        resolution,
         kind,
     }
 }
@@ -92,6 +97,45 @@ fn first(elements: &[Element], kind: ElementKind) -> Option<String> {
         .iter()
         .find(|element| element.kind == kind)
         .map(|element| element.value.clone())
+}
+
+/// The names of the rip or streaming-service format anitomy reports: the
+/// alnum-lowered forms `matcher::duplicates::canonical_source` folds into a
+/// ranking family, plus the family names themselves.
+const FORMAT_SOURCES: [&str; 15] = [
+    "bd", "bluray", "bdremux", "remux", "bdrip", "web", "webdl", "webrip", "hdtvrip", "tvrip",
+    "hdtv", "dvd", "dvd5", "dvd9", "dvdrip",
+];
+
+/// Lowercase letters and digits only, as the ranking compares sources.
+fn alnum_lower(value: &str) -> String {
+    value
+        .chars()
+        .filter(char::is_ascii_alphanumeric)
+        .map(|character| character.to_ascii_lowercase())
+        .collect()
+}
+
+/// The release's source token.
+///
+/// A name can carry a streaming-service tag and the rip format as separate
+/// `Source` elements, in either order (`NF.WEB-DL`, `WEB-DL.AMZN`): anitomy
+/// reports both. The format token is the one duplicate ranking needs, so it
+/// wins over a bare service tag; with no recognised format token, the first
+/// `Source` element stands, service tag included.
+fn source_value(elements: &[Element]) -> Option<String> {
+    let mut sources = elements
+        .iter()
+        .filter(|element| element.kind == ElementKind::Source)
+        .map(|element| element.value.trim());
+    let first = sources.next()?;
+    if FORMAT_SOURCES.contains(&alnum_lower(first).as_str()) {
+        return Some(first.to_owned());
+    }
+    sources
+        .find(|value| FORMAT_SOURCES.contains(&alnum_lower(value).as_str()))
+        .or(Some(first))
+        .map(str::to_owned)
 }
 
 /// `S03E23E24`: anitomy 1.0.10 leaves the pair in the title and reports no

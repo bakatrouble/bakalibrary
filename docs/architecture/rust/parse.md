@@ -57,6 +57,18 @@ The release year is the year most files agree on, falling back to the folder's
 year. `ParsedRelease::episodes` is the first and last episode of the main
 videos; extras are excluded.
 
+`ParsedName::source` and `ParsedName::resolution` keep anitomy's `Source` and
+`VideoResolution` elements (`BDRip`, `WEB-DL`, `BluRay`, `1080p`,
+`1920x1080`). A streaming release can carry both a service tag and the rip
+format as separate `Source` elements, in either order (`NF.WEB-DL`,
+`WEB-DL.AMZN`); `source_value` picks the rip-format one when one of the two is
+recognised, so the service tag never hides it from the duplicate ranking, and
+falls back to the first element (the service tag included) when neither is a
+recognised format. `ParsedRelease` takes the value most files agree on,
+falling back to the release name; the duplicate ranking in the matcher
+canonicalises it against `naming.release_rank`. Both fields default to `None`,
+so a `parsed` JSON column written by an older build still decodes.
+
 ## Normalisation
 
 `normalize` is the scoring key: NFKC, bracketed groups removed, transliterated

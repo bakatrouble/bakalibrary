@@ -1,6 +1,9 @@
 //! Output naming choices.
 
+use bakalibrary_matcher::duplicates::Ranking;
 use serde::{Deserialize, Serialize};
+
+use super::ConfigError;
 
 /// Title used as the display name of an anime entry.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
@@ -64,5 +67,50 @@ impl Default for NamingConfig {
                 .to_vec(),
             default_sub_langs: ["rus", "eng"].map(str::to_owned).to_vec(),
         }
+    }
+}
+
+impl NamingConfig {
+    /// The duplicate ranking the matcher uses.
+    ///
+    /// The matcher crate takes a plain best-first list so it does not depend
+    /// on the binary's config; this is the one place
+    /// `naming.release_rank` becomes a [`Ranking`].
+    #[must_use]
+    pub fn ranking(&self) -> Ranking {
+        Ranking::new(self.release_rank.clone())
+    }
+
+    /// Check the duplicate ranking: at least one source, no blank entry, and
+    /// no two spellings of the same source.
+    ///
+    /// # Errors
+    ///
+    /// [`ConfigError::Invalid`] naming `naming.release_rank`.
+    pub fn validate(&self) -> Result<(), ConfigError> {
+        if self.release_rank.is_empty() {
+            return Err(ConfigError::Invalid {
+                key: "naming.release_rank",
+                reason: "must list at least one source".to_owned(),
+            });
+        }
+        let mut seen: Vec<String> = Vec::new();
+        for source in &self.release_rank {
+            let canonical = bakalibrary_matcher::duplicates::canonical_source(source);
+            if canonical.is_empty() {
+                return Err(ConfigError::Invalid {
+                    key: "naming.release_rank",
+                    reason: format!("{source:?} is not a source name"),
+                });
+            }
+            if seen.contains(&canonical) {
+                return Err(ConfigError::Invalid {
+                    key: "naming.release_rank",
+                    reason: format!("{source:?} repeats an earlier entry"),
+                });
+            }
+            seen.push(canonical);
+        }
+        Ok(())
     }
 }

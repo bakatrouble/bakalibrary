@@ -128,3 +128,34 @@ fn episode_numbers_parse_and_print() {
     }
     assert!("v2".parse::<EpisodeNumber>().is_err());
 }
+
+#[test]
+fn the_source_and_resolution_tokens_are_kept() {
+    let parsed = parse_name("Snatch.2000.1080p.BDRip.x264.DD.DTS.mkv");
+    assert_eq!(parsed.source.as_deref(), Some("BDRip"));
+    assert_eq!(parsed.resolution.as_deref(), Some("1080p"));
+
+    let interlaced = parse_name("Show - 01 [HDTV 1920x1080].mkv");
+    assert_eq!(interlaced.source.as_deref(), Some("HDTV"));
+    assert_eq!(interlaced.resolution.as_deref(), Some("1920x1080"));
+
+    let bare = parse_name("Show - 01 [Ma10p_1080p].mkv");
+    assert_eq!(bare.source, None);
+    assert_eq!(bare.resolution.as_deref(), Some("1080p"));
+}
+
+#[test]
+fn a_streaming_service_tag_does_not_hide_the_rip_format() {
+    // anitomy reports the service tag and the rip format as two separate
+    // Source elements, in whichever order the name has them; the format
+    // token is the one duplicate ranking groups by.
+    let service_first = parse_name("Baby.Reindeer.S01E01.1080p.NF.WEB-DL.H.264.mkv");
+    assert_eq!(service_first.source.as_deref(), Some("WEB-DL"));
+
+    let format_first = parse_name("Show.S01E01.WEB-DL.AMZN.1080p.mkv");
+    assert_eq!(format_first.source.as_deref(), Some("WEB-DL"));
+
+    // With no rip-format token at all, the service tag still stands.
+    let service_only = parse_name("Demon.Slayer.S01E01.CR-ToonsHub.mkv");
+    assert_eq!(service_only.source.as_deref(), Some("CR"));
+}

@@ -224,6 +224,7 @@ impl Config {
         self.http.validate_proxies()?;
         require_range("matching.auto_threshold", self.matching.auto_threshold)?;
         require_range("matching.margin", self.matching.margin)?;
+        self.naming.validate()?;
         for (index, source) in self.source.iter().enumerate() {
             if source.path.as_os_str().is_empty() {
                 return Err(ConfigError::Invalid {

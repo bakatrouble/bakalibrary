@@ -73,6 +73,11 @@ pub struct OverridePayload {
     /// Do not link the release at all (`release.state = ignored`).
     #[serde(default, skip_serializing_if = "is_false")]
     pub ignore: bool,
+    /// Link this release instead of the one the duplicate ranking picks
+    /// (PLAN decision 3). It only matters when another release claims the
+    /// same episode or film.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub prefer: bool,
     /// Never offer the folder for cleanup (PLAN section 5.11).
     #[serde(default, skip_serializing_if = "is_false")]
     pub keep: bool,
@@ -110,6 +115,7 @@ impl OverridePayload {
             && self.files.is_empty()
             && self.sidecars.is_empty()
             && !self.ignore
+            && !self.prefer
             && !self.keep
     }
 
@@ -117,15 +123,18 @@ impl OverridePayload {
     ///
     /// # Errors
     ///
-    /// The payload sets no field, both `ignore` and `keep`, a negative
-    /// season, a `kind` that disagrees with its `ref`, or a blank file or
-    /// sidecar path.
+    /// The payload sets no field, both `ignore` and `keep` (or `ignore` and
+    /// `prefer`), a negative season, a `kind` that disagrees with its `ref`,
+    /// or a blank file or sidecar path.
     pub fn validate(&self) -> Result<(), String> {
         if self.is_empty() {
             return Err("the payload sets no field".to_owned());
         }
         if self.ignore && self.keep {
             return Err("ignore and keep cannot both be set".to_owned());
+        }
+        if self.ignore && self.prefer {
+            return Err("ignore and prefer cannot both be set".to_owned());
         }
         if self.season.is_some_and(|season| season < 0) {
             return Err("season must not be negative".to_owned());

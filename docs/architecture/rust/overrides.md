@@ -68,6 +68,7 @@ key = "Anime/Frieren"
 ref = "anilist:154587"
 kind = "anime"
 season = 1
+prefer = true
 keep = true
 
 [override.files]
@@ -78,8 +79,17 @@ keep = true
 ```
 
 The per-file episode key is the `s01e01` text form (`EpisodeKey`'s `Display`
-and `FromStr`). `ignore` and `keep` are written only when true; omitted fields
-mean "not set", not `false`, so a rule is still a rule after a round trip.
+and `FromStr`). `ignore`, `prefer` and `keep` are written only when true;
+omitted fields mean "not set", not `false`, so a rule is still a rule after a
+round trip.
+
+`prefer = true` is the per-release switch PLAN decision 3 puts on the Problems
+page: when another release claims the same episode or film, the duplicate
+ranking links this one instead of the release its quality would pick. The rule
+and its TOML copy are stored now; the engine that reads it into a claim's
+`preferred` flag and the page itself are still stubs. `ignore` and `prefer`
+cannot both be set, because one says not to link the release and the other
+says to link it.
 
 Import merges: a rule in the file replaces the stored rule with the same key,
 and a stored rule the file omits stays. The file must not name one key twice,

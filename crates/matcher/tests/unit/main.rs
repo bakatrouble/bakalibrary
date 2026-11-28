@@ -7,6 +7,8 @@
 mod candidate;
 mod corpus;
 mod decision;
+mod duplicates;
+mod duplicates_quality;
 mod episode;
 mod episode_recorded;
 mod episode_show;

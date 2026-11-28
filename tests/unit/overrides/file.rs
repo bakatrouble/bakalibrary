@@ -46,6 +46,7 @@ async fn export_and_import_round_trip_every_field() {
     assert!(text.starts_with("# bakalibrary overrides."), "{text}");
     assert!(text.contains("key = \"Anime/Alpha\""), "{text}");
     assert!(text.contains("ignore = true"), "{text}");
+    assert!(text.contains("prefer = true"), "{text}");
     assert!(text.contains("ref = \"anilist:154587\""), "{text}");
     assert!(
         text.contains("\"Anime/Frieren/Frieren - 01.mkv\" = \"s02e01\""),

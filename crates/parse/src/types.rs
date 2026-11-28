@@ -100,6 +100,7 @@ impl fmt::Display for EpisodeNumber {
 
 /// One filename parsed by anitomy, with the hunch fallback hint.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct ParsedName {
     /// The title anitomy found, NFKC-normalised.
     pub title: Option<String>,
@@ -117,6 +118,13 @@ pub struct ParsedName {
     pub release_version: Option<u32>,
     /// The anitomy type token: `TV`, `Movie`, `OVA`, `SP`, `OP`, `ED`, ...
     pub media_type: Option<String>,
+    /// The source token as anitomy found it: `BDRip`, `BluRay`, `WEB-DL`,
+    /// `WEBRip`, `HDTV`, a streaming service name. Duplicate ranking compares
+    /// it through the configured source order (see
+    /// `matcher::duplicates::Ranking`).
+    pub source: Option<String>,
+    /// The resolution token as anitomy found it: `1080p` or `1920x1080`.
+    pub resolution: Option<String>,
     /// The movie, episode or extra hint.
     pub kind: Option<KindHint>,
 }
@@ -174,6 +182,7 @@ pub struct EpisodeRange {
 
 /// Everything the parse stage tells the matcher about one release.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct ParsedRelease {
     /// The release folder path (or loose video path) as given.
     pub rel_path: String,
@@ -185,6 +194,12 @@ pub struct ParsedRelease {
     pub season: Option<u32>,
     /// The release year, from the files or the folder.
     pub year: Option<i32>,
+    /// The source token (`BDRip`, `WEB-DL`, ...): the token most videos
+    /// agree on, falling back to the release name.
+    pub source: Option<String>,
+    /// The resolution token (`1080p`, `1920x1080`): the token most videos
+    /// agree on, falling back to the release name.
+    pub resolution: Option<String>,
     /// The movie, episode or extra hint for the release.
     pub kind: Option<KindHint>,
     /// The episode span of the release's main videos.

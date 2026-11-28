@@ -210,3 +210,51 @@ fn candidate_sources_record_where_the_title_came_from() {
     assert_eq!(base.text, "Kaguya-sama wa Kokurasetai");
     assert_eq!(base.normalized, "kaguya sama wa kokurasetai");
 }
+
+#[test]
+fn the_release_takes_its_source_and_resolution_from_the_folder() {
+    let release = parse_release(
+        "Anime/[VCB-Studio] Kaguya-sama wa Kokurasetai S2 [BDRip 1080p x265 FLAC]",
+        &["[VCB-Studio] Kaguya-sama wa Kokurasetai S2 - 01.mkv"],
+    );
+    assert_eq!(release.source.as_deref(), Some("BDRip"));
+    assert_eq!(release.resolution.as_deref(), Some("1080p"));
+}
+
+#[test]
+fn a_folder_without_a_source_uses_the_files() {
+    let release = parse_release(
+        "Shows/Hannibal.S03",
+        &[
+            "Hannibal.S03E01.720p.WEB-DL.mkv",
+            "Hannibal.S03E02.720p.WEB-DL.mkv",
+            "Hannibal.S03E03.1080p.HDTV.mkv",
+        ],
+    );
+    assert_eq!(release.source.as_deref(), Some("WEB-DL"));
+    assert_eq!(release.resolution.as_deref(), Some("720p"));
+}
+
+#[test]
+fn a_per_file_source_does_not_override_the_folder() {
+    let release = parse_release(
+        "Shows/Show.S01.1080p.BluRay",
+        &["Show.S01E01.1080p.BluRay.mkv", "Show.S01E02.720p.HDTV.mkv"],
+    );
+    assert_eq!(release.source.as_deref(), Some("BluRay"));
+    assert_eq!(release.resolution.as_deref(), Some("1080p"));
+}
+
+#[test]
+fn a_file_majority_outranks_the_folder_source() {
+    let release = parse_release(
+        "Shows/Show.S01.1080p.BluRay",
+        &[
+            "Show.S01E01.1080p.BluRay.mkv",
+            "Show.S01E02.720p.HDTV.mkv",
+            "Show.S01E03.720p.HDTV.mkv",
+        ],
+    );
+    assert_eq!(release.source.as_deref(), Some("HDTV"));
+    assert_eq!(release.resolution.as_deref(), Some("720p"));
+}

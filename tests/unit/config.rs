@@ -432,3 +432,40 @@ fn unknown_kind_is_rejected() {
     let err = config::load_with(Some(&path), |_| None).unwrap_err();
     assert!(matches!(err, ConfigError::Load(_)), "{err}");
 }
+
+#[test]
+fn the_release_rank_reaches_the_matcher() {
+    let config = Config::default();
+    let ranking = config.naming.ranking();
+    let expected = bakalibrary_matcher::duplicates::Ranking::new(
+        ["bdrip", "web-dl", "webrip", "hdtv", "dvdrip"].map(str::to_owned),
+    );
+    assert_eq!(ranking, expected);
+}
+
+#[test]
+fn the_environment_sets_the_release_rank() {
+    let loaded = load_vars(&[("BAKALIBRARY_NAMING_RELEASE_RANK", "web-dl, hdtv")]).unwrap();
+    assert_eq!(
+        loaded.config.naming.release_rank,
+        vec!["web-dl".to_owned(), "hdtv".to_owned()]
+    );
+}
+
+#[test]
+fn an_empty_or_repeated_release_rank_is_rejected() {
+    for toml in [
+        "[naming]\nrelease_rank = []\n",
+        "[naming]\nrelease_rank = [\"bdrip\", \"BluRay\"]\n",
+        "[naming]\nrelease_rank = [\"bdrip\", \"  \"]\n",
+    ] {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("config.toml");
+        std::fs::write(&path, toml).unwrap();
+        let error = config::load_with(Some(&path), |_| None).unwrap_err();
+        let ConfigError::Invalid { key, .. } = error else {
+            panic!("expected an invalid setting, got {error}");
+        };
+        assert_eq!(key, "naming.release_rank", "{toml}");
+    }
+}

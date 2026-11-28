@@ -114,6 +114,11 @@ const KEYS: &[(&str, &str, ValueKind)] = &[
         ValueKind::String,
     ),
     (
+        "BAKALIBRARY_NAMING_RELEASE_RANK",
+        "naming.release_rank",
+        ValueKind::StringList,
+    ),
+    (
         "BAKALIBRARY_TELEMETRY_LOG_FILTER",
         "telemetry.log_filter",
         ValueKind::String,

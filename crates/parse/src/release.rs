@@ -38,6 +38,8 @@ pub fn parse_release(rel_path: &str, videos: &[&str]) -> ParsedRelease {
     let season = release_season(&name, &folder, &names);
     let titles = title_candidates(&name, &folder, &names, season);
     let year = release_year(&folder, &names);
+    let source = release_source(&folder, &names);
+    let resolution = release_resolution(&folder, &names);
     let files = videos
         .iter()
         .zip(names.iter())
@@ -52,6 +54,8 @@ pub fn parse_release(rel_path: &str, videos: &[&str]) -> ParsedRelease {
         titles,
         season,
         year,
+        source,
+        resolution,
         kind: release_kind(&names),
         episodes: episode_range(&names),
         files,
@@ -205,6 +209,41 @@ fn release_year(folder: &ParsedName, files: &[ParsedName]) -> Option<i32> {
         return Some(*year);
     }
     folder.year
+}
+
+/// The source most videos agree on, else the release name's.
+///
+/// A folder often carries the source in brackets (`[VCB-Studio] Show` does
+/// not), and a release per file may repeat it; the file majority decides, as
+/// the year does.
+fn release_source(folder: &ParsedName, files: &[ParsedName]) -> Option<String> {
+    popular(
+        folder.source.as_deref(),
+        files.iter().filter_map(|file| file.source.as_deref()),
+    )
+}
+
+/// The resolution most videos agree on, else the release name's.
+fn release_resolution(folder: &ParsedName, files: &[ParsedName]) -> Option<String> {
+    popular(
+        folder.resolution.as_deref(),
+        files.iter().filter_map(|file| file.resolution.as_deref()),
+    )
+}
+
+/// The value a majority of the files share, else the release name's value.
+fn popular<'a>(folder: Option<&'a str>, values: impl Iterator<Item = &'a str>) -> Option<String> {
+    let mut counts: BTreeMap<&str, usize> = BTreeMap::new();
+    for value in values {
+        *counts.entry(value).or_insert(0) += 1;
+    }
+    let total: usize = counts.values().sum();
+    if let Some((value, count)) = counts.iter().max_by_key(|(_, count)| **count)
+        && (*count == total || (*count >= 2 && *count * 2 >= total))
+    {
+        return Some((*value).to_owned());
+    }
+    folder.map(str::to_owned)
 }
 
 /// An episode wins over a film, a film over a release of only extras.

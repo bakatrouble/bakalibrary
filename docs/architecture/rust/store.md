@@ -82,10 +82,10 @@ payload column is JSON so the web UI and the CLI can edit it without a
 migration; `OverridePayload` is its typed shape and the store validates it on
 every write. It carries the provider `ref`, the `kind`, a `season`, an
 `offset` added to every parsed episode, per-file `EpisodeKey`s, sidecar moves
-(sidecar path to video path), `ignore` and `keep`. A rule must set at least
-one field, `ignore` and `keep` are exclusive, a `kind` must agree with its
-`ref`, and unknown JSON fields are rejected so a typo in an imported file is
-reported rather than dropped.
+(sidecar path to video path), `ignore`, `prefer` and `keep`. A rule must set
+at least one field, `ignore` is exclusive with `keep` and `prefer`, a `kind`
+must agree with its `ref`, and unknown JSON fields are rejected so a typo in
+an imported file is reported rather than dropped.
 
 A key containing `*` or `?` is a glob (`**` crosses folders, `*` and `?` stop
 at `/`); any other key is the exact release path, so a folder such as

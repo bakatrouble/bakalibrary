@@ -61,6 +61,8 @@ struct RuleFile {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     ignore: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    prefer: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     keep: Option<bool>,
 }
 
@@ -85,6 +87,7 @@ impl RuleFile {
                 .collect(),
             sidecars: payload.sidecars,
             ignore: payload.ignore.then_some(true),
+            prefer: payload.prefer.then_some(true),
             keep: payload.keep.then_some(true),
         })
     }
@@ -99,6 +102,7 @@ impl RuleFile {
             files,
             sidecars,
             ignore,
+            prefer,
             keep,
         } = self;
         let mut decoded_files = BTreeMap::new();
@@ -117,6 +121,7 @@ impl RuleFile {
             files: decoded_files,
             sidecars,
             ignore: ignore.unwrap_or(false),
+            prefer: prefer.unwrap_or(false),
             keep: keep.unwrap_or(false),
         };
         payload

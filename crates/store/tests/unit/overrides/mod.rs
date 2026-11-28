@@ -180,6 +180,14 @@ async fn put_rejects_an_empty_key_a_bad_glob_and_a_bad_payload() {
         (
             "Anime/Frieren",
             OverridePayload {
+                ignore: true,
+                prefer: true,
+                ..OverridePayload::default()
+            },
+        ),
+        (
+            "Anime/Frieren",
+            OverridePayload {
                 season: Some(-1),
                 ..OverridePayload::default()
             },

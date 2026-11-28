@@ -2,15 +2,17 @@
 
 Files: `crates/matcher/src/lib.rs`, `candidate.rs`, `similarity.rs`,
 `score.rs`, `decision.rs`, `season/mod.rs`, `season/graph.rs`,
-`episode/mod.rs`, `episode/numbering.rs`.
+`episode/mod.rs`, `episode/numbering.rs`, `duplicates/mod.rs`,
+`duplicates/quality.rs`.
 
 The crate scores the candidates a provider search returned and decides whether
 one is good enough to link, resolves the season through the AniList relations
-and the crosswalk, and maps a release's videos onto episodes (PLAN sections
-5.3 and 5.4). It is pure logic over provider *answers*: it never builds a
-client. The season resolver reads entries through the `MediaSource` trait,
-which the engine implements over the AniList client; the episode mapper takes
-the resolved entry and the crosswalk as values.
+and the crosswalk, maps a release's videos onto episodes, and picks one
+release when several claim the same episode or film (PLAN sections 5.3, 5.4 and
+decision 3). It is pure logic over provider *answers* and parsed releases: it
+never builds a client. The season resolver reads entries through the
+`MediaSource` trait, which the engine implements over the AniList client; the
+episode mapper and the duplicate selection take their inputs as values.
 
 ## Candidates
 
@@ -202,6 +204,43 @@ assignment is kept with `superseded = true` so the UI can show it.
 5.4's first bullet: the parsed (season, episode) is the key, a file without a
 season takes the release folder's, and versions collapse the same way.
 
+## Duplicate releases
+
+`duplicates::DuplicateReport::select(claims, &ranking)` groups
+`duplicates::ReleaseClaim` values by their `duplicates::LibrarySlot` and keeps
+one release per slot (PLAN decision 3). A slot is one film keyed by its
+`ProviderRef`, or one episode keyed by its show and `EpisodeKey`, so the same
+episode number in two shows is never a duplicate. A release normally claims
+several slots (one per episode); the quality is the same for all of them.
+
+`duplicates::ReleaseQuality` comes from `ParsedRelease`: the release-wide
+source and resolution, plus the highest `release_version` any file carries.
+`duplicates::Ranking::new` takes `naming.release_rank` as a best-first list;
+the root config's `NamingConfig::ranking()` is the one conversion. Sources are
+compared as lowercase alphanumeric tokens, with `BluRay`/`BD`/`BDREMUX`/
+`REMUX` folded to `bdrip`, bare `Web`/`WebDL` to `webdl`, `HDTVRip`/`TVRip` to
+`hdtv`, and the DVD spellings to `dvdrip`. A source outside the list ranks
+after every listed one; a release with no source token ranks after those.
+Resolution is compared as pixel height (`4K` is 2160, `1920x1080` is 1080, a
+bare `720` is 720), and a missing one is worse than any known one. A version compares as a
+number, and no version counts as zero.
+
+The order is: an override's `prefer` flag, the source position, the
+resolution, the version, the release the manifest already links for the slot,
+and finally the release path. The last two keep a rescan from moving an
+unchanged library and make the result independent of input order.
+
+`SlotChoice.duplicates` keeps the losing claims best first, each with a
+`DuplicateReason` (`Override`, `Source`, `Resolution`, `Version` or `Tie`).
+`DuplicateReport::problems()` pairs every duplicate with its slot; that is the
+list the Problems page will show.
+
+The override side is stored but not wired: `OverridePayload.prefer` round
+trips through the store and the TOML export/import, and `ReleaseClaim` has the
+`preferred` flag the ranking honours, but the engine and the Problems page
+that would resolve a rule onto a claim do not exist yet. Until then only tests
+set the flag through `ReleaseClaim::preferred`.
+
 ## Tests
 
 `crates/matcher/tests/unit/` holds the tests:
@@ -227,3 +266,8 @@ season takes the release folder's, and versions collapse the same way.
   different work stay in review, and that the default margin is what rejects
   the closest wrong candidate. Regenerate the fixture only with a deliberate
   score or threshold change, and read the diff.
+- `duplicates.rs` pins the source order and its aliases, resolution and
+  version tie-breaks, the override preference, the current-link and path
+  tie-breaks, independent slots and input-order independence, and
+  `duplicates_quality.rs` covers the parsed quality and the claims an episode
+  map makes.

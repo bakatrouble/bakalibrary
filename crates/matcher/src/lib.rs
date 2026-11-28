@@ -12,7 +12,9 @@
 //! [`season::SeasonResolver`] walks the `SEQUEL`/`PREQUEL` chain through a
 //! [`season::MediaSource`] and groups entries into their crosswalk TMDB show
 //! and season; [`episode::map_episodes`] turns a resolved entry's parsed
-//! episodes into library keys.
+//! episodes into library keys. [`duplicates`] picks one release per episode or
+//! film when several releases claim it, ranked by source, resolution and
+//! version.
 //!
 //! ```
 //! use bakalibrary_matcher::candidate::{Candidate, Format, Provider};
@@ -41,6 +43,7 @@
 
 pub mod candidate;
 pub mod decision;
+pub mod duplicates;
 pub mod episode;
 pub mod score;
 pub mod season;

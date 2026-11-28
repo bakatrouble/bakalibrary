@@ -80,6 +80,7 @@ fn full_payload() -> OverridePayload {
             "Anime/Frieren/Frieren - 01.mkv".to_owned(),
         )]),
         ignore: false,
+        prefer: true,
         keep: true,
     }
 }
