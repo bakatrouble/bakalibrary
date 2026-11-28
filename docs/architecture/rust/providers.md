@@ -5,7 +5,9 @@ Files: `crates/providers/src/lib.rs`, `meta.rs`, `http/mod.rs`,
 `anilist/client.rs`, `anilist/graphql.rs`, `anilist/cache.rs`,
 `anilist/rate_limit.rs`, `anilist/error.rs`, `tmdb/mod.rs`, `tmdb/client.rs`,
 `tmdb/cache.rs`, `tmdb/convert.rs`, `tmdb/payload.rs`, `tmdb/error.rs`,
-`tmdb/language.rs`, plus the committed `schema/anilist.graphql`.
+`tmdb/language.rs`, `crosswalk/mod.rs`, `crosswalk/entry.rs`,
+`crosswalk/index.rs`, `crosswalk/loader.rs`, `crosswalk/error.rs`, plus the
+committed `schema/anilist.graphql`.
 
 The crate owns every outbound client. Its first part is the shared HTTP
 stack; the AniList client, the TMDB client and the crosswalk loader build on it
@@ -163,6 +165,34 @@ client has no middleware; a `429` is not retried here. A transport error is
 rebuilt with `without_url`, and TMDB error bodies never carry the token, so no
 error message repeats the credential.
 
+## Crosswalk
+
+`CrosswalkLoader::new(factory, state_dir)` builds the factory's middleware
+client for `Provider::Animelists`, so the proxy, user agent, timeouts and retry
+policy apply. It downloads Fribb's `anime-list-full.json` from
+`SOURCE_URL` into `<state_dir>/anime-lists/anime-list-full.json`, beside an
+`anime-list-full.json.etag` file. The dataset is rebuilt upstream daily, so
+each `load()` sends `If-None-Match` with the stored `ETag`: a `304` reuses the
+copy, a `200` replaces it and its ETag. A `200` without an `ETag` removes the
+stale validator, so the next load is unconditional. The body is written
+through a temporary file and renamed, so a crash leaves either the old copy or
+the new one. `with_url` points the loader at a fixture server or a mirror.
+
+A failed revalidation does not break matching. When a copy is on disk and the
+request fails, answers a non-success status, or the new body does not decode,
+`load()` parses the previous copy and logs a warning; only a load with no
+usable copy returns `CrosswalkError`. The copy is parsed before it is written,
+so an invalid download never replaces a good one.
+
+`Crosswalk` is a `BTreeMap<i32, CrosswalkEntry>` keyed by AniList id. Each
+entry keeps the `themoviedb_id.tv` id, the `themoviedb_id.movie` list, the
+`season.tmdb` number, and the `tvdb_id`, `anidb_id`, `mal_id` and `imdb_id`
+values. Entries without an `anilist_id` cannot be looked up and are skipped;
+every other id is optional, because the dataset has entries with no TMDB id
+and entries with several movie or IMDb ids. The loader is not tied to
+`meta_record`: the dataset is one file and the ETag is its validator, so the
+crosswalk never spends a SQL write.
+
 ## Tests
 
 `crates/providers/tests/unit/` starts a wiremock server as the proxy. The
@@ -192,3 +222,15 @@ hit, an expired and an unreadable record, a `404`, the artwork fallback, the
 composite provider ids and the refresh window; policy tests cover the artwork
 choice and every airing rule. Two live tests are `#[ignore]`d and read
 `BAKALIBRARY__TMDB_TOKEN`.
+
+The crosswalk tests serve `crates/providers/tests/fixtures/animelists/`, a
+subset of the real dataset with the same field shapes and real tracker ids
+(Attack on Titan, Princess Mononoke, One Piece, Rurouni Kenshin). They check
+the AniList-keyed index and every id field, that an entry without an
+`anilist_id` is skipped, an empty dataset, a body that is not an array, the
+first download and its copy, the `If-None-Match` revalidation and its `304`, a
+changed dataset replacing the copy and the ETag, a stale ETag being dropped
+when the response has none, the fallback to the copy after a `500` or an
+undecodable body, the error when no copy exists, and an absolute-form request
+through the configured proxy. One live test is `#[ignore]`d and downloads the
+real dataset, then revalidates it.
