@@ -33,6 +33,7 @@ bakalibrary-telemetry = { version = "0.1.0", path = "crates/telemetry" }
 async-trait = "=0.1.92"
 clap = { version = "=4.6.8", features = ["derive", "env"] }
 figment = { version = "=0.10.19", features = ["toml"] }
+globset = "0.4.21"
 sea-orm = { version = "2.0.4", default-features = false, features = ["macros", "sqlx-sqlite", "runtime-tokio", "with-json", "with-time"] }
 sea-orm-migration = { version = "2.0.4", default-features = false, features = ["sqlx-sqlite", "runtime-tokio", "with-time"] }
 serde = { version = "1.0.229", features = ["derive"] }
@@ -44,6 +45,7 @@ tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
 url = "=2.5.9"
 tempfile = "3"
+walkdir = "2.5.1"
 
 [dependencies]
 bakalibrary-telemetry.workspace = true
