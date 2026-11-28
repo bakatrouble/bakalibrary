@@ -1,11 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     activity,
+    cleanup,
     config,
     detail,
     library,
     list,
     listSources,
+    listTrash,
     preview,
     problems,
     queue,
@@ -13,6 +15,7 @@ import {
 import {
     ApiError,
     activityOptions,
+    cleanupQuery,
     configQuery,
     libraryQuery,
     planQuery,
@@ -21,12 +24,14 @@ import {
     releaseQuery,
     reviewQuery,
     sourcesQuery,
+    trashQuery,
 } from './queries';
 
 vi.mock('@/api/generated', () => ({
     acceptMatch: vi.fn(),
     activity: vi.fn(),
     apply: vi.fn(),
+    cleanup: vi.fn(),
     config: vi.fn(),
     detail: vi.fn(),
     exportOverrides: vi.fn(),
@@ -34,11 +39,15 @@ vi.mock('@/api/generated', () => ({
     library: vi.fn(),
     list: vi.fn(),
     listSources: vi.fn(),
+    listTrash: vi.fn(),
     preview: vi.fn(),
     problems: vi.fn(),
+    purge: vi.fn(),
     queue: vi.fn(),
+    restore: vi.fn(),
     search: vi.fn(),
     stats: vi.fn(),
+    trash: vi.fn(),
     writeOverride: vi.fn(),
 }));
 
@@ -153,6 +162,32 @@ describe('page queries', () => {
         expect(problems).toHaveBeenCalledWith();
         expect(library).toHaveBeenCalledWith();
         expect(preview).toHaveBeenCalledWith();
+    });
+
+    it('keys and loads the cleanup list and the trash', async () => {
+        const cleanupView = { enabled: true, min_age_hours: 24, rows: [] };
+        const trashItems = [
+            {
+                id: 1,
+                root_id: 1,
+                original_rel_path: 'Show',
+                size: 10,
+                file_count: 1,
+                reason: 'sidecars_only',
+                trashed_at: '2026-01-01T00:00:00Z',
+                purge_after: '2026-01-31T00:00:00Z',
+                state: 'trashed',
+            },
+        ];
+        vi.mocked(cleanup).mockResolvedValue({ data: cleanupView } as never);
+        vi.mocked(listTrash).mockResolvedValue({ data: trashItems } as never);
+
+        expect(cleanupQuery.queryKey).toEqual(['cleanup']);
+        expect(trashQuery.queryKey).toEqual(['trash']);
+        expect(await run(cleanupQuery.queryFn)).toEqual(cleanupView);
+        expect(await run(trashQuery.queryFn)).toEqual(trashItems);
+        expect(cleanup).toHaveBeenCalledWith();
+        expect(listTrash).toHaveBeenCalledWith();
     });
 
     it('keys and loads the configuration', async () => {

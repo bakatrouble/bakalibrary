@@ -21,10 +21,16 @@ import {
     type OverrideRequest,
     type OverrideRule,
     type OverrideView,
+    purge as purgeRequest,
     type ReleaseDetail,
     detail as releaseDetail,
+    restore as restoreRequest,
     type SearchView,
     search,
+    type TrashItemView,
+    type TrashRequestItem,
+    type TrashView,
+    trash as trashRequest,
     writeOverride,
 } from './generated';
 import { unwrap } from './queries';
@@ -213,4 +219,58 @@ export async function importOverrideRules(
     );
     await refreshReleaseCaches(client);
     return result.imported;
+}
+
+/**
+ * Refresh everything a trash action can change.
+ *
+ * The folder leaves its source root, which the watcher turns into a release
+ * rescan; refreshing the release-backed caches now means the page shows the
+ * cleanup list and the trash immediately, and the watcher's event catches the
+ * library up.
+ */
+async function refreshCleanupCaches(client: QueryClient): Promise<void> {
+    await Promise.all(
+        [
+            'cleanup',
+            'trash',
+            'releases',
+            'review',
+            'plan',
+            'problems',
+            'library',
+            'stats',
+            'activity',
+        ].map((key) => client.invalidateQueries({ queryKey: [key] })),
+    );
+}
+
+/** Move the selected paths into the trash. */
+export async function trashPaths(
+    client: QueryClient,
+    items: TrashRequestItem[],
+): Promise<TrashView> {
+    const result = await unwrap(
+        await trashRequest({ body: { items } }),
+        'Moving the paths to the trash',
+    );
+    await refreshCleanupCaches(client);
+    return result;
+}
+
+/** Move one trashed path back to its original place. */
+export async function restoreTrashItem(client: QueryClient, id: number): Promise<TrashItemView> {
+    const result = await unwrap(
+        await restoreRequest({ path: { id } }),
+        'Restoring the trashed path',
+    );
+    await refreshCleanupCaches(client);
+    return result;
+}
+
+/** Delete one trashed path for good. */
+export async function purgeTrashItem(client: QueryClient, id: number): Promise<TrashItemView> {
+    const result = await unwrap(await purgeRequest({ path: { id } }), 'Deleting the trashed path');
+    await refreshCleanupCaches(client);
+    return result;
 }

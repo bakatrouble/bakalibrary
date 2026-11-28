@@ -13,7 +13,7 @@ use std::sync::Arc;
 use axum::Router;
 use bakalibrary_api::ApiState;
 use bakalibrary_api::state::parse_actor_header;
-use bakalibrary_engine::{Engine, PipelineConfig, ProviderCatalog};
+use bakalibrary_engine::{CleanupSettings, Engine, PipelineConfig, ProviderCatalog};
 use bakalibrary_providers::anilist::AnilistClient;
 use bakalibrary_providers::http::{HttpClientFactory, Provider};
 use bakalibrary_providers::tmdb::TmdbClient;
@@ -39,17 +39,21 @@ pub async fn run(config: &Config, secrets: &Secrets) -> Result<(), Error> {
     let database_url = format!("sqlite://{}", state_dir.join("bakalibrary.db").display());
     let store = Store::connect(&database_url).await?;
     let roots = register_roots(&store, config).await?;
+    let cleanup = cleanup_settings(config, &roots);
     let factory = HttpClientFactory::new(config.http.settings())?;
     let catalog = provider_catalog(&factory, &store, config, secrets);
     let artwork = Arc::new(library::ImageArtwork::new(
         factory.client(Provider::Images)?,
     ));
-    let engine = Arc::new(Engine::new(
-        store.clone(),
-        catalog,
-        artwork,
-        pipeline_config(config, &output),
-    ));
+    let engine = Arc::new(
+        Engine::new(
+            store.clone(),
+            catalog,
+            artwork,
+            pipeline_config(config, &output),
+        )
+        .with_cleanup(cleanup),
+    );
     let actor_header = parse_actor_header(&config.web.user_header).map_err(Error::Serve)?;
     let image_fetch = Arc::new(HttpImages::new(
         factory.client_without_redirects(Provider::Images)?,
@@ -161,6 +165,56 @@ fn provider_catalog(
         }
     });
     Arc::new(ProviderCatalog::new(anilist, tmdb))
+}
+
+/// The cleanup settings, with the startup rename probe applied.
+///
+/// A configured trash folder that cannot be reached by `rename` from every
+/// source root turns the actions off: the list still works, but the daemon
+/// never proposes a move it cannot make. The probe is one folder renamed into
+/// the trash and back, because a matching `st_dev` does not prove it inside a
+/// container (PLAN section 5.11).
+fn cleanup_settings(config: &Config, roots: &[SourceRootRecord]) -> CleanupSettings {
+    let Some(trash_dir) = absolute_trash(config) else {
+        return CleanupSettings::disabled();
+    };
+    let mut settings = CleanupSettings::new(
+        config.cleanup.enabled,
+        trash_dir,
+        time::Duration::hours(i64::try_from(config.cleanup.min_age_hours).unwrap_or(i64::MAX)),
+        time::Duration::days(i64::try_from(config.cleanup.purge_after_days).unwrap_or(i64::MAX)),
+    );
+    if settings.enabled && !probe_roots(roots, &settings.trash_dir) {
+        settings.enabled = false;
+    }
+    settings
+}
+
+/// Resolve the configured trash folder, or report why cleanup cannot run.
+fn absolute_trash(config: &Config) -> Option<std::path::PathBuf> {
+    match std::path::absolute(&config.cleanup.trash_dir) {
+        Ok(path) => Some(path),
+        Err(error) => {
+            tracing::error!(
+                path = %config.cleanup.trash_dir.display(),
+                %error,
+                "cleanup is off: the trash folder cannot be resolved"
+            );
+            None
+        }
+    }
+}
+
+/// Rename a probe folder from every root into the trash and back.
+fn probe_roots(roots: &[SourceRootRecord], trash: &std::path::Path) -> bool {
+    for root in roots {
+        let path = std::path::Path::new(&root.path);
+        if let Err(error) = bakalibrary_engine::cleanup::probe::probe(path, trash) {
+            tracing::error!(%error, "cleanup is off: the startup rename probe failed");
+            return false;
+        }
+    }
+    true
 }
 
 /// The engine settings the config describes.

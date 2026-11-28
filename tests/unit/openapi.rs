@@ -20,12 +20,19 @@ fn the_document_lists_every_route_group() {
         "/api/activity:",
         "/api/config:",
         "/api/images:",
+        "/api/cleanup:",
+        "/api/cleanup/trash",
+        "/api/trash:",
+        "/api/trash/{id}",
+        "/api/trash/{id}/restore",
     ] {
         assert!(document.contains(path), "missing {path}");
     }
     assert!(document.contains("text/event-stream"));
     assert!(document.contains("ReleaseSummary"));
     assert!(document.contains("OverrideRequest"));
+    assert!(document.contains("CleanupView"));
+    assert!(document.contains("TrashItemView"));
     assert!(document.contains("application/problem+json"));
 }
 

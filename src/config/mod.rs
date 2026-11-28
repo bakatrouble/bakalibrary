@@ -223,6 +223,9 @@ impl Config {
         require_not_empty("state_dir", &self.state_dir)?;
         require_at_least_one("rescan_hours", self.rescan_hours)?;
         require_at_least_one("cleanup.purge_after_days", self.cleanup.purge_after_days)?;
+        if self.cleanup.enabled {
+            require_not_empty("cleanup.trash_dir", &self.cleanup.trash_dir)?;
+        }
         if self.web.user_header.trim().is_empty() {
             return Err(ConfigError::Invalid {
                 key: "web.user_header",

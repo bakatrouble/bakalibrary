@@ -4,6 +4,7 @@
     reason = "test code: a panic is the failure report"
 )]
 
+mod cleanup;
 mod events;
 mod images;
 mod overrides;

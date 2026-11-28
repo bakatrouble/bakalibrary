@@ -14,6 +14,7 @@
 //! library rather than one release.
 
 pub mod actions;
+pub mod cleanup;
 pub mod engine;
 pub mod error;
 pub mod events;
@@ -22,6 +23,10 @@ pub mod pipeline;
 pub mod queue;
 
 pub use actions::{PinFields, PinResult};
+pub use cleanup::{
+    CleanupError, CleanupFile, CleanupKind, CleanupList, CleanupRefusal, CleanupRoleCount,
+    CleanupRow, CleanupSettings, TrashOutcome, TrashRequest,
+};
 pub use engine::Engine;
 pub use error::EngineError;
 pub use events::{Event, EventKind, Events};

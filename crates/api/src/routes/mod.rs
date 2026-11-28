@@ -1,6 +1,7 @@
 //! HTTP routes, one module per page or action group.
 
 pub mod activity;
+pub mod cleanup;
 pub mod config;
 pub mod events;
 pub mod images;
@@ -23,6 +24,7 @@ use crate::state::ApiState;
 pub fn router(state: ApiState) -> Router {
     Router::new()
         .merge(activity::router())
+        .merge(cleanup::router())
         .merge(config::router())
         .merge(events::router())
         .merge(images::router())

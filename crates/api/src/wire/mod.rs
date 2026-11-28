@@ -6,6 +6,7 @@
 //! into the committed `src/docs/openapi.yaml`, which the web client is
 //! generated from.
 
+mod cleanup;
 mod config;
 mod events;
 mod library;
@@ -16,6 +17,10 @@ mod search;
 mod sources;
 mod stats;
 
+pub use cleanup::{
+    CleanupFileView, CleanupRowView, CleanupView, TrashItemView, TrashRefusalView, TrashRequest,
+    TrashRequestItem, TrashView,
+};
 pub use config::ConfigView;
 pub use events::{ActivityQuery, EventView};
 pub use library::{LibraryEntryView, LibraryReleaseView, LibraryView};

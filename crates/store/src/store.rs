@@ -7,7 +7,7 @@
 use crate::error::StoreError;
 use crate::repos::{
     EventRepo, FileRepo, ManifestRepo, MatchRepo, MetaRepo, OverrideRepo, ReleaseRepo,
-    SourceRootRepo,
+    SourceRootRepo, TrashRepo,
 };
 use crate::sql::SqlStore;
 
@@ -32,6 +32,8 @@ pub struct Store {
     pub sources: SourceRootRepo,
     /// The activity log the engine writes and the API reads (`event`).
     pub events: EventRepo,
+    /// The cleanup trash (`trash_item`).
+    pub trash: TrashRepo,
 }
 
 impl std::fmt::Debug for Store {
@@ -63,6 +65,7 @@ impl Store {
             manifest: ManifestRepo::new(sql.clone()),
             sources: SourceRootRepo::new(sql.clone()),
             events: EventRepo::new(sql.clone()),
+            trash: TrashRepo::new(sql.clone()),
             sql,
         })
     }

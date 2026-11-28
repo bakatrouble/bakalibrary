@@ -63,6 +63,20 @@ pub fn source_file(root: &Path, rel_path: &str) -> PathBuf {
     path
 }
 
+/// Register one source root at `path` with the given id.
+pub async fn root(store: &Store, id: i64, path: &Path) {
+    test_helpers::seed_source_root(
+        store,
+        &SourceRootRecord {
+            id,
+            path: path.display().to_string(),
+            kind_hint: "auto".to_owned(),
+        },
+    )
+    .await
+    .expect("seed source root");
+}
+
 /// Seed a matched release under root 1.
 pub async fn release(store: &Store, id: i64, rel_path: &str) {
     test_helpers::seed_release(

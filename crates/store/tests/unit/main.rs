@@ -19,3 +19,4 @@ mod roundtrip;
 mod schema;
 mod sources;
 mod support;
+mod trash;

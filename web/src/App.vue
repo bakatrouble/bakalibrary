@@ -80,6 +80,13 @@
                                 Problems
                             </router-link>
                             <router-link
+                                to="/cleanup"
+                                class="text-muted transition-colors hover:text-highlighted"
+                                active-class="text-highlighted"
+                            >
+                                Cleanup
+                            </router-link>
+                            <router-link
                                 to="/activity"
                                 class="text-muted transition-colors hover:text-highlighted"
                                 active-class="text-highlighted"

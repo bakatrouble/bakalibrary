@@ -28,6 +28,12 @@ pub enum StoreError {
         /// The id the caller asked for.
         id: i64,
     },
+    /// A cleanup trash id has no row.
+    #[error("trash item {id} does not exist")]
+    MissingTrashItem {
+        /// The id the caller asked for.
+        id: i64,
+    },
     /// An override key, payload or glob is not usable.
     #[error("invalid override {key:?}: {reason}")]
     InvalidOverride {

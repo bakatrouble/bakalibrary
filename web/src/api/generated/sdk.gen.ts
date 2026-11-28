@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, ServerSentEventsResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AcceptMatchData, AcceptMatchErrors, AcceptMatchResponses, ActivityData, ActivityResponses, ApplyData, ApplyErrors, ApplyResponses, ClearOverrideData, ClearOverrideErrors, ClearOverrideResponses, ConfigData, ConfigResponses, DetailData, DetailErrors, DetailResponses, EventsData, EventsResponse, EventsResponses, ExportOverridesData, ExportOverridesResponses, ImageData, ImageErrors, ImageResponses, ImportOverridesData, ImportOverridesErrors, ImportOverridesResponses, LibraryData, LibraryResponses, ListData, ListErrors, ListResponses, ListSourcesData, ListSourcesResponses, PreviewData, PreviewErrors, PreviewResponses, ProblemsData, ProblemsErrors, ProblemsResponses, QueueData, QueueResponses, ReadOverrideData, ReadOverrideErrors, ReadOverrideResponses, RescanData, RescanErrors, RescanResponses, SearchData, SearchErrors, SearchResponses, StatsData, StatsErrors, StatsResponses, WriteOverrideData, WriteOverrideErrors, WriteOverrideResponses } from './types.gen';
+import type { AcceptMatchData, AcceptMatchErrors, AcceptMatchResponses, ActivityData, ActivityResponses, ApplyData, ApplyErrors, ApplyResponses, CleanupData, CleanupErrors, CleanupResponses, ClearOverrideData, ClearOverrideErrors, ClearOverrideResponses, ConfigData, ConfigResponses, DetailData, DetailErrors, DetailResponses, EventsData, EventsResponse, EventsResponses, ExportOverridesData, ExportOverridesResponses, ImageData, ImageErrors, ImageResponses, ImportOverridesData, ImportOverridesErrors, ImportOverridesResponses, LibraryData, LibraryResponses, ListData, ListErrors, ListResponses, ListSourcesData, ListSourcesResponses, ListTrashData, ListTrashErrors, ListTrashResponses, PreviewData, PreviewErrors, PreviewResponses, ProblemsData, ProblemsErrors, ProblemsResponses, PurgeData, PurgeErrors, PurgeResponses, QueueData, QueueResponses, ReadOverrideData, ReadOverrideErrors, ReadOverrideResponses, RescanData, RescanErrors, RescanResponses, RestoreData, RestoreErrors, RestoreResponses, SearchData, SearchErrors, SearchResponses, StatsData, StatsErrors, StatsResponses, TrashData, TrashErrors, TrashResponses, WriteOverrideData, WriteOverrideErrors, WriteOverrideResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -25,6 +25,48 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
  * live stream starts at the moment it subscribes.
  */
 export const activity = <ThrowOnError extends boolean = false>(options?: Options<ActivityData, ThrowOnError>): RequestResult<ActivityResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ActivityResponses, unknown, ThrowOnError>({ url: '/api/activity', ...options });
+
+/**
+ * The video-less folders and loose sidecars, with their fingerprints.
+ *
+ * The list is built from a fresh scan of every source root. It is shown even
+ * when cleanup is disabled; `enabled` says whether the actions are allowed.
+ */
+export const cleanup = <ThrowOnError extends boolean = false>(options?: Options<CleanupData, ThrowOnError>): RequestResult<CleanupResponses, CleanupErrors, ThrowOnError> => (options?.client ?? client).get<CleanupResponses, CleanupErrors, ThrowOnError>({ url: '/api/cleanup', ...options });
+
+/**
+ * Move the selected paths into the trash.
+ *
+ * Every path is re-scanned and compared with the fingerprint from the list;
+ * a path that changed, gained a video or stopped being a direct child of its
+ * root is refused with its reason and the others still move. The caller's
+ * forward-auth name is recorded in the activity log.
+ */
+export const trash = <ThrowOnError extends boolean = false>(options: Options<TrashData, ThrowOnError>): RequestResult<TrashResponses, TrashErrors, ThrowOnError> => (options.client ?? client).post<TrashResponses, TrashErrors, ThrowOnError>({
+    url: '/api/cleanup/trash',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * The paths currently in the trash, oldest first.
+ */
+export const listTrash = <ThrowOnError extends boolean = false>(options?: Options<ListTrashData, ThrowOnError>): RequestResult<ListTrashResponses, ListTrashErrors, ThrowOnError> => (options?.client ?? client).get<ListTrashResponses, ListTrashErrors, ThrowOnError>({ url: '/api/trash', ...options });
+
+/**
+ * Move one trashed path back to its original place.
+ *
+ * A path that now exists again refuses the restore instead of overwriting it.
+ */
+export const restore = <ThrowOnError extends boolean = false>(options: Options<RestoreData, ThrowOnError>): RequestResult<RestoreResponses, RestoreErrors, ThrowOnError> => (options.client ?? client).post<RestoreResponses, RestoreErrors, ThrowOnError>({ url: '/api/trash/{id}/restore', ...options });
+
+/**
+ * Delete one trashed path for good, before its purge date.
+ */
+export const purge = <ThrowOnError extends boolean = false>(options: Options<PurgeData, ThrowOnError>): RequestResult<PurgeResponses, PurgeErrors, ThrowOnError> => (options.client ?? client).delete<PurgeResponses, PurgeErrors, ThrowOnError>({ url: '/api/trash/{id}', ...options });
 
 /**
  * The merged configuration with every secret and proxy credential hidden.

@@ -45,6 +45,151 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/EventView"
+  /api/cleanup:
+    get:
+      summary: The video-less folders and loose sidecars, with their fingerprints.
+      description: |-
+        The list is built from a fresh scan of every source root. It is shown even
+        when cleanup is disabled; `enabled` says whether the actions are allowed.
+      operationId: cleanup
+      tags:
+      - Cleanup
+      responses:
+        "200":
+          description: The rows, their reasons and their fingerprints
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CleanupView"
+        "500":
+          description: A source root could not be read, or a store read failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemBody"
+  /api/cleanup/trash:
+    post:
+      summary: Move the selected paths into the trash.
+      description: |-
+        Every path is re-scanned and compared with the fingerprint from the list;
+        a path that changed, gained a video or stopped being a direct child of its
+        root is refused with its reason and the others still move. The caller's
+        forward-auth name is recorded in the activity log.
+      operationId: trash
+      tags:
+      - Cleanup
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TrashRequest"
+        required: true
+        description: The selected paths and the fingerprints the list showed
+      responses:
+        "200":
+          description: The trashed rows and the refused paths
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrashView"
+        "400":
+          description: Cleanup is not enabled
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemBody"
+        "500":
+          description: A store read or write failed; a failed record write puts the folder back
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemBody"
+  /api/trash:
+    get:
+      summary: The paths currently in the trash, oldest first.
+      operationId: list_trash
+      tags:
+      - Cleanup
+      responses:
+        "200":
+          description: Trashed rows with their purge dates
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TrashItemView"
+        "500":
+          description: A store read failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemBody"
+  "/api/trash/{id}/restore":
+    post:
+      summary: Move one trashed path back to its original place.
+      description: A path that now exists again refuses the restore instead of overwriting it.
+      operationId: restore
+      tags:
+      - Cleanup
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: The row after the restore
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrashItemView"
+        "400":
+          description: Cleanup is off, the row is not trashed, or its original path is occupied
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemBody"
+        "404":
+          description: No trash row has that id
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemBody"
+  "/api/trash/{id}":
+    delete:
+      summary: Delete one trashed path for good, before its purge date.
+      operationId: purge
+      tags:
+      - Cleanup
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: The row after the removal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrashItemView"
+        "400":
+          description: Cleanup is off, or the row is not trashed
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemBody"
+        "404":
+          description: No trash row has that id
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemBody"
   /api/config:
     get:
       summary: The merged configuration with every secret and proxy credential hidden.
@@ -636,6 +781,118 @@ components:
       required:
       - provider
       description: One provider's rate-limit budget.
+    CleanupFileView:
+      type: object
+      properties:
+        rel_path:
+          type: string
+          description: Path relative to the source root.
+        role:
+          type: string
+          description: Video, subtitle, audio, font, extra, image or ignored.
+        size:
+          type: integer
+          format: int64
+          description: Size in bytes.
+        mtime:
+          type: string
+          format: date-time
+          description: Modification time at the scan.
+      required:
+      - rel_path
+      - role
+      - size
+      - mtime
+      description: One file under a cleanup row.
+    CleanupRowView:
+      type: object
+      properties:
+        root_id:
+          type: integer
+          format: int64
+          description: The source root the path lives under.
+        root:
+          type: string
+          description: The root's absolute path.
+        rel_path:
+          type: string
+          description: Folder path relative to the root, or the loose file's name.
+        kind:
+          type: string
+          description: "`folder` or `loose`."
+        reason:
+          type: string
+          description: "`empty`, `sidecars_only`, `ignored_files_only` or `loose_sidecar`."
+        selectable:
+          type: boolean
+          description: Whether a person may select the row. Unknown loose files are never selectable.
+        size:
+          type: integer
+          format: int64
+          description: Total size in bytes.
+        file_count:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Number of files.
+        roles:
+          type: object
+          additionalProperties:
+            type: integer
+            format: int64
+            minimum: 0
+          description: >-
+            File count by role (`video`, `subtitle`, `audio`, `font`, `extra`, `image`,
+            `ignored`), in the plan's role order; a role with no file is omitted.
+        last_changed:
+          type: string
+          format: date-time
+          description: The newest modification time among the folder and its files.
+        fingerprint:
+          type: string
+          description: >-
+            Hash of every path, size and mtime the row showed. The trash action refuses the
+            path when it no longer matches.
+        files:
+          type: array
+          items:
+            $ref: "#/components/schemas/CleanupFileView"
+          description: Every file, for the page's tree.
+      required:
+      - root_id
+      - root
+      - rel_path
+      - kind
+      - reason
+      - selectable
+      - size
+      - file_count
+      - roles
+      - last_changed
+      - fingerprint
+      - files
+      description: One path the cleanup list offers.
+    CleanupView:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+          description: Whether the trash actions are allowed. The list is still shown when it is false.
+        min_age_hours:
+          type: integer
+          format: int64
+          minimum: 0
+          description: The quiet period a path needs, in hours.
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/CleanupRowView"
+          description: Rows ordered by source root and path.
+      required:
+      - enabled
+      - min_age_hours
+      - rows
+      description: The cleanup page's whole answer.
     ConflictView:
       type: object
       properties:
@@ -1590,3 +1847,114 @@ components:
       - planned
       - duplicates
       description: What one reconcile wrote.
+    TrashItemView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Store id.
+        root_id:
+          type: integer
+          format: int64
+          description: The source root the path came from.
+        original_rel_path:
+          type: string
+          description: Where the path was before it moved.
+        size:
+          type: integer
+          format: int64
+          description: Size in bytes when it moved.
+        file_count:
+          type: integer
+          format: int64
+          description: Number of files when it moved.
+        reason:
+          type: string
+          description: Why it was offered for cleanup.
+        trashed_at:
+          type: string
+          format: date-time
+          description: When it moved into the trash.
+        purge_after:
+          type: string
+          format: date-time
+          description: When the purge may delete it.
+        state:
+          type: string
+          description: "`trashed`, `restored` or `purged`."
+      required:
+      - id
+      - root_id
+      - original_rel_path
+      - size
+      - file_count
+      - reason
+      - trashed_at
+      - purge_after
+      - state
+      description: One trashed path.
+    TrashRefusalView:
+      type: object
+      properties:
+        root_id:
+          type: integer
+          format: int64
+          description: The source root the request named.
+        rel_path:
+          type: string
+          description: The path that was refused.
+        reason:
+          type: string
+          description: What changed or why it cannot be moved.
+      required:
+      - root_id
+      - rel_path
+      - reason
+      description: One selected path the trash action refused.
+    TrashRequest:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/TrashRequestItem"
+          description: One entry per selected row.
+      required:
+      - items
+      description: The paths one trash action should move.
+    TrashRequestItem:
+      type: object
+      properties:
+        root_id:
+          type: integer
+          format: int64
+          description: The source root the row came from.
+        rel_path:
+          type: string
+          description: Folder path relative to the root, or the loose file's name.
+        fingerprint:
+          type: string
+          description: The fingerprint the list showed for the row.
+      required:
+      - root_id
+      - rel_path
+      - fingerprint
+      description: One path to move to the trash.
+    TrashView:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/TrashItemView"
+          description: The paths that moved into the trash.
+        refused:
+          type: array
+          items:
+            $ref: "#/components/schemas/TrashRefusalView"
+          description: The paths that were refused, with their reasons.
+      required:
+      - items
+      - refused
+      description: What one trash action did.

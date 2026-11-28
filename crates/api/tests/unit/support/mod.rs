@@ -10,7 +10,7 @@ use axum::body::Body;
 use axum::http::{Request, StatusCode, header};
 use bakalibrary_api::{ApiState, FetchedImage, ImageFetch};
 use bakalibrary_engine::pipeline::CatalogError;
-use bakalibrary_engine::{Catalog, Engine, PipelineConfig, ProviderBudget};
+use bakalibrary_engine::{Catalog, CleanupSettings, Engine, PipelineConfig, ProviderBudget};
 use bakalibrary_matcher::candidate::Candidate;
 use bakalibrary_schema::MediaKind;
 use bakalibrary_store::records::SourceRootRecord;
@@ -26,6 +26,8 @@ use bakalibrary_api::state::parse_actor_header;
 pub struct Scratch {
     /// Source root.
     pub torrents: PathBuf,
+    /// The trash folder the engine's cleanup settings name.
+    pub trash: PathBuf,
     /// The store.
     pub store: Store,
     /// The engine the routes call.
@@ -151,9 +153,32 @@ pub async fn scratch() -> Scratch {
 
 /// Build a scratch store with fixed provider and image answers.
 pub async fn scratch_with(answers: Answers, image: Result<FetchedImage, String>) -> Scratch {
+    build(answers, image, false).await
+}
+
+/// Build a scratch store with cleanup allowed and a `Zero` quiet period, so
+/// freshly written folders are listed.
+pub async fn scratch_with_cleanup() -> Scratch {
+    build(
+        Answers::default(),
+        Ok(FetchedImage {
+            bytes: b"\x89PNG\r\n\x1a\nimage".to_vec(),
+            content_type: Some("image/png".to_owned()),
+        }),
+        true,
+    )
+    .await
+}
+
+async fn build(
+    answers: Answers,
+    image: Result<FetchedImage, String>,
+    cleanup_enabled: bool,
+) -> Scratch {
     let dir = tempfile::tempdir().expect("temporary folder");
     let torrents = dir.path().join("torrents");
     let output = dir.path().join("library");
+    let trash = dir.path().join("trash");
     std::fs::create_dir_all(&torrents).expect("source root");
     std::fs::create_dir_all(&output).expect("output root");
     let store = test_helpers::connect_db_file(&dir.path().join("bakalibrary.db"))
@@ -173,12 +198,21 @@ pub async fn scratch_with(answers: Answers, image: Result<FetchedImage, String>)
         answers,
         queries: Mutex::new(Vec::new()),
     });
-    let engine = Arc::new(Engine::new(
-        store.clone(),
-        catalog.clone(),
-        Arc::new(NoArtwork),
-        config(&output),
-    ));
+    let cleanup = CleanupSettings::new(
+        cleanup_enabled,
+        trash.clone(),
+        time::Duration::ZERO,
+        time::Duration::days(30),
+    );
+    let engine = Arc::new(
+        Engine::new(
+            store.clone(),
+            catalog.clone(),
+            Arc::new(NoArtwork),
+            config(&output),
+        )
+        .with_cleanup(cleanup),
+    );
     let images = Arc::new(FakeImages {
         calls: AtomicUsize::new(0),
         answer: image,
@@ -196,6 +230,7 @@ pub async fn scratch_with(answers: Answers, image: Result<FetchedImage, String>)
     let router = bakalibrary_api::router(state);
     Scratch {
         torrents,
+        trash,
         store,
         engine,
         router,

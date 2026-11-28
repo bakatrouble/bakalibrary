@@ -19,6 +19,9 @@ export const EVENT_KINDS = [
     'watch.rescan',
     'release.rescan',
     'override.written',
+    'cleanup.trashed',
+    'cleanup.restored',
+    'cleanup.purged',
 ] as const;
 
 const ACTIVITY_KEYS: readonly QueryKey[] = [queryKeys.activity, queryKeys.stats];
@@ -52,6 +55,20 @@ const OVERRIDE_KEYS: readonly QueryKey[] = [
 // single release change does, plus the manifest-backed library view.
 const WATCH_KEYS: readonly QueryKey[] = [...RELEASE_KEYS, queryKeys.library];
 
+// A trashed folder leaves its source root: the page reloads the cleanup list
+// and the trash at once, and the release-backed views follow the watcher's
+// rescan.
+const CLEANUP_KEYS: readonly QueryKey[] = [
+    queryKeys.cleanup,
+    queryKeys.trash,
+    queryKeys.releases,
+    queryKeys.review,
+    queryKeys.problems,
+    queryKeys.plan,
+    queryKeys.library,
+    ...ACTIVITY_KEYS,
+];
+
 const ALL_KEYS: readonly QueryKey[] = [
     queryKeys.stats,
     queryKeys.activity,
@@ -63,6 +80,8 @@ const ALL_KEYS: readonly QueryKey[] = [
     queryKeys.config,
     queryKeys.overrides,
     queryKeys.search,
+    queryKeys.cleanup,
+    queryKeys.trash,
 ];
 
 /**
@@ -85,6 +104,8 @@ export function invalidationKeys(kind: string): readonly QueryKey[] {
             return OVERRIDE_KEYS;
         case 'watch':
             return WATCH_KEYS;
+        case 'cleanup':
+            return CLEANUP_KEYS;
         default:
             return ACTIVITY_KEYS;
     }

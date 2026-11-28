@@ -579,6 +579,7 @@ dependencies = [
  "bakalibrary-sidecar",
  "bakalibrary-store",
  "bakalibrary-sync",
+ "blake3",
  "serde",
  "serde_json",
  "tempfile",

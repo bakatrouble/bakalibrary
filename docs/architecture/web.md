@@ -150,6 +150,24 @@ headline `model/activity.ts` picks from the payload; the payload itself opens
 as JSON. The live stream invalidates the page, so new events appear without a
 reload.
 
+## Cleanup
+
+`pages/Cleanup.vue` reads `GET /api/cleanup` and `GET /api/trash`. The Folders
+tab lists every video-less folder and orphan loose sidecar with its reason
+(`sidecars only`, `ignored files only`, `empty`, `loose sidecar`), size, role
+counts, last change and fingerprint; a row expands to its file list.
+`model/cleanup.ts` owns the labels, the row key, the selection summary and
+`canTrash`. Selecting rows opens an inline confirmation that lists every path
+and the total size and repeats the qBittorrent warning; the write posts the
+paths and their fingerprints to `/api/cleanup/trash`, and the page shows what
+moved and what the server refused. The Trash tab lists the trashed rows with
+their purge date, restore and a two-step delete-now. When `enabled` is false
+the list still loads and every action is disabled.
+
+`cleanup.trashed`, `cleanup.restored` and `cleanup.purged` invalidate the
+cleanup, trash, release and library caches, so the page and the rest of the
+app agree before the watcher's follow-up rescan.
+
 ## Settings
 
 `pages/Settings.vue` reads `/api/config` (already redacted by the server) and
@@ -162,11 +180,11 @@ by key.
 ## App shell
 
 `src/router/index.ts` maps `/` to the Dashboard, `/review`, `/releases` and
-`/releases/:id`, `/library`, `/plan`, `/problems`, `/activity` and `/settings`
-to their pages, and sends unknown paths back to `/`; the Rust SPA router
-already serves `index.html` for non-`/api` paths. `App.vue` is the `UApp`
-shell with the product header, the page links, the stream badge and the API
-document link. `src/utils/instant.ts` formats the RFC 3339 values the pages
+`/releases/:id`, `/library`, `/plan`, `/problems`, `/cleanup`, `/activity` and
+`/settings` to their pages, and sends unknown paths back to `/`; the Rust SPA
+router already serves `index.html` for non-`/api` paths. `App.vue` is the
+`UApp` shell with the product header, the page links, the stream badge and the
+API document link. `src/utils/instant.ts` formats the RFC 3339 values the pages
 show.
 
 ## Checks
@@ -179,6 +197,6 @@ From `web/`:
 - `bun run build` — type check, then the Vite production build.
 
 The model modules are pure and unit-tested: `plan.ts`, `library.ts`,
-`problems.ts`, `activity.ts`, `settings.ts`, `overrides.ts` and
+`problems.ts`, `activity.ts`, `settings.ts`, `overrides.ts`, `cleanup.ts` and
 `utils/instant.ts`. The query and action wrappers are tested against a mocked
 generated client.

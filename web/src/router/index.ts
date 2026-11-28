@@ -13,6 +13,7 @@ export const routes: RouteRecordRaw[] = [
     { path: '/library', name: 'library', component: () => import('../pages/Library.vue') },
     { path: '/plan', name: 'plan', component: () => import('../pages/Plan.vue') },
     { path: '/problems', name: 'problems', component: () => import('../pages/Problems.vue') },
+    { path: '/cleanup', name: 'cleanup', component: () => import('../pages/Cleanup.vue') },
     { path: '/activity', name: 'activity', component: () => import('../pages/Activity.vue') },
     { path: '/settings', name: 'settings', component: () => import('../pages/Settings.vue') },
     // Unknown URLs belong to the app shell, not a 404 page: the reverse proxy

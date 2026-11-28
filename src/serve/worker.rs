@@ -13,8 +13,17 @@ use time::OffsetDateTime;
 /// How often the worker looks for due releases.
 const TICK: std::time::Duration = std::time::Duration::from_secs(1);
 
-/// Start the worker; the task runs for the life of the process.
+/// How often the cleanup trash is swept for items past their purge date.
+const PURGE_TICK: std::time::Duration = std::time::Duration::from_secs(3600);
+
+/// Start the worker and the trash purge; the tasks run for the life of the
+/// process.
 pub fn spawn(engine: Arc<Engine>) {
+    spawn_worker(engine.clone());
+    spawn_purge(engine);
+}
+
+fn spawn_worker(engine: Arc<Engine>) {
     tokio::spawn(async move {
         let mut interval = tokio::time::interval(TICK);
         interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
@@ -23,6 +32,39 @@ pub fn spawn(engine: Arc<Engine>) {
             run_once(&engine).await;
         }
     });
+}
+
+/// Purge at startup and every [`PURGE_TICK`].
+///
+/// The first interval tick is immediate, so a restart sweeps a trash whose
+/// items became due while the daemon was down. Cleanup being off makes the
+/// purge a no-op.
+fn spawn_purge(engine: Arc<Engine>) {
+    tokio::spawn(async move {
+        let mut interval = tokio::time::interval(PURGE_TICK);
+        interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+        loop {
+            interval.tick().await;
+            purge_once(&engine).await;
+        }
+    });
+}
+
+async fn purge_once(engine: &Engine) {
+    match engine.purge_trash(OffsetDateTime::now_utc()).await {
+        Ok(purged) => report_purged(purged),
+        Err(error) => report_purge_failure(&error),
+    }
+}
+
+fn report_purged(purged: usize) {
+    if purged > 0 {
+        tracing::info!(purged, "cleanup trash purged");
+    }
+}
+
+fn report_purge_failure(error: &bakalibrary_engine::EngineError) {
+    tracing::error!(%error, "cleanup trash purge failed");
 }
 
 /// Drain the due releases once.

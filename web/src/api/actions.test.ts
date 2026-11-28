@@ -6,10 +6,14 @@ import {
     clearOverride,
     exportOverrides,
     importOverrides,
+    purge,
     type ReleaseDetail,
     detail as releaseDetail,
+    restore,
     type SearchView,
     search,
+    type TrashView,
+    trash,
     writeOverride,
 } from '@/api/generated';
 import {
@@ -18,10 +22,13 @@ import {
     exportOverrideRules,
     importOverrideRules,
     pinReference,
+    purgeTrashItem,
     removeOverrides,
+    restoreTrashItem,
     saveOverrides,
     searchProvider,
     switchInRelease,
+    trashPaths,
 } from './actions';
 import { ApiError } from './queries';
 
@@ -29,6 +36,7 @@ vi.mock('@/api/generated', () => ({
     acceptMatch: vi.fn(),
     apply: vi.fn(),
     clearOverride: vi.fn(),
+    cleanup: vi.fn(),
     config: vi.fn(),
     detail: vi.fn(),
     exportOverrides: vi.fn(),
@@ -36,11 +44,15 @@ vi.mock('@/api/generated', () => ({
     library: vi.fn(),
     list: vi.fn(),
     listSources: vi.fn(),
+    listTrash: vi.fn(),
     preview: vi.fn(),
     problems: vi.fn(),
+    purge: vi.fn(),
     queue: vi.fn(),
+    restore: vi.fn(),
     search: vi.fn(),
     stats: vi.fn(),
+    trash: vi.fn(),
     writeOverride: vi.fn(),
 }));
 
@@ -368,5 +380,48 @@ describe('override export and import', () => {
         expect(importOverrides).toHaveBeenCalledWith({ body: { rules } });
         expect(client.invalidateQueries).toHaveBeenCalledWith({ queryKey: ['review'] });
         expect(client.invalidateQueries).toHaveBeenCalledTimes(7);
+    });
+});
+
+describe('cleanup actions', () => {
+    const item = {
+        id: 3,
+        root_id: 1,
+        original_rel_path: 'Show',
+        size: 10,
+        file_count: 1,
+        reason: 'sidecars_only',
+        trashed_at: '2026-01-01T00:00:00Z',
+        purge_after: '2026-01-31T00:00:00Z',
+        state: 'trashed',
+    };
+
+    it('sends the selected rows with their fingerprints', async () => {
+        const answer: TrashView = { items: [item], refused: [] };
+        vi.mocked(trash).mockResolvedValue({ data: answer } as never);
+        const client = newClient();
+        const selected = [{ root_id: 1, rel_path: 'Show', fingerprint: 'blake3:abc' }];
+
+        await expect(trashPaths(client, selected)).resolves.toEqual(answer);
+
+        expect(trash).toHaveBeenCalledWith({ body: { items: selected } });
+        expect(client.invalidateQueries).toHaveBeenCalledWith({ queryKey: ['cleanup'] });
+        expect(client.invalidateQueries).toHaveBeenCalledWith({ queryKey: ['trash'] });
+        expect(client.invalidateQueries).toHaveBeenCalledWith({ queryKey: ['library'] });
+        expect(client.invalidateQueries).toHaveBeenCalledTimes(9);
+    });
+
+    it('restores and purges one id and refreshes the caches', async () => {
+        vi.mocked(restore).mockResolvedValue({ data: { ...item, state: 'restored' } } as never);
+        vi.mocked(purge).mockResolvedValue({ data: { ...item, state: 'purged' } } as never);
+        const client = newClient();
+
+        await expect(restoreTrashItem(client, 3)).resolves.toMatchObject({ state: 'restored' });
+        await expect(purgeTrashItem(client, 3)).resolves.toMatchObject({ state: 'purged' });
+
+        expect(restore).toHaveBeenCalledWith({ path: { id: 3 } });
+        expect(purge).toHaveBeenCalledWith({ path: { id: 3 } });
+        expect(client.invalidateQueries).toHaveBeenCalledWith({ queryKey: ['cleanup'] });
+        expect(client.invalidateQueries).toHaveBeenCalledTimes(18);
     });
 });

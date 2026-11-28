@@ -58,6 +58,15 @@ pub enum EventKind {
     /// A person wrote an override rule (the web UI's actions).
     #[serde(rename = "override.written")]
     OverrideWritten,
+    /// Paths moved from a source root into the cleanup trash.
+    #[serde(rename = "cleanup.trashed")]
+    CleanupTrashed,
+    /// A trashed path was moved back to its source root.
+    #[serde(rename = "cleanup.restored")]
+    CleanupRestored,
+    /// A trashed path was deleted for good, by an action or the purge.
+    #[serde(rename = "cleanup.purged")]
+    CleanupPurged,
 }
 
 impl EventKind {
@@ -77,6 +86,9 @@ impl EventKind {
             Self::WatchRescan => "watch.rescan",
             Self::ReleaseRescan => "release.rescan",
             Self::OverrideWritten => "override.written",
+            Self::CleanupTrashed => "cleanup.trashed",
+            Self::CleanupRestored => "cleanup.restored",
+            Self::CleanupPurged => "cleanup.purged",
         }
     }
 
@@ -97,6 +109,9 @@ impl EventKind {
             "watch.rescan" => Self::WatchRescan,
             "release.rescan" => Self::ReleaseRescan,
             "override.written" => Self::OverrideWritten,
+            "cleanup.trashed" => Self::CleanupTrashed,
+            "cleanup.restored" => Self::CleanupRestored,
+            "cleanup.purged" => Self::CleanupPurged,
             _ => return None,
         })
     }

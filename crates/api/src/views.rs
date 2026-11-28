@@ -4,16 +4,19 @@
 //! contract. These functions are the one place the two meet, so a store enum
 //! or field can move without changing the JSON.
 
+use bakalibrary_engine::{CleanupFile, CleanupKind, CleanupRow};
 use bakalibrary_matcher::candidate::{Candidate, Format, Provider};
-use bakalibrary_store::records::state::{ManifestEntryKind, MatchMethod};
+use bakalibrary_store::records::state::{
+    CleanupReason, ManifestEntryKind, MatchMethod, TrashState,
+};
 use bakalibrary_store::records::{
     EventRecord, FileRecord, ManifestEntry, MatchRecord, OverrideRecord, ReleaseRecord,
-    ReleaseState, SourceRootRecord,
+    ReleaseState, SourceRootRecord, TrashItemRecord,
 };
 
 use crate::wire::{
-    DuplicateView, EventView, FileView, ManifestView, MatchView, OverrideView, ReleaseSummary,
-    SearchHitView, SourceRootView,
+    CleanupFileView, CleanupRowView, DuplicateView, EventView, FileView, ManifestView, MatchView,
+    OverrideView, ReleaseSummary, SearchHitView, SourceRootView, TrashItemView,
 };
 
 /// The text form of a release state.
@@ -178,6 +181,86 @@ pub fn event(record: &EventRecord) -> EventView {
         kind: record.kind.clone(),
         release_id: record.release_id,
         payload: record.payload.clone(),
+    }
+}
+
+/// The text form of a cleanup kind.
+#[must_use]
+pub const fn cleanup_kind_name(kind: CleanupKind) -> &'static str {
+    match kind {
+        CleanupKind::Folder => "folder",
+        CleanupKind::Loose => "loose",
+    }
+}
+
+/// The text form of a cleanup reason.
+#[must_use]
+pub const fn cleanup_reason_name(reason: CleanupReason) -> &'static str {
+    match reason {
+        CleanupReason::Empty => "empty",
+        CleanupReason::SidecarsOnly => "sidecars_only",
+        CleanupReason::IgnoredFilesOnly => "ignored_files_only",
+        CleanupReason::LooseSidecar => "loose_sidecar",
+    }
+}
+
+/// The text form of a trash state.
+#[must_use]
+pub const fn trash_state_name(state: TrashState) -> &'static str {
+    match state {
+        TrashState::Trashed => "trashed",
+        TrashState::Restored => "restored",
+        TrashState::Purged => "purged",
+    }
+}
+
+/// One cleanup row.
+#[must_use]
+pub fn cleanup_row(record: &CleanupRow) -> CleanupRowView {
+    CleanupRowView {
+        root_id: record.root_id,
+        root: record.root.display().to_string(),
+        rel_path: record.rel_path.clone(),
+        kind: cleanup_kind_name(record.kind).to_owned(),
+        reason: cleanup_reason_name(record.reason).to_owned(),
+        selectable: record.selectable,
+        size: i64::try_from(record.size).unwrap_or(i64::MAX),
+        file_count: record.file_count,
+        roles: record
+            .roles
+            .iter()
+            .map(|count| (role_name(count.role).to_owned(), count.count))
+            .collect(),
+        last_changed: record.last_changed,
+        fingerprint: record.fingerprint.clone(),
+        files: record.files.iter().map(cleanup_file).collect(),
+    }
+}
+
+/// One file under a cleanup row.
+#[must_use]
+pub fn cleanup_file(file: &CleanupFile) -> CleanupFileView {
+    CleanupFileView {
+        rel_path: file.rel_path.clone(),
+        role: role_name(file.role).to_owned(),
+        size: i64::try_from(file.size).unwrap_or(i64::MAX),
+        mtime: file.mtime,
+    }
+}
+
+/// One trashed path.
+#[must_use]
+pub fn trash_item(record: &TrashItemRecord) -> TrashItemView {
+    TrashItemView {
+        id: record.id,
+        root_id: record.source_root_id,
+        original_rel_path: record.original_rel_path.clone(),
+        size: record.size,
+        file_count: record.file_count,
+        reason: cleanup_reason_name(record.reason).to_owned(),
+        trashed_at: record.trashed_at,
+        purge_after: record.purge_after,
+        state: trash_state_name(record.state).to_owned(),
     }
 }
 

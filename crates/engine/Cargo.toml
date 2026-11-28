@@ -14,6 +14,7 @@ bakalibrary-schema.workspace = true
 bakalibrary-sidecar.workspace = true
 bakalibrary-store.workspace = true
 bakalibrary-sync.workspace = true
+blake3.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true

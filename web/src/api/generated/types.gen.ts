@@ -33,6 +33,102 @@ export type BudgetView = {
 };
 
 /**
+ * One file under a cleanup row.
+ */
+export type CleanupFileView = {
+    /**
+     * Path relative to the source root.
+     */
+    rel_path: string;
+    /**
+     * Video, subtitle, audio, font, extra, image or ignored.
+     */
+    role: string;
+    /**
+     * Size in bytes.
+     */
+    size: number;
+    /**
+     * Modification time at the scan.
+     */
+    mtime: string;
+};
+
+/**
+ * One path the cleanup list offers.
+ */
+export type CleanupRowView = {
+    /**
+     * The source root the path lives under.
+     */
+    root_id: number;
+    /**
+     * The root's absolute path.
+     */
+    root: string;
+    /**
+     * Folder path relative to the root, or the loose file's name.
+     */
+    rel_path: string;
+    /**
+     * `folder` or `loose`.
+     */
+    kind: string;
+    /**
+     * `empty`, `sidecars_only`, `ignored_files_only` or `loose_sidecar`.
+     */
+    reason: string;
+    /**
+     * Whether a person may select the row. Unknown loose files are never selectable.
+     */
+    selectable: boolean;
+    /**
+     * Total size in bytes.
+     */
+    size: number;
+    /**
+     * Number of files.
+     */
+    file_count: number;
+    /**
+     * File count by role (`video`, `subtitle`, `audio`, `font`, `extra`, `image`, `ignored`), in the plan's role order; a role with no file is omitted.
+     */
+    roles: {
+        [key: string]: number;
+    };
+    /**
+     * The newest modification time among the folder and its files.
+     */
+    last_changed: string;
+    /**
+     * Hash of every path, size and mtime the row showed. The trash action refuses the path when it no longer matches.
+     */
+    fingerprint: string;
+    /**
+     * Every file, for the page's tree.
+     */
+    files: Array<CleanupFileView>;
+};
+
+/**
+ * The cleanup page's whole answer.
+ */
+export type CleanupView = {
+    /**
+     * Whether the trash actions are allowed. The list is still shown when it is false.
+     */
+    enabled: boolean;
+    /**
+     * The quiet period a path needs, in hours.
+     */
+    min_age_hours: number;
+    /**
+     * Rows ordered by source root and path.
+     */
+    rows: Array<CleanupRowView>;
+};
+
+/**
  * A path the plan left alone and why.
  */
 export type ConflictView = {
@@ -900,6 +996,108 @@ export type SyncView = {
     duplicates: number;
 };
 
+/**
+ * One trashed path.
+ */
+export type TrashItemView = {
+    /**
+     * Store id.
+     */
+    id: number;
+    /**
+     * The source root the path came from.
+     */
+    root_id: number;
+    /**
+     * Where the path was before it moved.
+     */
+    original_rel_path: string;
+    /**
+     * Size in bytes when it moved.
+     */
+    size: number;
+    /**
+     * Number of files when it moved.
+     */
+    file_count: number;
+    /**
+     * Why it was offered for cleanup.
+     */
+    reason: string;
+    /**
+     * When it moved into the trash.
+     */
+    trashed_at: string;
+    /**
+     * When the purge may delete it.
+     */
+    purge_after: string;
+    /**
+     * `trashed`, `restored` or `purged`.
+     */
+    state: string;
+};
+
+/**
+ * One selected path the trash action refused.
+ */
+export type TrashRefusalView = {
+    /**
+     * The source root the request named.
+     */
+    root_id: number;
+    /**
+     * The path that was refused.
+     */
+    rel_path: string;
+    /**
+     * What changed or why it cannot be moved.
+     */
+    reason: string;
+};
+
+/**
+ * The paths one trash action should move.
+ */
+export type TrashRequest = {
+    /**
+     * One entry per selected row.
+     */
+    items: Array<TrashRequestItem>;
+};
+
+/**
+ * One path to move to the trash.
+ */
+export type TrashRequestItem = {
+    /**
+     * The source root the row came from.
+     */
+    root_id: number;
+    /**
+     * Folder path relative to the root, or the loose file's name.
+     */
+    rel_path: string;
+    /**
+     * The fingerprint the list showed for the row.
+     */
+    fingerprint: string;
+};
+
+/**
+ * What one trash action did.
+ */
+export type TrashView = {
+    /**
+     * The paths that moved into the trash.
+     */
+    items: Array<TrashItemView>;
+    /**
+     * The paths that were refused, with their reasons.
+     */
+    refused: Array<TrashRefusalView>;
+};
+
 export type ActivityData = {
     body?: never;
     path?: never;
@@ -928,6 +1126,150 @@ export type ActivityResponses = {
 };
 
 export type ActivityResponse = ActivityResponses[keyof ActivityResponses];
+
+export type CleanupData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/cleanup';
+};
+
+export type CleanupErrors = {
+    /**
+     * A source root could not be read, or a store read failed
+     */
+    500: ProblemBody;
+};
+
+export type CleanupError = CleanupErrors[keyof CleanupErrors];
+
+export type CleanupResponses = {
+    /**
+     * The rows, their reasons and their fingerprints
+     */
+    200: CleanupView;
+};
+
+export type CleanupResponse = CleanupResponses[keyof CleanupResponses];
+
+export type TrashData = {
+    /**
+     * The selected paths and the fingerprints the list showed
+     */
+    body: TrashRequest;
+    path?: never;
+    query?: never;
+    url: '/api/cleanup/trash';
+};
+
+export type TrashErrors = {
+    /**
+     * Cleanup is not enabled
+     */
+    400: ProblemBody;
+    /**
+     * A store read or write failed; a failed record write puts the folder back
+     */
+    500: ProblemBody;
+};
+
+export type TrashError = TrashErrors[keyof TrashErrors];
+
+export type TrashResponses = {
+    /**
+     * The trashed rows and the refused paths
+     */
+    200: TrashView;
+};
+
+export type TrashResponse = TrashResponses[keyof TrashResponses];
+
+export type ListTrashData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/trash';
+};
+
+export type ListTrashErrors = {
+    /**
+     * A store read failed
+     */
+    500: ProblemBody;
+};
+
+export type ListTrashError = ListTrashErrors[keyof ListTrashErrors];
+
+export type ListTrashResponses = {
+    /**
+     * Trashed rows with their purge dates
+     */
+    200: Array<TrashItemView>;
+};
+
+export type ListTrashResponse = ListTrashResponses[keyof ListTrashResponses];
+
+export type RestoreData = {
+    body?: never;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/api/trash/{id}/restore';
+};
+
+export type RestoreErrors = {
+    /**
+     * Cleanup is off, the row is not trashed, or its original path is occupied
+     */
+    400: ProblemBody;
+    /**
+     * No trash row has that id
+     */
+    404: ProblemBody;
+};
+
+export type RestoreError = RestoreErrors[keyof RestoreErrors];
+
+export type RestoreResponses = {
+    /**
+     * The row after the restore
+     */
+    200: TrashItemView;
+};
+
+export type RestoreResponse = RestoreResponses[keyof RestoreResponses];
+
+export type PurgeData = {
+    body?: never;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/api/trash/{id}';
+};
+
+export type PurgeErrors = {
+    /**
+     * Cleanup is off, or the row is not trashed
+     */
+    400: ProblemBody;
+    /**
+     * No trash row has that id
+     */
+    404: ProblemBody;
+};
+
+export type PurgeError = PurgeErrors[keyof PurgeErrors];
+
+export type PurgeResponses = {
+    /**
+     * The row after the removal
+     */
+    200: TrashItemView;
+};
+
+export type PurgeResponse = PurgeResponses[keyof PurgeResponses];
 
 export type ConfigData = {
     body?: never;

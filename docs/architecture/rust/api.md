@@ -37,6 +37,11 @@ actor header name, the image cache folder and the `ImageFetch` seam.
 | `POST /api/apply` | `Engine::apply_now` |
 | `GET /api/library` | manifest rows plus release names |
 | `GET /api/problems` | orphan sidecars, duplicate report, plan conflicts, skipped releases, failed events |
+| `GET /api/cleanup` | `Engine::cleanup`: a fresh scan of every root, with reasons and fingerprints |
+| `POST /api/cleanup/trash` | `Engine::trash`: fingerprint-checked renames into the trash |
+| `GET /api/trash` | `TrashRepo::list(Trashed)` |
+| `POST /api/trash/{id}/restore` | `Engine::restore_trash` |
+| `DELETE /api/trash/{id}` | `Engine::purge_trash_item`, the per-item delete-now |
 | `GET /api/stats` | state counts, queue depth, provider budgets and recent events |
 | `GET /api/activity` | stored event history with release and kind filters |
 | `GET /api/events` | Server-Sent Events from the engine broadcast |
@@ -84,6 +89,13 @@ resolve to a stored rule plus match rows the same way.
   page in one store transaction and publishes one `override.written` event
   with the count. It leaves release states alone: the rules apply on the next
   pipeline pass, as the `overrides import` command does.
+- `cleanup(now)` scans every source root and returns the video-less rows.
+- `trash(requests, actor, now)` re-checks each request and returns what moved
+  and what was refused. `restore_trash(id, actor, now)` and
+  `purge_trash_item(id, actor, now)` act on one row, and `purge_trash(now)`
+  is the timed sweep the worker runs. All four publish a `cleanup.*` event;
+  only the person actions carry the actor. A disabled cleanup is
+  `CleanupError::Disabled`, which the API answers `400`.
 
 An action without the header records no `actor` key, so the Activity page can
 tell a person action from the pipeline's own events.
@@ -146,3 +158,7 @@ claim one film, a prefer write through the override route leaves them
 matched, and the next problems call names the other release as the winner. `events.rs` covers the history filters, the SSE frame contract and the
 `text/event-stream` response. `images.rs` covers the allowlist, the disk cache
 (hit without a second fetch), the upstream 502 and malformed URLs.
+`cleanup.rs` covers the list shape and fingerprint, the folder and loose
+sidecar selection rules, trash/restore/delete-now over HTTP, a changed folder
+refused without stopping the batch, the disabled list and 400 action, the
+unknown trash id 404 and the actor in the `cleanup.trashed` event.

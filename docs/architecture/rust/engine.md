@@ -1,8 +1,10 @@
 # engine
 
-Files: `crates/engine/src/lib.rs`, `engine.rs`, `actions.rs`, `queue.rs`,
-`events.rs`, `error.rs`, `pipeline/mod.rs`, `pipeline/release.rs`,
-`pipeline/scan.rs`,
+Files: `crates/engine/src/lib.rs`, `engine.rs`, `actions/mod.rs`,
+`actions/overrides.rs`, `actions/cleanup.rs`, `actions/trash.rs`, `queue.rs`,
+`events.rs`, `error.rs`, `cleanup/mod.rs`, `cleanup/list.rs`, `cleanup/row.rs`,
+`cleanup/trash.rs`, `cleanup/probe.rs`, `pipeline/mod.rs`,
+`pipeline/release.rs`, `pipeline/scan.rs`,
 `pipeline/match.rs`, `pipeline/catalog.rs`, `pipeline/sync.rs`,
 `link/mod.rs`, `link/prepare.rs`, `link/item.rs`, `link/entries.rs`,
 `link/meta.rs`, `link/error.rs`.
@@ -89,7 +91,7 @@ catalog reports the AniList pace for the Dashboard.
 
 ## Actions
 
-`actions.rs` holds the rules the web UI triggers. The API crate calls these
+`actions/` holds the rules the web UI triggers. The API crate calls these
 methods and never writes a rule itself.
 
 - `pin_release(id, ref, fields, actor, now)` writes the override keyed by the
@@ -111,12 +113,52 @@ methods and never writes a rule itself.
 A missing actor adds no `actor` key, so a person action is distinguishable
 from the pipeline's own events.
 
+## Cleanup
+
+`cleanup/` is the video-less folder feature (PLAN section 5.11). The list is
+built even when cleanup is off: it is useful on its own and the page disables
+the actions.
+
+- `cleanup/list.rs` scans every source root once. Folder releases go through
+  `cleanup/row.rs`, which refuses a video (extras included), a
+  `*.parts`/`*.!qB` marker, a `keep` override, and a folder whose newest file
+  or folder mtime is inside `cleanup.min_age`. The reason is `empty`,
+  `ignored_files_only` (every file also matches an ignore glob) or
+  `sidecars_only` (the release's own `.nfo` and images left). Loose root files
+  are `loose_sidecar` rows when their role is subtitle, audio or font and are
+  selectable; an unknown or image file is shown with `ignored_files_only` and
+  is never selectable. A row carries the file list, size, role counts, last
+  change and a BLAKE3 fingerprint over every path, size and mtime.
+- `cleanup/probe.rs` renames a dot-prefixed scratch folder from each root into
+  the trash and back at startup. A `st_dev` check would pass between two bind
+  mounts of one filesystem and still fail the rename, so the probe is the only
+  honest test. A failure disables cleanup.
+- `cleanup/trash.rs` names a trash entry from the timestamp and a hash of the
+  source path, moves it with one `rename`, restores it only when the original
+  path is free, and removes a folder with `remove_dir_all` (a loose file with
+  `remove_file`).
+- `actions/cleanup.rs` holds the engine methods. `cleanup(now)` lists.
+  `trash(requests, actor, now)` re-checks each path: a direct child of a
+  registered root, not a symlink, freshly scanned, the same fingerprint and
+  the same conditions; a refusal is per row and the batch continues. The
+  rename happens first and the `trash_item` row second, and a failed row
+  write puts the folder back. `restore_trash` and `purge_trash_item` move the
+  row state, and `purge_trash(now)` removes every row past its date. Each
+  batch publishes `cleanup.trashed`, `cleanup.restored` or `cleanup.purged`
+  with the paths and sizes; the automatic purge has no actor.
+
+The worker calls `purge_trash` at startup and hourly. Trashing a folder is
+not a reconcile: the watcher sees the removal and marks the release dirty, and
+the next pass records it `empty` and removes its manifest entries the normal
+way.
+
 ## Events
 
 `events::EventKind` is the engine-owned vocabulary (`release.scanned`,
 `release.matched`, `release.review`, `release.ignored`, `release.empty`,
 `release.skipped`, `release.linked`, `release.failed`, `sync.applied`,
-`watch.rescan`, `release.rescan`, `override.written`). `Events::publish` appends the row through `EventRepo` first
+`watch.rescan`, `release.rescan`, `override.written`, `cleanup.trashed`,
+`cleanup.restored`, `cleanup.purged`). `Events::publish` appends the row through `EventRepo` first
 and then broadcasts the stored `Event` on a bounded `tokio::sync::broadcast`
 channel. A subscriber that lags loses broadcasts but can reload the history
 from the store; no subscriber is not an error.
@@ -196,4 +238,11 @@ a spawned task. `link.rs` covers the linking stage and `offset.rs` the episode
 offset. `actions.rs` covers the pin and override writes with the actor in the
 event payload, the pending transition of a non-reference rule, and that
 `preview` writes nothing while `apply_now` writes the tree and publishes the
-actor.
+actor. `cleanup.rs` rebuilds the media host corpus and checks the list holds exactly
+the six video-less folders with their reasons, that the loose `The Boy and the
+Heron` subtitle is not offered and `cert.pem`, `key.pem` and the `.parts` file
+are never selectable, the minimum age, partial markers, extras, `keep`, the
+trash/restore round trip for a folder and a loose sidecar, the refusal of a
+folder that gained a video or changed its fingerprint, `..`, nested,
+absolute and symlink paths, a failed startup probe, the timed purge and the
+disabled actions.

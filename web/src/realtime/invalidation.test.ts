@@ -39,10 +39,22 @@ describe('invalidationKeys', () => {
         expect(keys).toContainEqual(queryKeys.library);
     });
 
+    it('refreshes the cleanup, trash and library views for a cleanup event', () => {
+        for (const kind of ['cleanup.trashed', 'cleanup.restored', 'cleanup.purged']) {
+            const keys = invalidationKeys(kind);
+
+            expect(keys).toContainEqual(queryKeys.cleanup);
+            expect(keys).toContainEqual(queryKeys.trash);
+            expect(keys).toContainEqual(queryKeys.library);
+            expect(keys).toContainEqual(queryKeys.releases);
+            expect(keys).toContainEqual(queryKeys.activity);
+        }
+    });
+
     it('reloads every cache after a lag frame', () => {
         const keys = invalidationKeys('lag');
 
-        expect(keys).toHaveLength(10);
+        expect(keys).toHaveLength(12);
         expect(keys).toContainEqual(queryKeys.stats);
         expect(keys).toContainEqual(queryKeys.activity);
         expect(keys).toContainEqual(queryKeys.releases);
@@ -53,6 +65,8 @@ describe('invalidationKeys', () => {
         expect(keys).toContainEqual(queryKeys.config);
         expect(keys).toContainEqual(queryKeys.overrides);
         expect(keys).toContainEqual(queryKeys.search);
+        expect(keys).toContainEqual(queryKeys.cleanup);
+        expect(keys).toContainEqual(queryKeys.trash);
     });
 
     it('keeps activity and counters fresh for an unknown kind', () => {

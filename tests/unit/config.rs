@@ -71,6 +71,29 @@ fn defaults_cleanup_and_naming() {
 }
 
 #[test]
+fn validate_rejects_enabled_cleanup_without_a_trash_folder() {
+    let mut config = Config::default();
+    config.cleanup.trash_dir = PathBuf::new();
+    assert!(
+        config.validate().is_ok(),
+        "off cleanup needs no trash folder"
+    );
+
+    config.cleanup.enabled = true;
+    let error = config.validate().unwrap_err();
+    assert!(
+        matches!(
+            error,
+            ConfigError::Invalid {
+                key: "cleanup.trash_dir",
+                ..
+            }
+        ),
+        "{error}"
+    );
+}
+
+#[test]
 fn toml_file_overrides_defaults() {
     let loaded = load_toml(
         r#"

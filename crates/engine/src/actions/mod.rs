@@ -12,7 +12,9 @@
 //! override writes, since both touch the override store and the match rows
 //! the same way.
 
+mod cleanup;
 mod overrides;
+mod trash;
 
 use bakalibrary_schema::MediaKind;
 use bakalibrary_schema::ProviderRef;

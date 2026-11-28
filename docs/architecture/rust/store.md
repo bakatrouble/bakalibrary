@@ -76,6 +76,13 @@ connection and expose inherent methods. There is no `Store`-wide trait.
   have an id; an existing row keeps its id and takes a changed kind hint. The
   linking stage resolves a release's `root_id` to the absolute path its
   relative paths start from.
+- `Store::trash` (`repos/trash.rs`): insert a cleanup trash row (the store owns
+  the id), read one by id, list the rows in one state oldest first, list the
+  trashed rows whose purge date has passed, and move a row to another state.
+  The engine writes the row after the rename and rolls the rename back when
+  the write fails; a missing id is `StoreError::MissingTrashItem`. The
+  `trash_item.source_root_id` foreign key is `RESTRICT`, so a root with trash
+  history cannot be deleted.
 
 ### Match rows and the review queue
 
@@ -148,4 +155,6 @@ manifest round trip, the upsert replacing kind/target/owner, the list scopes
 (everything, one release, global), the batch upsert, path deletes, the row a
 release deletion leaves unowned, and the source-root reads. `overrides.rs`
 covers the rule round trip, the payload validation, exact-key and glob
-resolution and the transactional pin write.
+resolution and the transactional pin write. `trash.rs` covers the insert and
+its root foreign key, the state-filtered ordered list, the due query, the
+state move and its missing id, and the restricted root delete.

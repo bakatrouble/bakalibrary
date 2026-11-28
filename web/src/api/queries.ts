@@ -4,9 +4,11 @@
 import { queryOptions } from '@tanstack/vue-query';
 import { type ActivityFilters, activityQuery } from '@/model/activity';
 import {
+    type CleanupView,
     detail,
     type EventView,
     activity as fetchActivity,
+    cleanup as fetchCleanup,
     config as fetchConfig,
     library as fetchLibrary,
     preview as fetchPlan,
@@ -14,6 +16,7 @@ import {
     type LibraryView,
     list,
     listSources,
+    listTrash,
     type PlanView,
     type ProblemsView,
     queue,
@@ -23,6 +26,7 @@ import {
     type SourceRootView,
     type StatsView,
     stats,
+    type TrashItemView,
 } from './generated';
 
 /** Every key the app reads. Detail keys nest under their collection key. */
@@ -39,6 +43,8 @@ export const queryKeys = {
     config: ['config'],
     overrides: ['overrides'],
     search: ['search'],
+    cleanup: ['cleanup'],
+    trash: ['trash'],
 } as const;
 
 /** A failed API call, with the status when the server answered. */
@@ -125,6 +131,14 @@ async function readLibrary(): Promise<LibraryView> {
     return unwrap(await fetchLibrary(), 'Loading the library');
 }
 
+async function readCleanup(): Promise<CleanupView> {
+    return unwrap(await fetchCleanup(), 'Loading the cleanup list');
+}
+
+async function readTrash(): Promise<TrashItemView[]> {
+    return unwrap(await listTrash(), 'Loading the trash');
+}
+
 async function readPlan(): Promise<PlanView> {
     return unwrap(await fetchPlan(), 'Building the plan');
 }
@@ -178,6 +192,20 @@ export const problemsQuery = queryOptions({
 export const libraryQuery = queryOptions({
     queryKey: queryKeys.library,
     queryFn: readLibrary,
+    staleTime: 10_000,
+});
+
+/** GET /api/cleanup: the video-less folders and orphan loose sidecars. */
+export const cleanupQuery = queryOptions({
+    queryKey: queryKeys.cleanup,
+    queryFn: readCleanup,
+    staleTime: 30_000,
+});
+
+/** GET /api/trash: the paths currently in the cleanup trash. */
+export const trashQuery = queryOptions({
+    queryKey: queryKeys.trash,
+    queryFn: readTrash,
     staleTime: 10_000,
 });
 

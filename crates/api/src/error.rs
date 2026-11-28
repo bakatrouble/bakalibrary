@@ -60,6 +60,9 @@ impl From<bakalibrary_store::StoreError> for ApiError {
             StoreError::MissingRelease { id } => {
                 Self::NotFound(format!("release {id} is not in the store"))
             }
+            StoreError::MissingTrashItem { id } => {
+                Self::NotFound(format!("trash item {id} is not in the store"))
+            }
             other => Self::Store(other),
         }
     }
@@ -74,6 +77,19 @@ impl From<bakalibrary_engine::EngineError> for ApiError {
             }
             EngineError::InvalidAction { reason } => Self::BadRequest(reason),
             EngineError::Store(error) => Self::from(error),
+            EngineError::Cleanup(error) => match error {
+                bakalibrary_engine::CleanupError::MissingTrash { .. } => {
+                    Self::NotFound(error.to_string())
+                }
+                bakalibrary_engine::CleanupError::Disabled
+                | bakalibrary_engine::CleanupError::InvalidPath { .. }
+                | bakalibrary_engine::CleanupError::Occupied { .. }
+                | bakalibrary_engine::CleanupError::NotTrashed { .. }
+                | bakalibrary_engine::CleanupError::MissingRoot { .. } => {
+                    Self::BadRequest(error.to_string())
+                }
+                other => Self::Engine(EngineError::Cleanup(other)),
+            },
             other => Self::Engine(other),
         }
     }

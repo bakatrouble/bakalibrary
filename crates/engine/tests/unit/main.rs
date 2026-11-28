@@ -6,6 +6,7 @@
 
 mod actions;
 mod catalog;
+mod cleanup;
 mod engine_decisions;
 mod engine_pipeline;
 mod events_bus;

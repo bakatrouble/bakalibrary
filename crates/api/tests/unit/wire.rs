@@ -1,7 +1,8 @@
 //! Wire timestamps are RFC 3339, the format the web client parses.
 
 use bakalibrary_api::wire::{
-    EventView, FileView, MatchView, OverrideView, ReleaseSummary, StatsView,
+    CleanupFileView, CleanupRowView, EventView, FileView, MatchView, OverrideView, ReleaseSummary,
+    StatsView, TrashItemView,
 };
 use serde_json::json;
 use time::OffsetDateTime;
@@ -98,4 +99,46 @@ fn every_wire_timestamp_serializes_as_rfc3339() {
     })
     .expect("stats");
     assert_rfc3339(&stats["last_scan_at"]);
+}
+
+#[test]
+fn the_cleanup_timestamps_serialize_as_rfc3339() {
+    let file_view = CleanupFileView {
+        rel_path: "Anime/Show/Episode.srt".to_owned(),
+        role: "subtitle".to_owned(),
+        size: 10,
+        mtime: at(),
+    };
+    let cleanup = serde_json::to_value(CleanupRowView {
+        root_id: 1,
+        root: "/torrents/Anime".to_owned(),
+        rel_path: "Show".to_owned(),
+        kind: "folder".to_owned(),
+        reason: "sidecars_only".to_owned(),
+        selectable: true,
+        size: 10,
+        file_count: 1,
+        roles: [("subtitle".to_owned(), 1)].into_iter().collect(),
+        last_changed: at(),
+        fingerprint: "blake3:abc".to_owned(),
+        files: vec![file_view],
+    })
+    .expect("cleanup row");
+    assert_rfc3339(&cleanup["last_changed"]);
+    assert_rfc3339(&cleanup["files"][0]["mtime"]);
+
+    let trash = serde_json::to_value(TrashItemView {
+        id: 1,
+        root_id: 1,
+        original_rel_path: "Show".to_owned(),
+        size: 10,
+        file_count: 1,
+        reason: "sidecars_only".to_owned(),
+        trashed_at: at(),
+        purge_after: at(),
+        state: "trashed".to_owned(),
+    })
+    .expect("trash item");
+    assert_rfc3339(&trash["trashed_at"]);
+    assert_rfc3339(&trash["purge_after"]);
 }

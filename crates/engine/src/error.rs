@@ -13,6 +13,7 @@ use bakalibrary_store::StoreError;
 use bakalibrary_sync::SyncError;
 use thiserror::Error;
 
+use crate::cleanup::CleanupError;
 use crate::link::LinkError;
 use crate::pipeline::CatalogError;
 
@@ -37,6 +38,9 @@ pub enum EngineError {
     /// A provider answer could not be fetched.
     #[error(transparent)]
     Catalog(#[from] CatalogError),
+    /// A cleanup list, trash, restore or purge failed before it could act.
+    #[error(transparent)]
+    Cleanup(#[from] CleanupError),
     /// A parser result could not be stored as JSON.
     #[error("cannot store the parsed release: {0}")]
     Json(#[from] serde_json::Error),

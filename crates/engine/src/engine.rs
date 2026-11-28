@@ -12,6 +12,7 @@ use std::sync::Arc;
 use bakalibrary_store::Store;
 use time::OffsetDateTime;
 
+use crate::cleanup::CleanupSettings;
 use crate::error::EngineError;
 use crate::events::{DEFAULT_CAPACITY, Events};
 use crate::pipeline::{Catalog, Pipeline, PipelineConfig, RunReport, SharedArtwork, SharedCatalog};
@@ -25,6 +26,7 @@ pub struct Engine {
     pub(crate) catalog: SharedCatalog,
     pub(crate) artwork: SharedArtwork,
     pub(crate) config: Arc<PipelineConfig>,
+    pub(crate) cleanup: CleanupSettings,
     pub(crate) worker: tokio::sync::Mutex<()>,
 }
 
@@ -56,8 +58,19 @@ impl Engine {
             catalog,
             artwork,
             config: Arc::new(config),
+            cleanup: CleanupSettings::disabled(),
             worker: tokio::sync::Mutex::new(()),
         }
+    }
+
+    /// Use these cleanup settings instead of the disabled default.
+    ///
+    /// The binary probes the trash folder at startup and hands the result
+    /// here; tests that do not exercise cleanup keep the default.
+    #[must_use]
+    pub fn with_cleanup(mut self, cleanup: CleanupSettings) -> Self {
+        self.cleanup = cleanup;
+        self
     }
 
     /// The dirty queue the watcher feeds.
