@@ -1,10 +1,8 @@
-//! Figment layering: defaults < TOML file < environment.
+//! Layered loading with `rune_config`: defaults < TOML file < environment.
 
 use std::path::{Path, PathBuf};
 
-use figment::Figment;
-use figment::providers::{Format, Serialized, Toml};
-use figment::{Profile, value::Dict};
+use rune_config::ConfigLoader;
 
 use crate::config::env;
 use crate::config::{Config, ConfigError, Loaded, Secrets};
@@ -43,22 +41,28 @@ pub fn load_with<F>(file: Option<&Path>, lookup: F) -> Result<Loaded, ConfigErro
 where
     F: Fn(&str) -> Option<String>,
 {
-    let mut figment = Figment::from(Serialized::defaults(Config::default()));
+    if let Some(path) = file
+        && !path.is_file()
+    {
+        return Err(ConfigError::MissingFile {
+            path: path.to_path_buf(),
+        });
+    }
+    let mapping = env::mapping();
+    let vars: Vec<(String, String)> = env::names()
+        .filter_map(|name| Some((name.to_owned(), lookup(name)?)))
+        .collect();
+    let mut builder = ConfigLoader::new().with_defaults_from(&Config::default());
     if let Some(path) = file {
-        if !path.is_file() {
-            return Err(ConfigError::MissingFile {
-                path: path.to_path_buf(),
-            });
-        }
-        figment = figment.merge(Toml::file(path));
+        // Required: a file the caller named (or the discovered
+        // `./config.toml`) must exist; checked above either way.
+        builder = builder.with_project_file(path, true);
     }
-    let overrides: Dict = env::overrides(&lookup)?;
-    if !overrides.is_empty() {
-        figment = figment.merge(Serialized::from(overrides, Profile::Default));
-    }
-    // A TOML file that sets an unknown key is accepted; figment drops it on
-    // extraction, so a config from a newer version still loads.
-    let config: Config = figment.extract()?;
+    let loaded = builder.with_env(vars, &mapping).load()?;
+    // A TOML file that sets an unknown key is accepted; `Config` has no
+    // `deny_unknown_fields`, so it is dropped on deserialization, and a
+    // config from a newer version still loads.
+    let config: Config = loaded.deserialize()?;
     config.validate()?;
     Ok(Loaded {
         config,

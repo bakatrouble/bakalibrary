@@ -1,4 +1,5 @@
-//! Service configuration: the typed settings, figment loading and validation.
+//! Service configuration: the typed settings, `rune_config` loading and
+//! validation.
 //!
 //! # Layers
 //!
@@ -11,10 +12,11 @@
 //! Unknown TOML keys are ignored, as in bakasync. A key the file sets and
 //! the environment also sets is taken from the environment.
 //!
-//! The two secrets ([`Secrets`]) come only from `BAKALIBRARY_TMDB_TOKEN` and
-//! `BAKALIBRARY_JELLYFIN_API_KEY`; a TOML key with either name is ignored.
-//! Nothing in this module logs a secret: [`Config::summary`] and
-//! [`Secrets::summary`] report set/unset and masked proxy URLs only.
+//! The two secrets ([`Secrets`]) come only from `BAKALIBRARY__TMDB_TOKEN`
+//! and `BAKALIBRARY__JELLYFIN_API_KEY`; they never reach `rune_config`, so a
+//! TOML key with either name is ignored. Nothing in this module logs a
+//! secret: [`Config::summary`] and [`Secrets::summary`] report set/unset
+//! and masked proxy URLs only.
 
 mod env;
 mod loader;
@@ -186,21 +188,11 @@ pub enum ConfigError {
         /// The path that was selected.
         path: PathBuf,
     },
-    /// A layer failed to read or deserialize (the figment message names the
-    /// file or environment variable). Boxed because figment's own error type
-    /// is large and every helper in this module returns this enum.
+    /// A layer failed to load, or the merged configuration failed to
+    /// deserialize (the message names the file or environment variable and,
+    /// where known, the key).
     #[error(transparent)]
-    Figment(Box<figment::Error>),
-    /// An environment value does not have the type of its key.
-    #[error("invalid value for {name}: {value:?} ({reason})")]
-    Env {
-        /// Environment variable name.
-        name: &'static str,
-        /// Offending value.
-        value: String,
-        /// What is wrong with it.
-        reason: String,
-    },
+    Load(#[from] rune_config::ConfigErrors),
     /// A setting is present but cannot be used.
     #[error("invalid configuration: {key}: {reason}")]
     Invalid {
@@ -209,12 +201,6 @@ pub enum ConfigError {
         /// What is wrong with it.
         reason: String,
     },
-}
-
-impl From<figment::Error> for ConfigError {
-    fn from(err: figment::Error) -> Self {
-        Self::Figment(Box::new(err))
-    }
 }
 
 fn require_not_empty(key: &'static str, path: &std::path::Path) -> Result<(), ConfigError> {

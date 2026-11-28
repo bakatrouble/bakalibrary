@@ -35,10 +35,10 @@ anitomy-ng = "=1.0.10"
 async-trait = "=0.1.92"
 clap = { version = "=4.6.8", features = ["derive", "env"] }
 deunicode = "1.6.2"
-figment = { version = "=0.10.19", features = ["toml"] }
 globset = "0.4.21"
 hunch = { version = "=2.1.0", default-features = false }
 regex = "1.13.2"
+rune-config = "=0.2.0"
 sea-orm = { version = "2.0.4", default-features = false, features = ["macros", "sqlx-sqlite", "runtime-tokio", "with-json", "with-time"] }
 sea-orm-migration = { version = "2.0.4", default-features = false, features = ["sqlx-sqlite", "runtime-tokio", "with-time"] }
 serde = { version = "1.0.229", features = ["derive"] }
@@ -56,7 +56,7 @@ walkdir = "2.5.1"
 [dependencies]
 bakalibrary-telemetry.workspace = true
 clap.workspace = true
-figment.workspace = true
+rune-config.workspace = true
 serde.workspace = true
 thiserror.workspace = true
 tracing.workspace = true

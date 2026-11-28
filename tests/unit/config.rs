@@ -129,20 +129,26 @@ fn unknown_toml_keys_are_ignored() {
 #[test]
 fn bad_environment_value_names_the_variable() {
     let err = load_vars(&[("BAKALIBRARY_SETTLE_SECS", "soon")]).unwrap_err();
-    let ConfigError::Env { name, value, .. } = err else {
-        panic!("expected an environment error, got {err}");
+    let ConfigError::Load(errors) = &err else {
+        panic!("expected a load error, got {err}");
     };
-    assert_eq!(name, "BAKALIBRARY_SETTLE_SECS");
-    assert_eq!(value, "soon");
+    let [issue] = errors.issues() else {
+        panic!("expected one issue, got {err}");
+    };
+    assert_eq!(
+        issue.source,
+        rune_config::Source::Env("BAKALIBRARY_SETTLE_SECS".to_owned())
+    );
+    assert!(issue.message.contains("soon"), "{}", issue.message);
 }
 
 #[test]
-fn bad_toml_type_is_a_figment_error() {
+fn bad_toml_type_is_a_load_error() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("config.toml");
     std::fs::write(&path, "settle_secs = \"soon\"\n").unwrap();
     let err = config::load_with(Some(&path), |_| None).unwrap_err();
-    assert!(matches!(err, ConfigError::Figment(_)), "{err}");
+    assert!(matches!(err, ConfigError::Load(_)), "{err}");
 }
 
 #[test]
@@ -163,8 +169,8 @@ fn secrets_come_only_from_the_environment() {
     );
 
     let loaded = load_vars(&[
-        ("BAKALIBRARY_TMDB_TOKEN", "  token-value  "),
-        ("BAKALIBRARY_JELLYFIN_API_KEY", " "),
+        ("BAKALIBRARY__TMDB_TOKEN", "  token-value  "),
+        ("BAKALIBRARY__JELLYFIN_API_KEY", " "),
     ])
     .unwrap();
     assert_eq!(loaded.secrets.tmdb_token.as_deref(), Some("token-value"));
@@ -227,5 +233,5 @@ fn unknown_kind_is_rejected() {
     let path = dir.path().join("config.toml");
     std::fs::write(&path, "[[source]]\npath = \"/mnt/x\"\nkind = \"series\"\n").unwrap();
     let err = config::load_with(Some(&path), |_| None).unwrap_err();
-    assert!(matches!(err, ConfigError::Figment(_)), "{err}");
+    assert!(matches!(err, ConfigError::Load(_)), "{err}");
 }

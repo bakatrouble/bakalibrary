@@ -1,19 +1,19 @@
 //! The two environment-only secrets.
 
 /// TMDB API token; no default and no TOML key.
-pub const TMDB_TOKEN_ENV: &str = "BAKALIBRARY_TMDB_TOKEN";
+pub const TMDB_TOKEN_ENV: &str = "BAKALIBRARY__TMDB_TOKEN";
 
 /// Optional Jellyfin API key for library refreshes.
-pub const JELLYFIN_API_KEY_ENV: &str = "BAKALIBRARY_JELLYFIN_API_KEY";
+pub const JELLYFIN_API_KEY_ENV: &str = "BAKALIBRARY__JELLYFIN_API_KEY";
 
 /// Secrets read from the environment. They are deliberately not part of
-/// [`Config`](crate::config::Config): figment never sees them, so a TOML file
-/// cannot override or shadow them.
+/// [`Config`](crate::config::Config): `rune_config` never sees them, so a
+/// TOML file cannot override or shadow them.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Secrets {
-    /// `BAKALIBRARY_TMDB_TOKEN`.
+    /// `BAKALIBRARY__TMDB_TOKEN`.
     pub tmdb_token: Option<String>,
-    /// `BAKALIBRARY_JELLYFIN_API_KEY`.
+    /// `BAKALIBRARY__JELLYFIN_API_KEY`.
     pub jellyfin_api_key: Option<String>,
 }
 
