@@ -31,7 +31,26 @@ fn inspect_takes_a_path() {
     assert_eq!(
         cli.command,
         Some(Command::Inspect {
-            path: Path::new("/data/media/Anime").to_path_buf()
+            path: Path::new("/data/media/Anime").to_path_buf(),
+            root: None,
+        })
+    );
+}
+
+#[test]
+fn inspect_takes_a_root() {
+    let cli = Cli::parse_from([
+        "bakalibrary",
+        "inspect",
+        "/data/media/Anime/Show S01",
+        "--root",
+        "/data/media/Anime",
+    ]);
+    assert_eq!(
+        cli.command,
+        Some(Command::Inspect {
+            path: Path::new("/data/media/Anime/Show S01").to_path_buf(),
+            root: Some(Path::new("/data/media/Anime").to_path_buf()),
         })
     );
 }
@@ -106,6 +125,7 @@ fn command_names_and_phases_are_stable() {
         (
             Command::Inspect {
                 path: Path::new(".").to_path_buf(),
+                root: None,
             },
             "inspect",
             2,

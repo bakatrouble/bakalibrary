@@ -30,6 +30,7 @@ bakalibrary-schema = { version = "0.1.0", path = "crates/schema" }
 bakalibrary-scan = { version = "0.1.0", path = "crates/scan" }
 bakalibrary-parse = { version = "0.1.0", path = "crates/parse" }
 bakalibrary-telemetry = { version = "0.1.0", path = "crates/telemetry" }
+bakalibrary-sidecar = { version = "0.1.0", path = "crates/sidecar" }
 
 # Third-party crates.
 anitomy-ng = "=1.0.10"
@@ -57,6 +58,10 @@ walkdir = "2.5.1"
 whatlang = "0.18.0"
 
 [dependencies]
+bakalibrary-parse.workspace = true
+bakalibrary-scan.workspace = true
+bakalibrary-schema.workspace = true
+bakalibrary-sidecar.workspace = true
 bakalibrary-telemetry.workspace = true
 clap.workspace = true
 rune-config.workspace = true

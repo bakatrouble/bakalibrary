@@ -31,8 +31,16 @@ pub enum Command {
 
     /// Print releases, roles, parsed keys and sidecar links for a path.
     Inspect {
-        /// Release folder or loose file to inspect.
+        /// Source root to report; with `--root`, a release or loose file.
         path: PathBuf,
+        /// Source root `path` is relative to.
+        ///
+        /// Without it, `path` is a source root and every release in it is
+        /// reported. With it, one release folder or loose file is reported:
+        /// the value may be relative to the root or an absolute path inside
+        /// it.
+        #[arg(long, value_name = "PATH")]
+        root: Option<PathBuf>,
     },
 
     /// Match releases against the providers; writes nothing.
