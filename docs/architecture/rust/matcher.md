@@ -1,28 +1,37 @@
 # matcher
 
 Files: `crates/matcher/src/lib.rs`, `candidate.rs`, `similarity.rs`,
-`score.rs`, `decision.rs`.
+`score.rs`, `decision.rs`, `season/mod.rs`, `season/graph.rs`,
+`episode/mod.rs`, `episode/numbering.rs`.
 
 The crate scores the candidates a provider search returned and decides whether
-one is good enough to link. It is pure: it holds the provider *answers*, not
-the clients, so the scoring rules can be tested against recorded data and the
-season resolver can fill in facts before a decision is made. The crate owns
-the `candidate` module of PLAN section 5.3; search orchestration, season
-resolution and episode mapping land on top of it.
+one is good enough to link, resolves the season through the AniList relations
+and the crosswalk, and maps a release's videos onto episodes (PLAN sections
+5.3 and 5.4). It is pure logic over provider *answers*: it never builds a
+client. The season resolver reads entries through the `MediaSource` trait,
+which the engine implements over the AniList client; the episode mapper takes
+the resolved entry and the crosswalk as values.
 
 ## Candidates
 
 `candidate::Candidate` is one entry a provider offered: provider, provider id,
 `MediaKind`, `Format`, every title (primary titles first, then synonyms), the
-episode count, the year, whether it is still airing, and its position in the
-sequel chain when the resolver has set one.
+episode count, the year, whether it is still airing, and its library season
+(the crosswalk's TMDB season when the dataset has one, else its position in
+the sequel chain) when the resolver has set one.
 
-`Candidate::anilist`, `Candidate::tmdb_movie` and `Candidate::tmdb_show` map
-the providers crate's `SearchHit`, `MovieShort` and `TvShort`. Blank and
-duplicate titles are dropped. A search hit cannot know a show's episode count
-or airing state (TMDB needs the details call), so those stay `None`/`false`
-and simply contribute no adjustment. A TMDB show's date is its first air date,
-not a season year; scoring therefore never compares it with a release year.
+`Candidate::anilist` and `Candidate::anilist_entry` map the providers crate's
+`SearchHit` and full `Media`; `Candidate::tmdb_movie` and
+`Candidate::tmdb_show` map `MovieShort` and `TvShort`. Blank and duplicate
+titles are dropped. A search hit cannot know a show's episode count or airing
+state (TMDB needs the details call), so those stay `None`/`false` and simply
+contribute no adjustment. A TMDB show's date is its first air date, not a
+season year; scoring therefore never compares it with a release year.
+
+`season` is the resolver's answer: the crosswalk's TMDB season when the
+dataset has one, else the entry's position in the TV/ONA sequel chain, and
+`None` for a film, an OVA or a standalone entry. The corpus fixture's search
+hits leave it `None`, because a search hit has no relations.
 
 `Format` folds AniList's formats and TMDB's kinds into the distinctions the
 score uses. `episodic()` is `TV`, `TV_SHORT`, `ONA` and `OVA` — the formats
@@ -57,7 +66,7 @@ title is normalised with `parse::normalize` first. Four adjustments follow:
 | format | film with film, or episode with an episodic format | +0.03 |
 | format | film with an episodic format, or episode with a film | -0.05 |
 | episodes | highest release episode above a finished entry's count | -0.10 |
-| season | season hint equals the entry's chain position | +0.05 |
+| season | season hint equals the entry's season (crosswalk TMDB season or chain position) | +0.05 |
 
 The year is compared only when both sides mean the same thing: a film's
 release year against a film entry, or an AniList entry's own season year. A
@@ -92,8 +101,9 @@ builds the `MatchRecord`:
 - an accepted decision is `method = auto`; a reviewed one is
   `method = review` and carries the best candidate as a suggestion that links
   nothing;
-- `season` is the entry's chain position when the resolver set one, otherwise
-  the parsed season, and always `None` for a film;
+- `season` is the entry's season — its crosswalk TMDB season or its chain
+  position — when the resolver set one, otherwise the parsed season, and
+  always `None` for a film;
 - `episode_offset` is zero until the episode mapping stage sets it;
 - `candidates` is the whole scored list as JSON.
 
@@ -102,6 +112,96 @@ The store writes the row and the release state together
 `Store::matches.review_without_candidate`, which clears any stale row as well.
 The engine does that at the end of the match stage.
 
+`Decision::retarget_winner` swaps the stored winner for the chain entry the
+season hint resolved to, keeping the search hit's score: the thresholds
+decided the franchise, and the match row must name the season entry. The
+engine calls it after `SeasonResolver::resolve` when `hint_unmet` is false.
+
+## Season resolution
+
+`season::SeasonResolver` walks the AniList relation graph through the
+`MediaSource` trait (`async fn media(id)`), which returns a full `Media`
+(relations included) or `None` for an id AniList does not know. The engine
+maps provider errors into `MatcherError::source`.
+
+- `annotate(candidates, crosswalk)` gives every AniList TV/ONA candidate its
+  season for scoring. The crosswalk's TMDB season wins; otherwise the entry's
+  position in the chain is used. A chain position is only set when the entry
+  has a TV/ONA prequel or sequel, so a standalone show or film keeps `None`
+  and gets no season bonus.
+- `resolve(id, hint, crosswalk)` finds the entry the release's season hint
+  names. The chain is built backwards over `PREQUEL` edges to its root and
+  forwards over `SEQUEL` edges as far as the hint needs. Only TV and ONA nodes
+  are chain steps: films, OVAs, specials and side stories sit outside the
+  chain, and a node whose crosswalk names a different TMDB show ends the walk.
+  Cycles and chains longer than `MAX_CHAIN` (64) stop with a warning.
+- The target is: the entry itself when it has the hint's crosswalk season;
+  otherwise the first chain entry whose crosswalk maps to the hint's TMDB
+  season; otherwise the hint's chain position. When neither reaches the hint,
+  the entry the search matched stays the target and `hint_unmet` is true, so
+  the engine can send the release to review.
+- The crosswalk group (`SeasonGroup`) names the library show and season. An
+  entry with a TMDB tv id groups under `tmdb-tv:<id>` with the dataset's
+  season; without one it is its own AniList show (`anilist:<id>`) in season 1
+  (PLAN decision 1). `base` is the episode count of the same-show, same-season
+  chain entries before the target and `capacity` the total of all of them, so
+  a split-cour part (two AniList entries, one TMDB season) continues the
+  numbering instead of starting at one again. Both are `None` when a
+  contributing entry has no episode count.
+- `prequel_episodes` totals the episode counts of every same-show chain entry
+  before the target, for shifting absolute numbering. `ResolvedSeason::candidate`
+  is the target as a `Candidate` with the library season set, ready for
+  `Decision::retarget_winner`.
+
+The rule follows the plan's "walk the SEQUEL chain to the Nth season" and
+refines "N" with the crosswalk: for a show the dataset splits by TMDB season
+(Kaguya-sama, Attack on Titan), the season number is the dataset's, and a
+release matched on the franchise root lands on the right entry. Where the
+dataset has no usable season (Re:Zero's entries all map to TMDB season 1),
+the walk falls back to the Nth TV/ONA entry, which the plan already asks for.
+
+## Episode mapping
+
+`episode::map_episodes(release, resolved, crosswalk)` returns `None` for a
+film or a music video and an `EpisodeMap` otherwise. Each assignment carries
+the show it belongs to, because an overflow episode can land in a related
+entry's own show. A video is skipped when its parse marks it an extra, and
+when it has neither an episode number nor a special marker: a file in a
+`Special`/`OVA` folder or with an `SP`/`Special` type goes to Season 00 even
+without a number.
+
+| Input | Place |
+| --- | --- |
+| a normal episode | the group's season, counted from 1 |
+| a number above the entry's count but within the season capacity | used as it is: it is already relative to the whole TMDB season |
+| a number above the season capacity | shifted by `prequel_episodes` when the shift lands inside the capacity, else an overflow |
+| an overflow with a fitting relation | the related entry's own show and season, counted from its first episode |
+| episode 0, a half number, an `SP`/`Special` type, or a file in a `Special`/`OVA` folder | season 0, numbered in parsed-episode order; a special without a number sorts last, by path |
+| an airing entry's number above its count | kept in the season: the count is stale, not an overflow |
+| a second version of the same episode | superseded; only the higher version is linked |
+
+The overflow relation is the shortest `SIDE_STORY`, OVA or special entry that
+can hold the episode (`SPECIAL` in the plan is AniList's special *format*; the
+relation type is `SIDE_STORY`). A relation whose crosswalk keeps it in the
+release's show is linked in that show's season (usually the specials season,
+0); any other related entry is its own show, as a shared TMDB show is what
+makes seasons of one show. This is the plan's Wolf's Rain case: episodes 27 to
+30 belong to the OVA entry, which the dataset does not map into the TV show,
+so they are linked under the OVA's own AniList show.
+
+Season 0 numbers are assigned after the regular episodes, in parsed-episode
+order, and skip numbers a regular episode in season 0 already took (a
+crosswalk can put the whole entry in TMDB's specials season). A special
+without an episode number (`Show - SP.mkv`, a file in `Special/`) sorts after
+the numbered specials, by path, and still gets a Season 00 number. Two files are versions of one episode when
+their mapped key matches, or, for specials, when their names match after the
+`v2`-style token is removed; the higher `release_version` wins and the other
+assignment is kept with `superseded = true` so the UI can show it.
+
+`episode::map_show(release, show)` is the TMDB show rule from PLAN section
+5.4's first bullet: the parsed (season, episode) is the key, a file without a
+season takes the release folder's, and versions collapse the same way.
+
 ## Tests
 
 `crates/matcher/tests/unit/` holds the tests:
@@ -109,9 +209,18 @@ The engine does that at the end of the match stage.
 - `similarity.rs` pins the measures and their edge cases;
 - `score.rs` pins every adjustment, the ordering of the best pair and the
   clamping;
-- `decision.rs` pins the thresholds, the tie-breaking, the state mapping and
-  the two stored row shapes;
+- `decision.rs` pins the thresholds, the tie-breaking, the state mapping, the
+  two stored row shapes and the retargeted winner;
 - `candidate.rs` maps the recorded AniList and TMDB search answers;
+- `season.rs` pins the chain walk (hint target, positions, crosswalk seasons,
+  split-cour group, cycle and missing-entry stops, multi-sequel order) and the
+  candidate annotation;
+- `season_support.rs` builds AniList entry JSON and crosswalk fixtures, and
+  loads `fixtures/anilist-chain.json` (the real Kaguya-sama and Wolf's Rain
+  entries with their relations);
+- `episode.rs` pins the mapping rules, `episode_recorded.rs` replays the
+  recorded Kaguya-sama and Wolf's Rain chains, and `episode_show.rs` covers
+  the TMDB show keys;
 - `corpus.rs` replays `fixtures/anilist-corpus.json`: 37 anime releases from
   the media host corpus, 28 with recorded AniList hits, their signals and the tuned
   decision. It also asserts that the four releases whose top candidate is a

@@ -91,6 +91,18 @@ impl Decision {
         }
     }
 
+    /// Point the stored winner at the chain entry the season hint resolved to.
+    ///
+    /// A release named "S2" often matches the franchise root; the chain walk
+    /// finds the season entry, and the match row must name that entry. The
+    /// score stays the one the search hit earned, because the thresholds
+    /// decided the franchise, not the season position.
+    pub fn retarget_winner(&mut self, target: Candidate) {
+        if let Some(winner) = self.candidates.first_mut() {
+            winner.candidate = target;
+        }
+    }
+
     /// The `match` row for this decision, or `None` when the search found no
     /// candidate.
     ///

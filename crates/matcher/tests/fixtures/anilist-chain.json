@@ -1,0 +1,370 @@
+[
+  {
+    "id": 101921,
+    "idMal": 37999,
+    "title": {
+      "romaji": "Kaguya-sama wa Kokurasetai: Tensaitachi no Renai Zunousen",
+      "english": "Kaguya-sama: Love is War",
+      "native": "かぐや様は告らせたい～天才たちの恋愛頭脳戦～"
+    },
+    "synonyms": [
+      "Kaguya Wants to be Confessed To: The Geniuses' War of Love and Brains",
+      "קאגויה סאמה",
+      "辉夜大小姐想让我告白～天才们的恋爱头脑战～",
+      "辉夜姬想让人告白",
+      "辉夜姬想让人告白～天才们的恋爱头脑战～",
+      "辉告",
+      "Kaguya-sama wa Kokurasetai: Tensai-tachi no Renai Zunousen",
+      "Kaguya-sama : L'Amour est une guerre",
+      "สารภาพรักกับคุณคางุยะซะดีๆ ~สงครามประสาทความรักของเหล่าอัจฉริยะ~",
+      "Госпожа Кагуя: В любви как на войне",
+      "Kaguya-sama: Cuộc Chiến Tỏ Tình",
+      "Cuộc Chiến Tỏ Tình"
+    ],
+    "format": "TV",
+    "episodes": 12,
+    "seasonYear": 2019,
+    "status": "FINISHED",
+    "startDate": {
+      "year": 2019,
+      "month": 1,
+      "day": 12
+    },
+    "coverImage": {
+      "extraLarge": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx101921-ufrjLzhSz7L1.jpg",
+      "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx101921-ufrjLzhSz7L1.jpg",
+      "color": "#e45086"
+    },
+    "bannerImage": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/101921-GgvvFhlNhzlF.jpg",
+    "relations": {
+      "edges": [
+        {
+          "relationType": "ADAPTATION",
+          "node": {
+            "id": 86635,
+            "title": {
+              "romaji": "Kaguya-sama wa Kokurasetai: Tensaitachi no Renai Zunousen",
+              "english": "Kaguya-sama: Love is War",
+              "native": "かぐや様は告らせたい～天才たちの恋愛頭脳戦～"
+            },
+            "format": "MANGA",
+            "episodes": null,
+            "seasonYear": null,
+            "status": "FINISHED"
+          }
+        },
+        {
+          "relationType": "SEQUEL",
+          "node": {
+            "id": 112641,
+            "title": {
+              "romaji": "Kaguya-sama wa Kokurasetai?: Tensaitachi no Renai Zunousen",
+              "english": "Kaguya-sama: Love is War?",
+              "native": "かぐや様は告らせたい？～天才たちの恋愛頭脳戦～"
+            },
+            "format": "TV",
+            "episodes": 12,
+            "seasonYear": 2020,
+            "status": "FINISHED"
+          }
+        },
+        {
+          "relationType": "OTHER",
+          "node": {
+            "id": 150672,
+            "title": {
+              "romaji": "[Oshi no Ko]",
+              "english": "OSHI NO KO",
+              "native": "【推しの子】"
+            },
+            "format": "TV",
+            "episodes": 11,
+            "seasonYear": 2023,
+            "status": "FINISHED"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": 1023,
+    "idMal": 1023,
+    "title": {
+      "romaji": "Wolf's Rain OVA",
+      "english": null,
+      "native": "ウルフズ・レイン"
+    },
+    "synonyms": [],
+    "format": "OVA",
+    "episodes": 4,
+    "seasonYear": 2004,
+    "status": "FINISHED",
+    "startDate": {
+      "year": 2004,
+      "month": 1,
+      "day": 23
+    },
+    "coverImage": {
+      "extraLarge": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/1023.jpg",
+      "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/1023.jpg",
+      "color": "#86bbe4"
+    },
+    "bannerImage": null,
+    "relations": {
+      "edges": [
+        {
+          "relationType": "PREQUEL",
+          "node": {
+            "id": 202,
+            "title": {
+              "romaji": "Wolf's Rain",
+              "english": "Wolf's Rain",
+              "native": "ウルフズレイン"
+            },
+            "format": "TV",
+            "episodes": 26,
+            "seasonYear": 2003,
+            "status": "FINISHED"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": 112641,
+    "idMal": 40591,
+    "title": {
+      "romaji": "Kaguya-sama wa Kokurasetai?: Tensaitachi no Renai Zunousen",
+      "english": "Kaguya-sama: Love is War?",
+      "native": "かぐや様は告らせたい？～天才たちの恋愛頭脳戦～"
+    },
+    "synonyms": [
+      "Kaguya-sama wa Kokurasetai: Tensai-tachi no Renai Zunousen 2",
+      "Kaguya-sama: Love is War Season 2",
+      "辉夜大小姐想让我告白～天才们的恋爱头脑战～第二季",
+      "辉夜大小姐想让我告白～天才们的恋爱头脑战～ 2",
+      "Kaguya-sama wa Kokurasetai?: Tensai-tachi no Renai Zunousen",
+      "สารภาพรักกับคุณคางุยะซะดีๆ ~สงครามประสาทความรักของเหล่าอัจฉริยะ~ ภาค 2",
+      "Госпожа Кагуя: в любви как на войне. 2 сезон",
+      "Kaguya-sama: Cuộc Chiến Tỏ Tình (Phần 2)"
+    ],
+    "format": "TV",
+    "episodes": 12,
+    "seasonYear": 2020,
+    "status": "FINISHED",
+    "startDate": {
+      "year": 2020,
+      "month": 4,
+      "day": 11
+    },
+    "coverImage": {
+      "extraLarge": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx112641-zoGC8d6FaPXU.jpg",
+      "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx112641-zoGC8d6FaPXU.jpg",
+      "color": "#50bbe4"
+    },
+    "bannerImage": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/112641-mKZe0zng0ndV.jpg",
+    "relations": {
+      "edges": [
+        {
+          "relationType": "PREQUEL",
+          "node": {
+            "id": 101921,
+            "title": {
+              "romaji": "Kaguya-sama wa Kokurasetai: Tensaitachi no Renai Zunousen",
+              "english": "Kaguya-sama: Love is War",
+              "native": "かぐや様は告らせたい～天才たちの恋愛頭脳戦～"
+            },
+            "format": "TV",
+            "episodes": 12,
+            "seasonYear": 2019,
+            "status": "FINISHED"
+          }
+        },
+        {
+          "relationType": "ADAPTATION",
+          "node": {
+            "id": 86635,
+            "title": {
+              "romaji": "Kaguya-sama wa Kokurasetai: Tensaitachi no Renai Zunousen",
+              "english": "Kaguya-sama: Love is War",
+              "native": "かぐや様は告らせたい～天才たちの恋愛頭脳戦～"
+            },
+            "format": "MANGA",
+            "episodes": null,
+            "seasonYear": null,
+            "status": "FINISHED"
+          }
+        },
+        {
+          "relationType": "SEQUEL",
+          "node": {
+            "id": 125367,
+            "title": {
+              "romaji": "Kaguya-sama wa Kokurasetai: Ultra Romantic",
+              "english": "Kaguya-sama: Love is War -Ultra Romantic-",
+              "native": "かぐや様は告らせたい-ウルトラロマンティック-"
+            },
+            "format": "TV",
+            "episodes": 13,
+            "seasonYear": 2022,
+            "status": "FINISHED"
+          }
+        },
+        {
+          "relationType": "SIDE_STORY",
+          "node": {
+            "id": 125368,
+            "title": {
+              "romaji": "Kaguya-sama wa Kokurasetai: Tensaitachi no Renai Zunousen OVA",
+              "english": null,
+              "native": "かぐや様は告らせたい～天才たちの恋愛頭脳戦～OVA"
+            },
+            "format": "OVA",
+            "episodes": 1,
+            "seasonYear": 2021,
+            "status": "FINISHED"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": 125368,
+    "idMal": 43609,
+    "title": {
+      "romaji": "Kaguya-sama wa Kokurasetai: Tensaitachi no Renai Zunousen OVA",
+      "english": null,
+      "native": "かぐや様は告らせたい～天才たちの恋愛頭脳戦～OVA"
+    },
+    "synonyms": [
+      "Kaguya-sama: Love is War OVA",
+      "Kaguya-sama wa Kokurasetai: Tensai-tachi no Renai Zunousen OVA"
+    ],
+    "format": "OVA",
+    "episodes": 1,
+    "seasonYear": 2021,
+    "status": "FINISHED",
+    "startDate": {
+      "year": 2021,
+      "month": 5,
+      "day": 19
+    },
+    "coverImage": {
+      "extraLarge": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx125368-QhcBkbNP0ZfU.png",
+      "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx125368-QhcBkbNP0ZfU.png",
+      "color": "#c97843"
+    },
+    "bannerImage": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/125368-zCY0WnSQl7RG.jpg",
+    "relations": {
+      "edges": [
+        {
+          "relationType": "ADAPTATION",
+          "node": {
+            "id": 86635,
+            "title": {
+              "romaji": "Kaguya-sama wa Kokurasetai: Tensaitachi no Renai Zunousen",
+              "english": "Kaguya-sama: Love is War",
+              "native": "かぐや様は告らせたい～天才たちの恋愛頭脳戦～"
+            },
+            "format": "MANGA",
+            "episodes": null,
+            "seasonYear": null,
+            "status": "FINISHED"
+          }
+        },
+        {
+          "relationType": "PARENT",
+          "node": {
+            "id": 112641,
+            "title": {
+              "romaji": "Kaguya-sama wa Kokurasetai?: Tensaitachi no Renai Zunousen",
+              "english": "Kaguya-sama: Love is War?",
+              "native": "かぐや様は告らせたい？～天才たちの恋愛頭脳戦～"
+            },
+            "format": "TV",
+            "episodes": 12,
+            "seasonYear": 2020,
+            "status": "FINISHED"
+          }
+        },
+        {
+          "relationType": "ADAPTATION",
+          "node": {
+            "id": 126244,
+            "title": {
+              "romaji": "Kaguya-sama wa Kokurasetai Darkness",
+              "english": null,
+              "native": "かぐや様は告らせたい ダークネス"
+            },
+            "format": "MANGA",
+            "episodes": null,
+            "seasonYear": null,
+            "status": "FINISHED"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": 202,
+    "idMal": 202,
+    "title": {
+      "romaji": "Wolf's Rain",
+      "english": "Wolf's Rain",
+      "native": "ウルフズレイン"
+    },
+    "synonyms": [
+      "Wolf Rain",
+      "Wolfs Rain"
+    ],
+    "format": "TV",
+    "episodes": 26,
+    "seasonYear": 2003,
+    "status": "FINISHED",
+    "startDate": {
+      "year": 2003,
+      "month": 1,
+      "day": 7
+    },
+    "coverImage": {
+      "extraLarge": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx202-w2OLL3j8WmDm.jpg",
+      "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx202-w2OLL3j8WmDm.jpg",
+      "color": "#f16b00"
+    },
+    "bannerImage": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/202-3Ud0fKK0ithq.jpg",
+    "relations": {
+      "edges": [
+        {
+          "relationType": "SEQUEL",
+          "node": {
+            "id": 1023,
+            "title": {
+              "romaji": "Wolf's Rain OVA",
+              "english": null,
+              "native": "ウルフズ・レイン"
+            },
+            "format": "OVA",
+            "episodes": 4,
+            "seasonYear": 2004,
+            "status": "FINISHED"
+          }
+        },
+        {
+          "relationType": "ADAPTATION",
+          "node": {
+            "id": 30357,
+            "title": {
+              "romaji": "Wolf's Rain",
+              "english": "Wolf's Rain",
+              "native": "ウルフズ・レイン"
+            },
+            "format": "MANGA",
+            "episodes": null,
+            "seasonYear": null,
+            "status": "FINISHED"
+          }
+        }
+      ]
+    }
+  }
+]

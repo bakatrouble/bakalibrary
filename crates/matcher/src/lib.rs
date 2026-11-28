@@ -1,14 +1,18 @@
-//! Score provider candidates, decide with the thresholds, and shape the review
-//! queue's stored candidates (PLAN section 5.3).
+//! Score provider candidates, decide with the thresholds, resolve the season
+//! through the AniList relations and map episodes (PLAN sections 5.3 and 5.4).
 //!
-//! The crate is pure: no provider calls live here yet, only the provider
-//! *answers* — [`candidate::Candidate`] values built from AniList and TMDB
-//! search hits. [`similarity`] compares normalised titles,
-//! [`score::score`] adds the year, format, episode-count and season
-//! adjustments, and [`decision::Decision`] applies `auto_threshold` and
-//! `margin`. A candidate list accepted by the thresholds becomes a `match`
-//! row; a reviewed one keeps the scored list so the queue and the web UI can
-//! show what the search found.
+//! The crate holds provider *answers*, never a client:
+//! [`candidate::Candidate`] values come from AniList and TMDB search hits,
+//! [`similarity`] compares normalised titles, [`score::score`] adds the year,
+//! format, episode-count and season adjustments, and [`decision::Decision`]
+//! applies `auto_threshold` and `margin`. A candidate list accepted by the
+//! thresholds becomes a `match` row; a reviewed one keeps the scored list so
+//! the queue and the web UI can show what the search found.
+//!
+//! [`season::SeasonResolver`] walks the `SEQUEL`/`PREQUEL` chain through a
+//! [`season::MediaSource`] and groups entries into their crosswalk TMDB show
+//! and season; [`episode::map_episodes`] turns a resolved entry's parsed
+//! episodes into library keys.
 //!
 //! ```
 //! use bakalibrary_matcher::candidate::{Candidate, Format, Provider};
@@ -37,7 +41,9 @@
 
 pub mod candidate;
 pub mod decision;
+pub mod episode;
 pub mod score;
+pub mod season;
 pub mod similarity;
 
 use thiserror::Error;
@@ -48,6 +54,22 @@ pub enum MatcherError {
     /// The scored candidate list could not be written as JSON.
     #[error("cannot write the candidate list: {0}")]
     Candidates(#[from] serde_json::Error),
+    /// A candidate carries an id that is not an AniList id.
+    #[error("{0:?} is not an AniList id")]
+    InvalidId(String),
+    /// A chain walk went past the longest chain the resolver follows.
+    #[error("the sequel chain is longer than the resolver follows")]
+    ChainTooLong,
+    /// The entry source failed while the chain or the relations were read.
+    #[error("the entry source failed: {0}")]
+    Source(Box<dyn std::error::Error + Send + Sync>),
+}
+
+impl MatcherError {
+    /// Wrap a provider failure raised while an entry is read.
+    pub fn source(error: impl Into<Box<dyn std::error::Error + Send + Sync>>) -> Self {
+        Self::Source(error.into())
+    }
 }
 
 pub use candidate::{Candidate, Format, Provider};

@@ -9,8 +9,8 @@
 //!   an episodic entry; down for the opposite;
 //! * episode count: down when the release's highest episode is above the
 //!   entry's count and the entry has finished airing;
-//! * season: up when the release says the same season as the entry's position
-//!   in its sequel chain.
+//! * season: up when the release says the same season as the entry's (its
+//!   crosswalk TMDB season or its position in the sequel chain).
 //!
 //! The constants are tuned on the corpus sample; `docs/spikes/similarity-scorer.md`
 //! holds the sweep behind them.
@@ -31,7 +31,7 @@ pub const FORMAT_FIT: f64 = 0.03;
 pub const FORMAT_MISMATCH: f64 = 0.05;
 /// Subtracted when the release has episodes the finished entry cannot hold.
 pub const EPISODE_OVERFLOW: f64 = 0.10;
-/// Added when the release's season hint matches the entry's chain position.
+/// Added when the release's season hint matches the entry's season.
 pub const SEASON_MATCH: f64 = 0.05;
 
 /// What the matcher knows about a release before a candidate list exists.
@@ -86,7 +86,7 @@ pub struct Adjustment {
     pub format: f64,
     /// Episode-count overflow.
     pub episodes: f64,
-    /// Season hint against chain position.
+    /// Season hint against the entry's season.
     pub season: f64,
 }
 
@@ -184,7 +184,7 @@ fn episode_adjustment(last_episode: Option<EpisodeNumber>, candidate: &Candidate
     }
 }
 
-/// The bonus for a season hint equal to the entry's chain position.
+/// The bonus for a season hint equal to the entry's season.
 fn season_adjustment(hint: Option<u32>, position: Option<u32>) -> f64 {
     if hint.is_some() && hint == position {
         SEASON_MATCH

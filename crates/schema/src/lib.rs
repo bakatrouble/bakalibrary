@@ -1,11 +1,18 @@
 //! Shared domain types: media kinds, file roles, parsed names, provider refs,
 //! episode keys, match decisions and desired entries.
 //!
-//! Only the storage-facing kinds are here so far; the parser, matcher and
-//! layout types land with their crates. Every type is pure data: no I/O, no
-//! store access and no transport.
+//! The storage-facing kinds and the two values the matcher and the layout
+//! share (a provider reference and an episode key) are here so far; the
+//! parser, matcher and layout types land with their crates. Every type is
+//! pure data: no I/O, no store access and no transport.
 
 use serde::{Deserialize, Serialize};
+
+mod episode;
+mod provider;
+
+pub use episode::EpisodeKey;
+pub use provider::{InvalidProviderRef, ProviderKind, ProviderRef};
 
 #[cfg(feature = "sea-orm")]
 use sea_orm::{DeriveActiveEnum, EnumIter};

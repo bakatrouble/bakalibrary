@@ -9,6 +9,9 @@ serde.workspace = true
 # the parser) do not pull SeaORM in.
 sea-orm = { workspace = true, optional = true }
 
+[dev-dependencies]
+serde_json.workspace = true
+
 [features]
 # Derives the SeaORM `ActiveEnum` conversions the store's entities need.
 sea-orm = ["dep:sea-orm"]

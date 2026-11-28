@@ -4,12 +4,13 @@
 //! scores these values and stores the scored list in `match.candidates`, so the
 //! type is `serde` data; it never holds a live provider client.
 //!
-//! The `season` field is the entry's position in its sequel chain, which the
-//! season resolver fills in before scoring (PLAN section 5.3). A search hit
+//! The `season` field is the entry's library season, which the season resolver
+//! fills in before scoring (PLAN section 5.3): the crosswalk's TMDB season when
+//! the dataset has one, else the position in the sequel chain. A search hit
 //! cannot know it, so the constructors leave it `None` until the resolver or a
 //! test sets it.
 
-use bakalibrary_providers::anilist::{MediaFormat, MediaStatus, SearchHit};
+use bakalibrary_providers::anilist::{Media, MediaFormat, MediaStatus, MediaTitle, SearchHit};
 use bakalibrary_providers::tmdb::{MovieShort, TvShort};
 use bakalibrary_schema::MediaKind;
 use serde::{Deserialize, Serialize};
@@ -124,8 +125,9 @@ pub struct Candidate {
     pub year: Option<i32>,
     /// True while the provider says the entry is still releasing.
     pub airing: bool,
-    /// Position in the sequel chain, from the season resolver; `None` until it
-    /// has run or when the entry stands alone.
+    /// The entry's season: the crosswalk's TMDB season when the dataset has
+    /// one, else its position in the sequel chain. `None` until the season
+    /// resolver has run, and for films, OVAs and standalone entries.
     pub season: Option<u32>,
 }
 
@@ -136,8 +138,45 @@ impl Candidate {
     /// for scoring; duplicates and blanks are dropped.
     #[must_use]
     pub fn anilist(hit: &SearchHit) -> Self {
+        Self::anilist_parts(
+            hit.id,
+            hit.format,
+            hit.episodes,
+            hit.season_year,
+            hit.status,
+            hit.title.as_ref(),
+            hit.synonyms.as_ref(),
+        )
+    }
+
+    /// A candidate from a full AniList entry, which the season resolver has.
+    ///
+    /// The search hit is the same shape without the relations; the resolver
+    /// retargets a matched release to a chain entry this way.
+    #[must_use]
+    pub fn anilist_entry(media: &Media) -> Self {
+        Self::anilist_parts(
+            media.id,
+            media.format,
+            media.episodes,
+            media.season_year,
+            media.status,
+            media.title.as_ref(),
+            media.synonyms.as_ref(),
+        )
+    }
+
+    fn anilist_parts(
+        id: i32,
+        format: Option<MediaFormat>,
+        episodes: Option<i32>,
+        year: Option<i32>,
+        status: Option<MediaStatus>,
+        title: Option<&MediaTitle>,
+        synonyms: Option<&Vec<Option<String>>>,
+    ) -> Self {
         let mut titles = Vec::new();
-        if let Some(title) = &hit.title {
+        if let Some(title) = title {
             titles.extend(
                 [&title.romaji, &title.english, &title.native]
                     .into_iter()
@@ -145,19 +184,18 @@ impl Candidate {
                     .map(String::as_str),
             );
         }
-        titles.extend(hit.synonyms.iter().flatten().flatten().map(String::as_str));
+        titles.extend(synonyms.into_iter().flatten().flatten().map(String::as_str));
         Self {
             provider: Provider::Anilist,
-            provider_id: hit.id.to_string(),
+            provider_id: id.to_string(),
             kind: MediaKind::Anime,
-            format: hit.format.map_or(Format::Other, Format::from_anilist),
+            format: format.map_or(Format::Other, Format::from_anilist),
             titles: clean_titles(titles),
-            episodes: hit
-                .episodes
+            episodes: episodes
                 .and_then(|episodes| u32::try_from(episodes).ok())
                 .filter(|episodes| *episodes > 0),
-            year: hit.season_year,
-            airing: hit.status == Some(MediaStatus::Releasing),
+            year,
+            airing: status == Some(MediaStatus::Releasing),
             season: None,
         }
     }

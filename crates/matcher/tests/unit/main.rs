@@ -7,6 +7,11 @@
 mod candidate;
 mod corpus;
 mod decision;
+mod episode;
+mod episode_recorded;
+mod episode_show;
 mod score;
+mod season;
+mod season_support;
 mod similarity;
 mod support;

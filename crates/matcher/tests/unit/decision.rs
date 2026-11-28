@@ -262,3 +262,28 @@ fn an_episodic_entry_falls_back_to_the_parsed_season() {
         .unwrap();
     assert_eq!(record.season, Some(3));
 }
+
+#[test]
+fn a_retargeted_winner_is_the_entry_the_record_names() {
+    let signals = ReleaseSignals {
+        titles: vec!["re zero".to_owned()],
+        season: Some(2),
+        ..ReleaseSignals::default()
+    };
+    let mut root = candidate("21355", "Re:Zero");
+    root.season = Some(1);
+    let mut decision = Decision::decide(&signals, &[root], Thresholds::default());
+    let target = candidate("108632", "Re:Zero kara Hajimeru Isekai Seikatsu 2nd Season")
+        .with_season(Some(2));
+    decision.retarget_winner(target);
+    let record = decision
+        .record(7, &signals, OffsetDateTime::from_unix_timestamp(0).unwrap())
+        .unwrap()
+        .unwrap();
+    assert_eq!(record.provider_id, "108632");
+    assert_eq!(record.season, Some(2));
+    assert!(
+        (record.score.unwrap() - 1.0).abs() < 1e-12,
+        "the search hit's score stays"
+    );
+}
