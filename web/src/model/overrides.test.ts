@@ -6,6 +6,7 @@ import {
     type OverrideDraft,
     overrideDraft,
     overrideRequest,
+    preferring,
     withFields,
     withFileKey,
     withSidecar,
@@ -204,5 +205,36 @@ describe('episodeKey', () => {
         expect(episodeKey('s0e1')).toBe('s0e1');
         expect(episodeKey('01x02')).toBeUndefined();
         expect(episodeKey('')).toBeUndefined();
+    });
+});
+
+describe('preferring', () => {
+    it('sets prefer, clears ignore and keeps the match and the maps', () => {
+        const draft: OverrideDraft = {
+            ref: 'anilist:1',
+            kind: 'anime',
+            season: 2,
+            offset: 3,
+            files: { 'Show/S01E01.mkv': 's02e05' },
+            sidecars: { 'Show/a.srt': 'Show/S01E02.mkv' },
+            ignore: true,
+            prefer: false,
+            keep: false,
+        };
+
+        const next = preferring(draft);
+
+        expect(next).toEqual({ ...draft, ignore: false, prefer: true });
+        expect(next.files).not.toBe(draft.files);
+        expect(next.sidecars).not.toBe(draft.sidecars);
+        expect(overrideRequest(next)).toEqual({
+            ref: 'anilist:1',
+            kind: 'anime',
+            season: 2,
+            offset: 3,
+            files: { 'Show/S01E01.mkv': 's02e05' },
+            sidecars: { 'Show/a.srt': 'Show/S01E02.mkv' },
+            prefer: true,
+        });
     });
 });

@@ -29,7 +29,7 @@ actor header name, the image cache folder and the `ImageFetch` seam.
 | `GET /api/sources` | `SourceRootRepo::list`; the ids releases' `root_id` values name |
 | `GET /api/releases/{id}` | release, files, match, manifest rows and the effective override |
 | `POST /api/releases/{id}/match` | `Engine::pin_release` from a candidate index or a `ref` |
-| `GET/PUT /api/releases/{id}/overrides` | read the effective rule; `Engine::write_override` |
+| `GET/PUT/DELETE /api/releases/{id}/overrides` | read the effective rule; `Engine::write_override`; `Engine::clear_override` |
 | `POST /api/releases/{id}/rescan` | `Engine::rescan_by_id` |
 | `GET /api/review` | `MatchRepo::review_queue` plus each release's effective override |
 | `GET /api/search/{provider}` | `Catalog::search_*` through `Engine::catalog` |
@@ -41,6 +41,7 @@ actor header name, the image cache folder and the `ImageFetch` seam.
 | `GET /api/activity` | stored event history with release and kind filters |
 | `GET /api/events` | Server-Sent Events from the engine broadcast |
 | `GET /api/config` | the redacted config value the binary built |
+| `GET/PUT /api/overrides` | every stored rule as an exportable `{key, payload}` list; a merged bulk write through `Engine::import_overrides` |
 | `GET /api/images` | allowlisted provider image proxy with a disk cache |
 
 Every handler carries `@route`, `@tag`, `@scope http` and `@return` (error
@@ -51,20 +52,38 @@ writes `src/docs/openapi.yaml`; `src/openapi.rs` embeds and serves it at
 
 ## Engine actions and the actor
 
-The rules live in `crates/engine/src/actions.rs`:
+The rules live in `crates/engine/src/actions/`: `mod.rs` holds `PinFields`,
+`PinResult`, the actor-payload helper and `rescan_by_id`, `preview` and
+`apply_now`; `overrides.rs` holds the pin and override writes, since both
+resolve to a stored rule plus match rows the same way.
 
 - `pin_release(id, ref, fields, actor, now)` writes the override keyed by the
   release path, the `method = override` match rows for every release at that
   path, and a `release.matched` event carrying the actor.
 - `write_override(id, payload, actor, now)` writes the rule. A rule with a
   reference also writes the match rows and marks the releases matched;
-  `ignore` marks them ignored; anything else returns them to `pending`. The
-  event is `override.written`.
+  `ignore` marks them ignored; anything else returns them to `pending`,
+  except a write whose only change from the rule in effect is `prefer` or
+  `keep`: those steer the duplicate ranking and the cleanup list, not the
+  match, so the release state stays and the linking stage sees the change
+  without a rescan. The event is `override.written`.
+- `clear_override(id, actor, now)` removes the rule outright and returns
+  whether one was there. Every stored rule must set at least one field, so a
+  caller that would otherwise leave a rule with nothing (the Problems page
+  lifting a `prefer` that was the rule's only field) deletes it instead of
+  writing it back empty. Removing a preference-only rule leaves the targets'
+  states alone, the same as a preference-only write; removing anything else
+  returns them to `pending`. The event is `override.written` with
+  `"removed"` instead of a payload.
 - `rescan_by_id` publishes `release.rescan` and runs the normal pipeline.
 - `preview()` links the library and diffs it against the manifest without
   writing; it still downloads artwork because the hash decides retargeting.
 - `apply_now(actor, now)` runs the same linking and plan, applies it, and
   publishes `sync.applied` with the actor.
+- `import_overrides(rules, actor, now)` merges a rule set from the Settings
+  page in one store transaction and publishes one `override.written` event
+  with the count. It leaves release states alone: the rules apply on the next
+  pipeline pass, as the `overrides import` command does.
 
 An action without the header records no `actor` key, so the Activity page can
 tell a person action from the pipeline's own events.
@@ -120,6 +139,10 @@ engine with a fixed catalog and artwork, then drives the real router with
 detail, review,
 pin with the actor header, the disagreeing-kind refusal, ignore overrides,
 rescan, manual search, plan/apply, orphan problems, stats/config and the JSON
-404. `events.rs` covers the history filters, the SSE frame contract and the
+404. `overrides.rs` covers the export's text-shaped episode keys, the import
+merge with the actor event, a duplicate key and a rule the store refuses.
+`routes.rs` also drives the whole duplicate switch-in: two matched releases
+claim one film, a prefer write through the override route leaves them
+matched, and the next problems call names the other release as the winner. `events.rs` covers the history filters, the SSE frame contract and the
 `text/event-stream` response. `images.rs` covers the allowlist, the disk cache
 (hit without a second fetch), the upstream 502 and malformed URLs.

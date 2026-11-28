@@ -1,7 +1,7 @@
 //! `/api/releases`: the list, one release, its match, its overrides and a
 //! rescan.
 
-mod parse;
+pub(crate) mod parse;
 
 use std::collections::BTreeMap;
 
@@ -18,8 +18,8 @@ use crate::error::ApiError;
 use crate::state::ApiState;
 use crate::views;
 use crate::wire::{
-    MatchRequest, MatchView, OverrideRequest, OverrideView, ReleaseDetail, ReleaseRunView,
-    ReleaseSummary, RescanResponse, RunFailureView,
+    MatchRequest, MatchView, OverrideClearedView, OverrideRequest, OverrideView, ReleaseDetail,
+    ReleaseRunView, ReleaseSummary, RescanResponse, RunFailureView,
 };
 
 use parse::{candidate_pick, override_payload, parse_media_kind, parse_state};
@@ -46,7 +46,9 @@ pub fn router() -> Router<ApiState> {
         .route("/releases/{id}/match", post(accept_match))
         .route(
             "/releases/{id}/overrides",
-            get(read_override).put(write_override),
+            get(read_override)
+                .put(write_override)
+                .delete(clear_override),
         )
         .route("/releases/{id}/rescan", post(rescan))
 }
@@ -199,7 +201,9 @@ async fn read_override(
 ///
 /// A rule with a reference marks the release matched; `ignore` marks it
 /// ignored; any other rule puts it back in `pending` so the next pass
-/// recomputes. The caller's forward-auth name is recorded in the activity log.
+/// recomputes, unless its only change is `prefer` or `keep`: those steer the
+/// duplicate ranking and the cleanup list and leave the release state alone.
+/// The caller's forward-auth name is recorded in the activity log.
 /// @route PUT /api/releases/{id}/overrides
 /// @tag Releases
 /// @scope http
@@ -225,6 +229,32 @@ async fn write_override(
         )
         .await?;
     Ok(Json(views::overridden(&stored)))
+}
+
+/// Remove the override rule for one release's path, if any.
+///
+/// Every stored rule must set at least one field, so clearing a rule down to
+/// nothing (the Problems page's repeated switch-in lifts a `prefer` that was
+/// the rule's only field) removes the row instead of writing it back empty.
+/// Removing a rule that only steered `prefer` or `keep` leaves the targets'
+/// states alone; removing anything else puts them back in `pending`, the
+/// same as writing a non-reference rule does.
+/// @route DELETE /api/releases/{id}/overrides
+/// @tag Releases
+/// @scope http
+/// @return 200: $OverrideClearedView "Whether a rule was removed"
+/// @return 404: $ProblemBody application/problem+json "No release has that id"
+async fn clear_override(
+    State(state): State<ApiState>,
+    Path(id): Path<i64>,
+    headers: HeaderMap,
+) -> Result<Json<OverrideClearedView>, ApiError> {
+    let actor = state.actor(&headers);
+    let removed = state
+        .engine
+        .clear_override(id, actor.as_deref(), time::OffsetDateTime::now_utc())
+        .await?;
+    Ok(Json(OverrideClearedView { removed }))
 }
 
 /// Rescan one release now, then reconcile the library.

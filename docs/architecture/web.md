@@ -2,7 +2,7 @@
 
 Files: `web/` — `src/main.ts`, `src/App.vue`, `src/router/index.ts`,
 `src/api/queries.ts`, `src/api/actions.ts`, `src/api/generated/` (generated),
-`src/realtime/`, `src/model/`, `src/components/`, `src/pages/`,
+`src/realtime/`, `src/model/`, `src/components/`, `src/pages/`, `src/utils/`,
 `src/telemetry/ui-error.ts`.
 
 The app is the plain-Vue variant of the bakasync web stack (PLAN section 5.9):
@@ -93,14 +93,81 @@ The stored payload keeps `files` as `EpisodeKey` values, whose JSON shape is
 input after the detail refetch and travels back in the next sidecar or field
 save.
 
+## Dashboard, Output preview and Library
+
+`pages/Dashboard.vue` reads `/api/stats` through the shared key: the state
+counts link to the Releases page with the state filter, and the same view
+gives the watcher health (`store_healthy`, queue depth, last scan, last
+full rescan and last apply), the provider budgets and the newest events.
+Orphan and conflict counts are not part of the stats call because they need
+the linking pass; the Problems page computes them.
+
+`pages/Plan.vue` reads `/api/plan` and shows the counts, the operations
+grouped by action (`model/plan.ts`) and the conflicts and skipped releases.
+`planChanged` (`model/plan.ts`) decides the "manifest already matches" notice
+from operations, conflicts and skipped releases together, so a plan that only
+skips releases still shows its skipped section instead of reporting nothing
+to do. The page itself is the dry run: nothing is written until
+`components/ApplyPanel.vue` posts `/api/apply` after its confirm step, and
+the panel shows what the reconcile wrote. The daemon has no dry-run switch
+yet, so there is no toggle to turn one on.
+
+`pages/Library.vue` reads `/api/library` and builds the manifest paths into a
+tree (`model/library.ts`): the four library folders, each item, its seasons,
+the linked files with their targets, the NFO and image counts, and the
+release that owns each path. `components/LibraryNode.vue` renders one folder
+recursively and opens the first level. Refresh metadata is an apply: the NFO
+and artwork are files the reconcile rewrites from the stored matches, so
+Jellyfin rereads them on its next scan. A provider refetch is the `refresh`
+command's work, which is still a stub.
+
+## Problems and Activity
+
+`pages/Problems.vue` reads `/api/problems` and `/api/releases`: the
+duplicates come back named by release path, so `model/problems.ts` resolves
+each path to the release id the switch-in write needs, both the duplicate's
+and the current winner's (`row.winnerId`). Switch in (`switchInRelease` in
+`api/actions.ts`) fetches the duplicate's release detail, merges `prefer`
+into its effective rule (`model/overrides.ts`) and saves it through the
+override route, so a reference, season or file key the release already
+carries is kept. Before that it clears the winner's own `prefer`, when it
+carries one from an earlier switch: the duplicate ranking breaks a tie
+between two preferred claims by source order, so leaving the old flag set
+would undo the switch the next time either release is preferred. Clearing it
+removes the rule outright, through `DELETE /api/releases/{id}/overrides`
+(`removeOverrides`), when `prefer` was the winner's only field, since the
+store refuses a rule that would be left empty. The engine treats a write or
+a removal whose only change is `prefer` or `keep` as a preference edit: the
+release stays matched, so Apply relinks the slot without a rescan, and the
+Problems row flips to the new winner. Provider failures show the payload's
+error, conflicts show the blocked output path, skipped releases link to
+their page, and an orphan sidecar links to its release, where a drag moves
+it onto a video.
+
+`pages/Activity.vue` reads `/api/activity` with a page size, a release and a
+kind list in the query key. Each row shows the kind, the release and the
+headline `model/activity.ts` picks from the payload; the payload itself opens
+as JSON. The live stream invalidates the page, so new events appear without a
+reload.
+
+## Settings
+
+`pages/Settings.vue` reads `/api/config` (already redacted by the server) and
+renders it as dotted rows (`model/settings.ts`), with arrays of scalars joined
+on one row and arrays of tables descended by index. Overrides export
+downloads `GET /api/overrides` as JSON; import reads the file, checks it is an
+array of `{key, payload}` and sends it to `PUT /api/overrides`, which merges
+by key.
+
 ## App shell
 
-`src/router/index.ts` maps `/` to the Home page, `/review` to the queue,
-`/releases` and `/releases/:id` to the release pages, and sends unknown paths
-back to `/`; the Rust SPA router already serves `index.html` for non-`/api`
-paths. `App.vue` is the `UApp` shell with the product header, the page links,
-the stream badge and the API document link. `Home.vue` is the landing page: it
-reads `/api/stats` through the generated client and the shared query key.
+`src/router/index.ts` maps `/` to the Dashboard, `/review`, `/releases` and
+`/releases/:id`, `/library`, `/plan`, `/problems`, `/activity` and `/settings`
+to their pages, and sends unknown paths back to `/`; the Rust SPA router
+already serves `index.html` for non-`/api` paths. `App.vue` is the `UApp`
+shell with the product header, the page links, the stream badge and the API
+document link. `src/utils/instant.ts` formats the RFC 3339 values the pages
+show.
 
 ## Checks
 
@@ -110,3 +177,8 @@ From `web/`:
 - `bun run test` — vitest;
 - `bunx vue-tsc --noEmit` — strict type check;
 - `bun run build` — type check, then the Vite production build.
+
+The model modules are pure and unit-tested: `plan.ts`, `library.ts`,
+`problems.ts`, `activity.ts`, `settings.ts`, `overrides.ts` and
+`utils/instant.ts`. The query and action wrappers are tested against a mocked
+generated client.

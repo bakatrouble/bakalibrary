@@ -134,6 +134,56 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/LibraryView"
+  /api/overrides:
+    get:
+      summary: Every stored override rule, ordered by key.
+      description: |-
+        This is the export the Settings page downloads. The file is portable to
+        another instance: it carries only the key and the rule fields, not row ids
+        or timestamps.
+      operationId: export_overrides
+      tags:
+      - Settings
+      responses:
+        "200":
+          description: Every stored rule, ordered by key
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OverrideRule"
+    put:
+      summary: Merge the rules of an import into the stored set.
+      description: |-
+        A rule replaces the stored rule with the same key; rules the request omits
+        stay. Every rule is validated before the first write, and a key may appear
+        once. Release states are not changed here: the rules apply on the next
+        pipeline pass, which is what the `overrides import` command promises too.
+        The caller's forward-auth name is recorded in the activity log.
+      operationId: import_overrides
+      tags:
+      - Settings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OverrideImport"
+        required: true
+        description: The rules to store, one per key
+      responses:
+        "200":
+          description: How many rules the import wrote
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OverrideImportView"
+        "400":
+          description: A rule does not decode, sets nothing, or names a key twice
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemBody"
   /api/plan:
     get:
       summary: Build the plan for the whole library without writing anything.
@@ -351,7 +401,9 @@ paths:
       description: |-
         A rule with a reference marks the release matched; `ignore` marks it
         ignored; any other rule puts it back in `pending` so the next pass
-        recomputes. The caller's forward-auth name is recorded in the activity log.
+        recomputes, unless its only change is `prefer` or `keep`: those steer the
+        duplicate ranking and the cleanup list and leave the release state alone.
+        The caller's forward-auth name is recorded in the activity log.
       operationId: write_override
       tags:
       - Releases
@@ -382,6 +434,38 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ProblemBody"
+        "404":
+          description: No release has that id
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemBody"
+    delete:
+      summary: Remove the override rule for one release's path, if any.
+      description: |-
+        Every stored rule must set at least one field, so clearing a rule down to
+        nothing (the Problems page's repeated switch-in lifts a `prefer` that was
+        the rule's only field) removes the row instead of writing it back empty.
+        Removing a rule that only steered `prefer` or `keep` leaves the targets'
+        states alone; removing anything else puts them back in `pending`, the
+        same as writing a non-reference rule does.
+      operationId: clear_override
+      tags:
+      - Releases
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: Whether a rule was removed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OverrideClearedView"
         "404":
           description: No release has that id
           content:
@@ -863,6 +947,37 @@ components:
       - release
       - file
       description: "An orphan sidecar: a subtitle, audio or font file no video owns."
+    OverrideClearedView:
+      type: object
+      properties:
+        removed:
+          type: boolean
+          description: False when the release's path had no rule to remove.
+      required:
+      - removed
+      description: Whether the override rule for one release's path was removed.
+    OverrideImport:
+      type: object
+      properties:
+        rules:
+          type: array
+          items:
+            $ref: "#/components/schemas/OverrideRule"
+          description: Every rule to store; a key must appear once.
+      required:
+      - rules
+      description: The rules a person imports.
+    OverrideImportView:
+      type: object
+      properties:
+        imported:
+          type: integer
+          format: int64
+          minimum: 0
+          description: How many rules the request carried.
+      required:
+      - imported
+      description: What one import wrote.
     OverrideRequest:
       type: object
       properties:
@@ -921,6 +1036,20 @@ components:
         The typed override payload the web UI writes.
 
         Every field is optional; see `OverridePayload` for the rules. `ignore` and `keep` cannot both be set.
+    OverrideRule:
+      type: object
+      properties:
+        key:
+          type: string
+          description: Release path or glob the rule applies to.
+        payload:
+          description: >-
+            The rule fields (`ref`, `kind`, `season`, `offset`, `files`, `sidecars`,
+            `ignore`, `prefer`, `keep`).
+      required:
+      - key
+      - payload
+      description: One override rule as the Settings page reads and writes it.
     OverrideView:
       type: object
       properties:

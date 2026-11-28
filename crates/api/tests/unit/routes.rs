@@ -5,8 +5,8 @@ use bakalibrary_store::records::{MatchMethod, ReleaseState};
 use serde_json::json;
 
 use crate::support::{
-    Answers, body_json, cache, events_of, file, get, json_request, matched, movie_payload, release,
-    scratch, scratch_with, send, source_file,
+    Answers, Scratch, actor_request, body_json, cache, events_of, file, get, json_request, matched,
+    movie_payload, release, scratch, scratch_with, send, source_file,
 };
 
 #[tokio::test]
@@ -423,4 +423,259 @@ async fn an_unknown_api_path_is_a_json_404() {
         "application/problem+json"
     );
     assert_eq!(body_json(&body)["error"], "not_found");
+}
+
+#[tokio::test]
+async fn a_prefer_only_override_keeps_the_release_matched() {
+    let scratch = scratch().await;
+    release(
+        &scratch.store,
+        11,
+        "Tremors (1990) WEB",
+        ReleaseState::Matched,
+    )
+    .await;
+    matched(
+        &scratch.store,
+        11,
+        "tmdb",
+        "9362",
+        MediaKind::Movie,
+        MatchMethod::Auto,
+    )
+    .await;
+
+    let (status, _, body) = send(
+        scratch.router.clone(),
+        json_request(
+            "PUT",
+            "/api/releases/11/overrides",
+            Some("alice"),
+            json!({"prefer": true}),
+        ),
+    )
+    .await;
+    assert_eq!(status, 200);
+    assert_eq!(body_json(&body)["payload"]["prefer"], true);
+    assert_eq!(
+        scratch
+            .store
+            .releases
+            .get(11)
+            .await
+            .expect("release")
+            .expect("row")
+            .state,
+        ReleaseState::Matched
+    );
+}
+
+/// Two releases of the same film, so `/api/problems` lists one a duplicate
+/// of the other. Shared by the switch-in tests below.
+async fn tremors_duplicate() -> Scratch {
+    let scratch = scratch().await;
+    source_file(&scratch.torrents, "Tremors (1990) BDRip/Tremors (1990).mkv");
+    source_file(&scratch.torrents, "Tremors (1990) WEB/Tremors (1990).mkv");
+    release(
+        &scratch.store,
+        10,
+        "Tremors (1990) BDRip",
+        ReleaseState::Matched,
+    )
+    .await;
+    release(
+        &scratch.store,
+        11,
+        "Tremors (1990) WEB",
+        ReleaseState::Matched,
+    )
+    .await;
+    matched(
+        &scratch.store,
+        10,
+        "tmdb",
+        "9362",
+        MediaKind::Movie,
+        MatchMethod::Auto,
+    )
+    .await;
+    matched(
+        &scratch.store,
+        11,
+        "tmdb",
+        "9362",
+        MediaKind::Movie,
+        MatchMethod::Auto,
+    )
+    .await;
+    cache(
+        &scratch.store,
+        "tmdb",
+        "movie/9362",
+        MediaKind::Movie,
+        movie_payload(),
+    )
+    .await;
+    scratch
+}
+
+#[tokio::test]
+async fn switching_a_duplicate_in_flips_the_problems_report() {
+    let scratch = tremors_duplicate().await;
+
+    let (status, _, body) = send(scratch.router.clone(), get("/api/problems")).await;
+    assert_eq!(status, 200);
+    let before = body_json(&body);
+    let duplicates = before["duplicates"].as_array().expect("duplicates");
+    assert_eq!(duplicates.len(), 1);
+    assert_eq!(duplicates[0]["winner"], "Tremors (1990) BDRip");
+    assert_eq!(duplicates[0]["duplicate"], "Tremors (1990) WEB");
+
+    // The Problems page's switch-in: the release carries no rule, so this is
+    // the smallest possible prefer write.
+    let (status, _, _) = send(
+        scratch.router.clone(),
+        json_request(
+            "PUT",
+            "/api/releases/11/overrides",
+            Some("alice"),
+            json!({"prefer": true}),
+        ),
+    )
+    .await;
+    assert_eq!(status, 200);
+
+    let (status, _, body) = send(scratch.router.clone(), get("/api/problems")).await;
+    assert_eq!(status, 200);
+    let after = body_json(&body);
+    let duplicates = after["duplicates"].as_array().expect("duplicates");
+    assert_eq!(duplicates.len(), 1);
+    assert_eq!(duplicates[0]["winner"], "Tremors (1990) WEB");
+    assert_eq!(duplicates[0]["duplicate"], "Tremors (1990) BDRip");
+}
+
+/// Regression: the first switch above left release 11 with a rule that sets
+/// nothing but `prefer`. Switching back used to leave it there, so release
+/// 10's own `prefer: true` tied with it and the ranking fell back to the
+/// source order underneath the flag, leaving BDRip the winner no matter which
+/// release a person asked for. The fixed web UI call
+/// (`web/src/api/actions.ts::switchInRelease`) clears a winner's `prefer`
+/// first, and removes the rule outright with `DELETE` when `prefer` was its
+/// only field, since the store rejects a rule that would be left empty.
+#[tokio::test]
+async fn switching_a_duplicate_in_repeatedly_keeps_following_the_switch() {
+    let scratch = tremors_duplicate().await;
+    send(
+        scratch.router.clone(),
+        json_request(
+            "PUT",
+            "/api/releases/11/overrides",
+            Some("alice"),
+            json!({"prefer": true}),
+        ),
+    )
+    .await;
+
+    // Switch back to BDRip: clear release 11's now-empty rule, then prefer 10.
+    let (status, _, body) = send(
+        scratch.router.clone(),
+        actor_request("DELETE", "/api/releases/11/overrides", Some("alice")),
+    )
+    .await;
+    assert_eq!(status, 200);
+    assert_eq!(body_json(&body)["removed"], true);
+    let (status, _, _) = send(
+        scratch.router.clone(),
+        json_request(
+            "PUT",
+            "/api/releases/10/overrides",
+            Some("alice"),
+            json!({"prefer": true}),
+        ),
+    )
+    .await;
+    assert_eq!(status, 200);
+
+    let (status, _, body) = send(scratch.router.clone(), get("/api/problems")).await;
+    assert_eq!(status, 200);
+    let switched_back = body_json(&body);
+    let duplicates = switched_back["duplicates"].as_array().expect("duplicates");
+    assert_eq!(duplicates[0]["winner"], "Tremors (1990) BDRip");
+    assert_eq!(duplicates[0]["duplicate"], "Tremors (1990) WEB");
+
+    // Switch to WEB a second time: without clearing release 10 first, both
+    // releases would carry `prefer: true` and BDRip would win on source
+    // order, not WEB. This is the exact repeated-switch bug.
+    let (status, _, body) = send(
+        scratch.router.clone(),
+        actor_request("DELETE", "/api/releases/10/overrides", Some("alice")),
+    )
+    .await;
+    assert_eq!(status, 200);
+    assert_eq!(body_json(&body)["removed"], true);
+    let (status, _, _) = send(
+        scratch.router.clone(),
+        json_request(
+            "PUT",
+            "/api/releases/11/overrides",
+            Some("alice"),
+            json!({"prefer": true}),
+        ),
+    )
+    .await;
+    assert_eq!(status, 200);
+
+    let (status, _, body) = send(scratch.router, get("/api/problems")).await;
+    assert_eq!(status, 200);
+    let switched_again = body_json(&body);
+    let duplicates = switched_again["duplicates"].as_array().expect("duplicates");
+    assert_eq!(duplicates[0]["winner"], "Tremors (1990) WEB");
+    assert_eq!(duplicates[0]["duplicate"], "Tremors (1990) BDRip");
+}
+
+/// Deleting a rule that sets more than `prefer`/`keep` must still let the
+/// next pass reconsider the release, same as writing a non-reference rule.
+#[tokio::test]
+async fn clearing_a_pinned_override_returns_the_release_to_pending() {
+    let scratch = scratch().await;
+    release(&scratch.store, 10, "Anime/Show", ReleaseState::Matched).await;
+    matched(
+        &scratch.store,
+        10,
+        "anilist",
+        "16498",
+        MediaKind::Anime,
+        MatchMethod::Override,
+    )
+    .await;
+    send(
+        scratch.router.clone(),
+        json_request(
+            "PUT",
+            "/api/releases/10/overrides",
+            Some("alice"),
+            json!({"ref": "anilist:16498"}),
+        ),
+    )
+    .await;
+
+    let (status, _, body) = send(
+        scratch.router.clone(),
+        actor_request("DELETE", "/api/releases/10/overrides", Some("alice")),
+    )
+    .await;
+    assert_eq!(status, 200);
+    assert_eq!(body_json(&body)["removed"], true);
+
+    let (status, _, body) = send(scratch.router.clone(), get("/api/releases/10")).await;
+    assert_eq!(status, 200);
+    assert_eq!(body_json(&body)["release"]["state"], "pending");
+
+    let (status, _, body) = send(
+        scratch.router,
+        actor_request("DELETE", "/api/releases/10/overrides", Some("alice")),
+    )
+    .await;
+    assert_eq!(status, 200);
+    assert_eq!(body_json(&body)["removed"], false);
 }

@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, ServerSentEventsResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AcceptMatchData, AcceptMatchErrors, AcceptMatchResponses, ActivityData, ActivityResponses, ApplyData, ApplyErrors, ApplyResponses, ConfigData, ConfigResponses, DetailData, DetailErrors, DetailResponses, EventsData, EventsResponse, EventsResponses, ImageData, ImageErrors, ImageResponses, LibraryData, LibraryResponses, ListData, ListErrors, ListResponses, ListSourcesData, ListSourcesResponses, PreviewData, PreviewErrors, PreviewResponses, ProblemsData, ProblemsErrors, ProblemsResponses, QueueData, QueueResponses, ReadOverrideData, ReadOverrideErrors, ReadOverrideResponses, RescanData, RescanErrors, RescanResponses, SearchData, SearchErrors, SearchResponses, StatsData, StatsErrors, StatsResponses, WriteOverrideData, WriteOverrideErrors, WriteOverrideResponses } from './types.gen';
+import type { AcceptMatchData, AcceptMatchErrors, AcceptMatchResponses, ActivityData, ActivityResponses, ApplyData, ApplyErrors, ApplyResponses, ClearOverrideData, ClearOverrideErrors, ClearOverrideResponses, ConfigData, ConfigResponses, DetailData, DetailErrors, DetailResponses, EventsData, EventsResponse, EventsResponses, ExportOverridesData, ExportOverridesResponses, ImageData, ImageErrors, ImageResponses, ImportOverridesData, ImportOverridesErrors, ImportOverridesResponses, LibraryData, LibraryResponses, ListData, ListErrors, ListResponses, ListSourcesData, ListSourcesResponses, PreviewData, PreviewErrors, PreviewResponses, ProblemsData, ProblemsErrors, ProblemsResponses, QueueData, QueueResponses, ReadOverrideData, ReadOverrideErrors, ReadOverrideResponses, RescanData, RescanErrors, RescanResponses, SearchData, SearchErrors, SearchResponses, StatsData, StatsErrors, StatsResponses, WriteOverrideData, WriteOverrideErrors, WriteOverrideResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -64,6 +64,33 @@ export const image = <ThrowOnError extends boolean = false>(options: Options<Ima
 export const library = <ThrowOnError extends boolean = false>(options?: Options<LibraryData, ThrowOnError>): RequestResult<LibraryResponses, unknown, ThrowOnError> => (options?.client ?? client).get<LibraryResponses, unknown, ThrowOnError>({ url: '/api/library', ...options });
 
 /**
+ * Every stored override rule, ordered by key.
+ *
+ * This is the export the Settings page downloads. The file is portable to
+ * another instance: it carries only the key and the rule fields, not row ids
+ * or timestamps.
+ */
+export const exportOverrides = <ThrowOnError extends boolean = false>(options?: Options<ExportOverridesData, ThrowOnError>): RequestResult<ExportOverridesResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ExportOverridesResponses, unknown, ThrowOnError>({ url: '/api/overrides', ...options });
+
+/**
+ * Merge the rules of an import into the stored set.
+ *
+ * A rule replaces the stored rule with the same key; rules the request omits
+ * stay. Every rule is validated before the first write, and a key may appear
+ * once. Release states are not changed here: the rules apply on the next
+ * pipeline pass, which is what the `overrides import` command promises too.
+ * The caller's forward-auth name is recorded in the activity log.
+ */
+export const importOverrides = <ThrowOnError extends boolean = false>(options: Options<ImportOverridesData, ThrowOnError>): RequestResult<ImportOverridesResponses, ImportOverridesErrors, ThrowOnError> => (options.client ?? client).put<ImportOverridesResponses, ImportOverridesErrors, ThrowOnError>({
+    url: '/api/overrides',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
  * Build the plan for the whole library without writing anything.
  *
  * Artwork is downloaded to hash it, because the hash decides between
@@ -118,6 +145,18 @@ export const acceptMatch = <ThrowOnError extends boolean = false>(options: Optio
 });
 
 /**
+ * Remove the override rule for one release's path, if any.
+ *
+ * Every stored rule must set at least one field, so clearing a rule down to
+ * nothing (the Problems page's repeated switch-in lifts a `prefer` that was
+ * the rule's only field) removes the row instead of writing it back empty.
+ * Removing a rule that only steered `prefer` or `keep` leaves the targets'
+ * states alone; removing anything else puts them back in `pending`, the
+ * same as writing a non-reference rule does.
+ */
+export const clearOverride = <ThrowOnError extends boolean = false>(options: Options<ClearOverrideData, ThrowOnError>): RequestResult<ClearOverrideResponses, ClearOverrideErrors, ThrowOnError> => (options.client ?? client).delete<ClearOverrideResponses, ClearOverrideErrors, ThrowOnError>({ url: '/api/releases/{id}/overrides', ...options });
+
+/**
  * The effective override rule of one release.
  */
 export const readOverride = <ThrowOnError extends boolean = false>(options: Options<ReadOverrideData, ThrowOnError>): RequestResult<ReadOverrideResponses, ReadOverrideErrors, ThrowOnError> => (options.client ?? client).get<ReadOverrideResponses, ReadOverrideErrors, ThrowOnError>({ url: '/api/releases/{id}/overrides', ...options });
@@ -127,7 +166,9 @@ export const readOverride = <ThrowOnError extends boolean = false>(options: Opti
  *
  * A rule with a reference marks the release matched; `ignore` marks it
  * ignored; any other rule puts it back in `pending` so the next pass
- * recomputes. The caller's forward-auth name is recorded in the activity log.
+ * recomputes, unless its only change is `prefer` or `keep`: those steer the
+ * duplicate ranking and the cleanup list and leave the release state alone.
+ * The caller's forward-auth name is recorded in the activity log.
  */
 export const writeOverride = <ThrowOnError extends boolean = false>(options: Options<WriteOverrideData, ThrowOnError>): RequestResult<WriteOverrideResponses, WriteOverrideErrors, ThrowOnError> => (options.client ?? client).put<WriteOverrideResponses, WriteOverrideErrors, ThrowOnError>({
     url: '/api/releases/{id}/overrides',

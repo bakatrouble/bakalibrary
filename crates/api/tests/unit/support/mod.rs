@@ -262,6 +262,15 @@ pub fn json_request(method: &str, path: &str, actor: Option<&str>, body: Value) 
         .expect("request")
 }
 
+/// A bodyless request with an optional actor header.
+pub fn actor_request(method: &str, path: &str, actor: Option<&str>) -> Request<Body> {
+    let mut builder = Request::builder().method(method).uri(path);
+    if let Some(actor) = actor {
+        builder = builder.header("x-auth-request-user", actor);
+    }
+    builder.body(Body::empty()).expect("request")
+}
+
 /// The JSON body of a response.
 pub fn body_json(bytes: &[u8]) -> Value {
     serde_json::from_slice(bytes).expect("a JSON body")

@@ -35,13 +35,15 @@
     <u-app>
         <div class="flex min-h-screen flex-col bg-default text-default">
             <header class="border-b border-default">
-                <div class="mx-auto flex h-12 max-w-6xl items-center justify-between px-4">
+                <div
+                    class="mx-auto flex min-h-12 max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-1.5"
+                >
                     <div class="flex items-center gap-4 text-sm">
                         <router-link to="/" class="flex items-center gap-2 font-semibold">
                             <img src="/favicon.svg" alt="" width="24" height="24" class="size-6">
                             bakalibrary
                         </router-link>
-                        <nav aria-label="Main" class="flex items-center gap-3">
+                        <nav aria-label="Main" class="flex flex-wrap items-center gap-x-3 gap-y-1">
                             <router-link
                                 to="/review"
                                 class="text-muted transition-colors hover:text-highlighted"
@@ -55,6 +57,41 @@
                                 active-class="text-highlighted"
                             >
                                 Releases
+                            </router-link>
+                            <router-link
+                                to="/library"
+                                class="text-muted transition-colors hover:text-highlighted"
+                                active-class="text-highlighted"
+                            >
+                                Library
+                            </router-link>
+                            <router-link
+                                to="/plan"
+                                class="text-muted transition-colors hover:text-highlighted"
+                                active-class="text-highlighted"
+                            >
+                                Output
+                            </router-link>
+                            <router-link
+                                to="/problems"
+                                class="text-muted transition-colors hover:text-highlighted"
+                                active-class="text-highlighted"
+                            >
+                                Problems
+                            </router-link>
+                            <router-link
+                                to="/activity"
+                                class="text-muted transition-colors hover:text-highlighted"
+                                active-class="text-highlighted"
+                            >
+                                Activity
+                            </router-link>
+                            <router-link
+                                to="/settings"
+                                class="text-muted transition-colors hover:text-highlighted"
+                                active-class="text-highlighted"
+                            >
+                                Settings
                             </router-link>
                         </nav>
                     </div>

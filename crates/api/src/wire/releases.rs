@@ -185,7 +185,7 @@ pub struct MatchRequest {
 /// Every field is optional; see `OverridePayload` for the rules. `ignore` and
 /// `keep` cannot both be set.
 /// @openapi
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 pub struct OverrideRequest {
     /// The provider entry to link to.
     #[serde(rename = "ref", skip_serializing_if = "Option::is_none")]
@@ -214,6 +214,14 @@ pub struct OverrideRequest {
     /// Never offer the folder for cleanup.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub keep: Option<bool>,
+}
+
+/// Whether the override rule for one release's path was removed.
+/// @openapi
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct OverrideClearedView {
+    /// False when the release's path had no rule to remove.
+    pub removed: bool,
 }
 
 /// What one release's pipeline pass did.

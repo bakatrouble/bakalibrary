@@ -9,6 +9,7 @@
 mod config;
 mod events;
 mod library;
+mod overrides;
 mod plan;
 mod releases;
 mod search;
@@ -18,13 +19,15 @@ mod stats;
 pub use config::ConfigView;
 pub use events::{ActivityQuery, EventView};
 pub use library::{LibraryEntryView, LibraryReleaseView, LibraryView};
+pub use overrides::{OverrideImport, OverrideImportView, OverrideRule};
 pub use plan::{
     ApplyResponse, ConflictView, DuplicateView, OperationView, OrphanView, PlanSummary, PlanView,
     ProblemsView, SkippedView, SyncView,
 };
 pub use releases::{
-    FileView, ManifestView, MatchRequest, MatchView, OverrideRequest, OverrideView, ReleaseDetail,
-    ReleaseRunView, ReleaseSummary, RescanResponse, ReviewItemView, ReviewView, RunFailureView,
+    FileView, ManifestView, MatchRequest, MatchView, OverrideClearedView, OverrideRequest,
+    OverrideView, ReleaseDetail, ReleaseRunView, ReleaseSummary, RescanResponse, ReviewItemView,
+    ReviewView, RunFailureView,
 };
 pub use search::{SearchHitView, SearchQuery, SearchView};
 pub use sources::SourceRootView;

@@ -1,16 +1,45 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { detail, list, listSources, queue } from './generated';
-import { ApiError, releaseListOptions, releaseQuery, reviewQuery, sourcesQuery } from './queries';
+import {
+    activity,
+    config,
+    detail,
+    library,
+    list,
+    listSources,
+    preview,
+    problems,
+    queue,
+} from './generated';
+import {
+    ApiError,
+    activityOptions,
+    configQuery,
+    libraryQuery,
+    planQuery,
+    problemsQuery,
+    releaseListOptions,
+    releaseQuery,
+    reviewQuery,
+    sourcesQuery,
+} from './queries';
 
 vi.mock('@/api/generated', () => ({
     acceptMatch: vi.fn(),
-    search: vi.fn(),
-    writeOverride: vi.fn(),
-    stats: vi.fn(),
-    queue: vi.fn(),
+    activity: vi.fn(),
+    apply: vi.fn(),
+    config: vi.fn(),
     detail: vi.fn(),
+    exportOverrides: vi.fn(),
+    importOverrides: vi.fn(),
+    library: vi.fn(),
     list: vi.fn(),
     listSources: vi.fn(),
+    preview: vi.fn(),
+    problems: vi.fn(),
+    queue: vi.fn(),
+    search: vi.fn(),
+    stats: vi.fn(),
+    writeOverride: vi.fn(),
 }));
 
 beforeEach(() => {
@@ -80,5 +109,79 @@ describe('ApiError', () => {
         expect(error.message).toBe('nope');
         expect(error.status).toBe(404);
         expect(error.name).toBe('ApiError');
+    });
+});
+
+describe('page queries', () => {
+    it('keys and loads the problems, library and plan', async () => {
+        const problemsView = {
+            orphans: [],
+            duplicates: [],
+            conflicts: [],
+            skipped: [],
+            failed_events: [],
+        };
+        const libraryView = { output: '/library', entries: [], releases: [] };
+        const planView = {
+            operations: [],
+            conflicts: [],
+            summary: {
+                releases: 0,
+                create: 0,
+                retarget: 0,
+                remove: 0,
+                conflicts: 0,
+                skipped: 0,
+                duplicates: 0,
+                fonts_linked: 0,
+                fonts_skipped: 0,
+                font_issues: 0,
+                fonts_bytes: 0,
+            },
+            skipped: [],
+        };
+        vi.mocked(problems).mockResolvedValue({ data: problemsView } as never);
+        vi.mocked(library).mockResolvedValue({ data: libraryView } as never);
+        vi.mocked(preview).mockResolvedValue({ data: planView } as never);
+
+        expect(problemsQuery.queryKey).toEqual(['problems']);
+        expect(libraryQuery.queryKey).toEqual(['library']);
+        expect(planQuery.queryKey).toEqual(['plan']);
+        expect(await run(problemsQuery.queryFn)).toEqual(problemsView);
+        expect(await run(libraryQuery.queryFn)).toEqual(libraryView);
+        expect(await run(planQuery.queryFn)).toEqual(planView);
+        expect(problems).toHaveBeenCalledWith();
+        expect(library).toHaveBeenCalledWith();
+        expect(preview).toHaveBeenCalledWith();
+    });
+
+    it('keys and loads the configuration', async () => {
+        vi.mocked(config).mockResolvedValue({ data: { output: '/library' } } as never);
+
+        expect(configQuery.queryKey).toEqual(['config']);
+        expect(await run(configQuery.queryFn)).toEqual({ output: '/library' });
+        expect(config).toHaveBeenCalledWith();
+    });
+
+    it('puts the activity filters in the key and the query string', async () => {
+        vi.mocked(activity).mockResolvedValue({ data: [] } as never);
+
+        const options = activityOptions({
+            limit: 100,
+            releaseId: 7,
+            kinds: ['sync.applied', 'release.failed'],
+        });
+        expect(options.queryKey).toEqual([
+            'activity',
+            { limit: 100, releaseId: 7, kinds: ['sync.applied', 'release.failed'] },
+        ]);
+        expect(await run(options.queryFn)).toEqual([]);
+        expect(activity).toHaveBeenCalledWith({
+            query: {
+                limit: 100,
+                release_id: 7,
+                kind: 'release.failed,sync.applied',
+            },
+        });
     });
 });

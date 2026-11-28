@@ -4,11 +4,25 @@
 
 import type { QueryClient } from '@tanstack/vue-query';
 import {
+    isEmptyRequest,
+    overrideDraft,
+    overrideRequest,
+    preferring,
+    unpreferring,
+} from '@/model/overrides';
+import {
+    type ApplyResponse,
     acceptMatch,
+    apply as applyRequest,
+    clearOverride,
+    exportOverrides as exportOverridesRequest,
+    importOverrides as importOverridesRequest,
     type MatchRequest,
     type OverrideRequest,
+    type OverrideRule,
     type OverrideView,
     type ReleaseDetail,
+    detail as releaseDetail,
     type SearchView,
     search,
     writeOverride,
@@ -31,7 +45,7 @@ export type SearchProvider = (typeof SEARCH_PROVIDERS)[number];
 /** Refresh everything a match, override or ignore can change. */
 export async function refreshReleaseCaches(client: QueryClient): Promise<void> {
     await Promise.all(
-        ['review', 'releases', 'plan', 'problems', 'stats', 'activity'].map((key) =>
+        ['review', 'releases', 'plan', 'problems', 'library', 'stats', 'activity'].map((key) =>
             client.invalidateQueries({ queryKey: [key] }),
         ),
     );
@@ -98,6 +112,23 @@ export async function saveOverrides(
     return stored;
 }
 
+/**
+ * Remove the override rule for one release's path, if any.
+ *
+ * Every stored rule must set at least one field, so a rule that would be
+ * left with nothing after an edit (lifting the last `prefer` or `keep`) is
+ * removed outright rather than written back empty, which the server would
+ * refuse.
+ */
+export async function removeOverrides(client: QueryClient, releaseId: number): Promise<boolean> {
+    const result = await unwrap(
+        await clearOverride({ path: { id: releaseId } }),
+        'Clearing the override',
+    );
+    await refreshReleaseCaches(client);
+    return result.removed;
+}
+
 /** Search one provider by title; the server applies its cache and budget. */
 export async function searchProvider(
     provider: SearchProvider,
@@ -108,4 +139,78 @@ export async function searchProvider(
         await search({ path: { provider }, query: { q: title, year } }),
         `Searching ${provider}`,
     );
+}
+
+/** Re-plan the library and apply the plan, then refresh what it changed. */
+export async function applyPlan(client: QueryClient): Promise<ApplyResponse> {
+    const report = await unwrap(await applyRequest(), 'Applying the plan');
+    await Promise.all(
+        ['releases', 'review', 'plan', 'problems', 'library', 'stats', 'activity'].map((key) =>
+            client.invalidateQueries({ queryKey: [key] }),
+        ),
+    );
+    return report;
+}
+
+/**
+ * Prefer one duplicate release over the winner.
+ *
+ * The write carries the release's effective rule, because the override route
+ * replaces the whole payload; dropping a reference or a file key here would
+ * un-match the release or lose a person's earlier edit. The engine compares
+ * the write with that rule and keeps a preference-only change (this merge)
+ * from un-matching the release, so Apply relinks the slot without a rescan.
+ *
+ * `winnerId` is the release the Problems page currently lists as linking the
+ * slot. When it carries its own `prefer` rule from an earlier switch, that
+ * rule is cleared first: the duplicate ranking breaks a tie between two
+ * preferred claims by source order, so leaving the old one set would undo
+ * this switch the moment both releases are preferred. Clearing `prefer`
+ * removes the rule outright when it was the winner's only field, since the
+ * server refuses to store a rule that sets nothing.
+ */
+export async function switchInRelease(
+    client: QueryClient,
+    releaseId: number,
+    winnerId?: number,
+): Promise<OverrideView> {
+    if (winnerId !== undefined && winnerId !== releaseId) {
+        const winner = await unwrap(
+            await releaseDetail({ path: { id: winnerId } }),
+            `Loading release ${winnerId}`,
+        );
+        const winnerDraft = overrideDraft(winner.overrides);
+        if (winnerDraft.prefer) {
+            const request = overrideRequest(unpreferring(winnerDraft));
+            if (isEmptyRequest(request)) {
+                await removeOverrides(client, winnerId);
+            } else {
+                await saveOverrides(client, winnerId, request);
+            }
+        }
+    }
+    const release = await unwrap(
+        await releaseDetail({ path: { id: releaseId } }),
+        `Loading release ${releaseId}`,
+    );
+    const request = overrideRequest(preferring(overrideDraft(release.overrides)));
+    return saveOverrides(client, releaseId, request);
+}
+
+/** Download every stored override rule. */
+export async function exportOverrideRules(): Promise<OverrideRule[]> {
+    return unwrap(await exportOverridesRequest(), 'Exporting the overrides');
+}
+
+/** Merge rules from a file into the store, then refresh the caches. */
+export async function importOverrideRules(
+    client: QueryClient,
+    rules: OverrideRule[],
+): Promise<number> {
+    const result = await unwrap(
+        await importOverridesRequest({ body: { rules } }),
+        'Importing the overrides',
+    );
+    await refreshReleaseCaches(client);
+    return result.imported;
 }

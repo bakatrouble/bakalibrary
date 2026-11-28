@@ -176,6 +176,40 @@ export function ignoring(draft: OverrideDraft): OverrideDraft {
     return next;
 }
 
+/**
+ * A copy of the draft that prefers this release over the duplicate winner.
+ *
+ * The reference, kind, season and offset stay: the release keeps its match and
+ * only moves ahead of the other claimant. `ignore` is cleared because a rule
+ * cannot both ignore and prefer, and the file and sidecar maps stay for the
+ * same reason they do in every other edit.
+ */
+export function preferring(draft: OverrideDraft): OverrideDraft {
+    return {
+        ...draft,
+        files: { ...draft.files },
+        sidecars: { ...draft.sidecars },
+        ignore: false,
+        prefer: true,
+    };
+}
+
+/**
+ * A copy of the draft that no longer prefers this release.
+ *
+ * Switching another release in for the same slot must clear this one's
+ * `prefer` too, or both claims stay preferred and the duplicate ranking
+ * falls through to the source order instead of honouring the switch.
+ */
+export function unpreferring(draft: OverrideDraft): OverrideDraft {
+    return {
+        ...draft,
+        files: { ...draft.files },
+        sidecars: { ...draft.sidecars },
+        prefer: false,
+    };
+}
+
 /** A copy of the draft with one file's episode key replaced. */
 export function withFileKey(draft: OverrideDraft, path: string, key: string): OverrideDraft {
     return { ...draft, files: { ...draft.files, [path]: key } };

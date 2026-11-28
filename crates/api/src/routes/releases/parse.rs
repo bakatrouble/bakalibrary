@@ -66,7 +66,7 @@ pub(super) fn parse_media_kind(value: &str) -> Result<MediaKind, ApiError> {
 }
 
 /// Convert the wire request into the typed override payload.
-pub(super) fn override_payload(body: OverrideRequest) -> Result<OverridePayload, ApiError> {
+pub(crate) fn override_payload(body: OverrideRequest) -> Result<OverridePayload, ApiError> {
     let reference = body
         .reference
         .as_deref()

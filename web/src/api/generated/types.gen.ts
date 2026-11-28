@@ -339,6 +339,36 @@ export type OrphanView = {
 };
 
 /**
+ * Whether the override rule for one release's path was removed.
+ */
+export type OverrideClearedView = {
+    /**
+     * False when the release's path had no rule to remove.
+     */
+    removed: boolean;
+};
+
+/**
+ * The rules a person imports.
+ */
+export type OverrideImport = {
+    /**
+     * Every rule to store; a key must appear once.
+     */
+    rules: Array<OverrideRule>;
+};
+
+/**
+ * What one import wrote.
+ */
+export type OverrideImportView = {
+    /**
+     * How many rules the request carried.
+     */
+    imported: number;
+};
+
+/**
  * The typed override payload the web UI writes.
  *
  * Every field is optional; see `OverridePayload` for the rules. `ignore` and `keep` cannot both be set.
@@ -384,6 +414,20 @@ export type OverrideRequest = {
      * Never offer the folder for cleanup.
      */
     keep?: boolean | null;
+};
+
+/**
+ * One override rule as the Settings page reads and writes it.
+ */
+export type OverrideRule = {
+    /**
+     * Release path or glob the rule applies to.
+     */
+    key: string;
+    /**
+     * The rule fields (`ref`, `kind`, `season`, `offset`, `files`, `sidecars`, `ignore`, `prefer`, `keep`).
+     */
+    payload: unknown;
 };
 
 /**
@@ -965,6 +1009,50 @@ export type LibraryResponses = {
 
 export type LibraryResponse = LibraryResponses[keyof LibraryResponses];
 
+export type ExportOverridesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/overrides';
+};
+
+export type ExportOverridesResponses = {
+    /**
+     * Every stored rule, ordered by key
+     */
+    200: Array<OverrideRule>;
+};
+
+export type ExportOverridesResponse = ExportOverridesResponses[keyof ExportOverridesResponses];
+
+export type ImportOverridesData = {
+    /**
+     * The rules to store, one per key
+     */
+    body: OverrideImport;
+    path?: never;
+    query?: never;
+    url: '/api/overrides';
+};
+
+export type ImportOverridesErrors = {
+    /**
+     * A rule does not decode, sets nothing, or names a key twice
+     */
+    400: ProblemBody;
+};
+
+export type ImportOverridesError = ImportOverridesErrors[keyof ImportOverridesErrors];
+
+export type ImportOverridesResponses = {
+    /**
+     * How many rules the import wrote
+     */
+    200: OverrideImportView;
+};
+
+export type ImportOverridesResponse = ImportOverridesResponses[keyof ImportOverridesResponses];
+
 export type PreviewData = {
     body?: never;
     path?: never;
@@ -1142,6 +1230,33 @@ export type AcceptMatchResponses = {
 };
 
 export type AcceptMatchResponse = AcceptMatchResponses[keyof AcceptMatchResponses];
+
+export type ClearOverrideData = {
+    body?: never;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/api/releases/{id}/overrides';
+};
+
+export type ClearOverrideErrors = {
+    /**
+     * No release has that id
+     */
+    404: ProblemBody;
+};
+
+export type ClearOverrideError = ClearOverrideErrors[keyof ClearOverrideErrors];
+
+export type ClearOverrideResponses = {
+    /**
+     * Whether a rule was removed
+     */
+    200: OverrideClearedView;
+};
+
+export type ClearOverrideResponse = ClearOverrideResponses[keyof ClearOverrideResponses];
 
 export type ReadOverrideData = {
     body?: never;

@@ -238,8 +238,11 @@ list the Problems page will show.
 The engine reads an override's `prefer` flag in `link::prepare`: every claim
 of a release whose resolved rule sets it is marked with
 `ReleaseClaim::preferred`, which is what the ranking sees. The Problems page
-that would let a person set the flag is still to come; the CLI and the stored
-`OverridePayload` already carry it.
+sets the flag with a "Switch in" button on each duplicate row; because
+`preferred` only breaks a tie among claims that have it, the page also clears
+the flag on the release it currently lists as the slot's winner before it
+sets the flag on the one a person picked, or two preferred claims would tie
+and the ranking would fall back to the source order underneath them.
 
 ## Tests
 

@@ -87,9 +87,12 @@ round trip.
 page: when another release claims the same episode or film, the duplicate
 ranking links this one instead of the release its quality would pick. The
 engine resolves the rule in the linking stage and marks every claim of the
-release `preferred`; the page itself is still to come. `ignore` and `prefer`
-cannot both be set, because one says not to link the release and the other
-says to link it.
+release `preferred`. The page's "Switch in" writes this release's rule and,
+when the release it currently lists as the winner carries its own `prefer`
+rule from an earlier switch, clears that one first: the ranking treats two
+preferred claims as tied on the flag and falls back to the source order,
+which would otherwise undo the switch. `ignore` and `prefer` cannot both be
+set, because one says not to link the release and the other says to link it.
 
 Import merges: a rule in the file replaces the stored rule with the same key,
 and a stored rule the file omits stays. The file must not name one key twice,

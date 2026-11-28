@@ -1,60 +1,21 @@
-//! The actions a person triggers from the API: pin a reference, write an
-//! override, rescan one release, preview the library or apply it.
+//! Pin and override writes.
 //!
-//! Every action records the forward-auth user name the reverse proxy passed
-//! in the activity log. The header is never used for authorization; the API
-//! only hands the name down, and a missing header is stored as no actor.
-//!
-//! The rules live here rather than in the API so the transport stays a thin
-//! translation layer: an override always beats automatic matching, a pin
-//! writes the rule and its match row in one transaction, and a rescan runs
-//! the same pipeline the watcher feeds.
+//! A pin ([`Engine::pin_release`]) and a plain override write
+//! ([`Engine::write_override`]) both resolve to a stored override rule plus
+//! match rows for every release at the path, so they share the state-change
+//! rule below.
 
-use bakalibrary_schema::{MediaKind, ProviderKind, ProviderRef};
+use bakalibrary_schema::{ProviderKind, ProviderRef};
 use bakalibrary_store::records::{
-    MatchMethod, MatchRecord, OverridePayload, OverrideRecord, ReleaseRecord, ReleaseState,
+    MatchMethod, MatchRecord, OverridePayload, OverrideRecord, ReleaseState,
 };
-use serde_json::{Value as Json, json};
+use serde_json::json;
 use time::OffsetDateTime;
 
+use super::{PinFields, PinResult, payload};
 use crate::engine::Engine;
 use crate::error::EngineError;
 use crate::events::{Event, EventKind};
-use crate::pipeline::{Preview, SyncReport};
-use crate::queue::ReleaseKey;
-
-/// The optional fields of a pin, as the web UI sends them.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub struct PinFields {
-    /// The media kind, when the caller sends one.
-    pub kind: Option<MediaKind>,
-    /// The library season to force.
-    pub season: Option<i32>,
-    /// Added to every parsed episode number.
-    pub offset: Option<i32>,
-}
-
-/// What one pin wrote.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct PinResult {
-    /// The provider entry every matching release now links to.
-    pub reference: ProviderRef,
-    /// How many releases carry the pinned path.
-    pub releases: usize,
-}
-
-/// Add the actor to an event payload.
-///
-/// A missing actor adds no key, so the activity log distinguishes a person
-/// action from the pipeline's own events.
-pub(crate) fn payload(mut value: Json, actor: Option<&str>) -> Json {
-    if let Some(actor) = actor
-        && let Json::Object(map) = &mut value
-    {
-        map.insert("actor".to_owned(), Json::String(actor.to_owned()));
-    }
-    value
-}
 
 impl Engine {
     /// Pin one release id to a provider reference.
@@ -92,7 +53,7 @@ impl Engine {
             .releases
             .find_by_rel_path(&release.rel_path)
             .await?;
-        let mut payload = OverridePayload {
+        let mut payload_fields = OverridePayload {
             reference: Some(reference),
             kind: Some(fields.kind.unwrap_or_else(|| reference.kind())),
             season: fields.season,
@@ -109,10 +70,10 @@ impl Engine {
                     release: release.rel_path.clone(),
                     reason: error.to_string(),
                 })?;
-            payload.files = existing.files;
-            payload.sidecars = existing.sidecars;
-            payload.prefer = existing.prefer;
-            payload.keep = existing.keep;
+            payload_fields.files = existing.files;
+            payload_fields.sidecars = existing.sidecars;
+            payload_fields.prefer = existing.prefer;
+            payload_fields.keep = existing.keep;
         }
         let decisions: Vec<(MatchRecord, ReleaseState)> = targets
             .iter()
@@ -134,14 +95,14 @@ impl Engine {
             .collect();
         self.store
             .overrides
-            .apply(&release.rel_path, &payload, &decisions, now)
+            .apply(&release.rel_path, &payload_fields, &decisions, now)
             .await?;
         self.events
             .publish(Event::new(
                 EventKind::ReleaseMatched,
                 now,
                 Some(release_id),
-                payload_of(
+                payload(
                     json!({
                         "ref": reference.to_string(),
                         "season": fields.season,
@@ -164,6 +125,10 @@ impl Engine {
     /// A payload with a reference also writes the match row and marks every
     /// release at the path matched; `ignore` marks them ignored; any other
     /// payload puts them back in `pending` so the next pass recomputes.
+    /// A write whose only change from the rule already in effect is `prefer`
+    /// or `keep` keeps every release at its current state: those fields steer
+    /// the duplicate ranking and the cleanup list, not the match, so the
+    /// linking stage sees the change without a rescan.
     ///
     /// # Errors
     ///
@@ -172,7 +137,7 @@ impl Engine {
     pub async fn write_override(
         &self,
         release_id: i64,
-        payload: OverridePayload,
+        payload_fields: OverridePayload,
         actor: Option<&str>,
         now: OffsetDateTime,
     ) -> Result<OverrideRecord, EngineError> {
@@ -187,7 +152,7 @@ impl Engine {
             .releases
             .find_by_rel_path(&release.rel_path)
             .await?;
-        let stored = if let Some(reference) = payload.reference {
+        let stored = if let Some(reference) = payload_fields.reference {
             let decisions: Vec<(MatchRecord, ReleaseState)> = targets
                 .iter()
                 .map(|target| {
@@ -195,9 +160,9 @@ impl Engine {
                         release_id: target.id,
                         provider: provider_name(reference).to_owned(),
                         provider_id: reference.id.to_string(),
-                        kind: payload.kind.unwrap_or_else(|| reference.kind()),
-                        season: payload.season,
-                        episode_offset: payload.offset.unwrap_or(0),
+                        kind: payload_fields.kind.unwrap_or_else(|| reference.kind()),
+                        season: payload_fields.season,
+                        episode_offset: payload_fields.offset.unwrap_or(0),
                         score: None,
                         method: MatchMethod::Override,
                         candidates: json!([]),
@@ -208,21 +173,42 @@ impl Engine {
                 .collect();
             self.store
                 .overrides
-                .apply(&release.rel_path, &payload, &decisions, now)
+                .apply(&release.rel_path, &payload_fields, &decisions, now)
                 .await?
         } else {
+            let existing = self
+                .store
+                .overrides
+                .resolve(&release.rel_path)
+                .await?
+                .map(|record| {
+                    record
+                        .decoded_payload()
+                        .map_err(|error| EngineError::Override {
+                            release: release.rel_path.clone(),
+                            reason: error.to_string(),
+                        })
+                })
+                .transpose()?;
             let stored = self
                 .store
                 .overrides
-                .put(&release.rel_path, &payload, now)
+                .put(&release.rel_path, &payload_fields, now)
                 .await?;
-            let state = if payload.ignore {
-                ReleaseState::Ignored
+            let state = if payload_fields.ignore {
+                Some(ReleaseState::Ignored)
+            } else if only_preferences_changed(existing.as_ref(), &payload_fields) {
+                // The rule steers the duplicate ranking or the cleanup list
+                // and nothing the pipeline computes; leave the releases as
+                // they are so the linking stage sees the change at once.
+                None
             } else {
-                ReleaseState::Pending
+                Some(ReleaseState::Pending)
             };
-            for target in &targets {
-                self.store.releases.set_state(target.id, state).await?;
+            if let Some(state) = state {
+                for target in &targets {
+                    self.store.releases.set_state(target.id, state).await?;
+                }
             }
             stored
         };
@@ -231,7 +217,7 @@ impl Engine {
                 EventKind::OverrideWritten,
                 now,
                 Some(release_id),
-                payload_of(
+                payload(
                     json!({
                         "key": release.rel_path,
                         "payload": stored.payload,
@@ -244,71 +230,100 @@ impl Engine {
         Ok(stored)
     }
 
-    /// Rescan one release now, regardless of the settle window.
+    /// Remove the override rule for one release's path, if any.
+    ///
+    /// A rule that would be left with nothing but `prefer` or `keep` turned
+    /// off is not a rule the store accepts (every rule must set at least one
+    /// field), so the Problems page's repeated switch-in clears the previous
+    /// winner's rule entirely instead of writing one back. Removing a rule
+    /// that only steered `prefer` or `keep` leaves the targets' states alone,
+    /// the same as [`Engine::write_override`]'s preference-only write;
+    /// removing anything else (a reference, an `ignore`) puts them back in
+    /// `pending` so the next pass reconsiders them, same as writing a
+    /// non-reference payload does.
     ///
     /// # Errors
     ///
-    /// [`EngineError::MissingRelease`] for an unknown id, or any pipeline
-    /// error a batch would report.
-    pub async fn rescan_by_id(
+    /// [`EngineError::MissingRelease`] for an unknown id, or a store failure.
+    pub async fn clear_override(
         &self,
         release_id: i64,
         actor: Option<&str>,
         now: OffsetDateTime,
-    ) -> Result<crate::pipeline::RunReport, EngineError> {
-        let release: ReleaseRecord = self
+    ) -> Result<bool, EngineError> {
+        let release = self
             .store
             .releases
             .get(release_id)
             .await?
             .ok_or(EngineError::MissingRelease { id: release_id })?;
+        let existing = self
+            .store
+            .overrides
+            .resolve(&release.rel_path)
+            .await?
+            .map(|record| {
+                record
+                    .decoded_payload()
+                    .map_err(|error| EngineError::Override {
+                        release: release.rel_path.clone(),
+                        reason: error.to_string(),
+                    })
+            })
+            .transpose()?;
+        let removed = self.store.overrides.delete(&release.rel_path).await?;
+        if removed && !only_preferences_changed(existing.as_ref(), &OverridePayload::default()) {
+            let targets = self
+                .store
+                .releases
+                .find_by_rel_path(&release.rel_path)
+                .await?;
+            for target in &targets {
+                self.store
+                    .releases
+                    .set_state(target.id, ReleaseState::Pending)
+                    .await?;
+            }
+        }
         self.events
             .publish(Event::new(
-                EventKind::ReleaseRescan,
+                EventKind::OverrideWritten,
                 now,
                 Some(release_id),
-                payload_of(json!({"rel_path": release.rel_path}), actor),
+                payload(json!({"key": release.rel_path, "removed": removed}), actor),
             ))
             .await?;
-        let key = ReleaseKey::new(release.root_id, release.rel_path);
-        self.run_keys(std::slice::from_ref(&key), now).await
+        Ok(removed)
     }
 
-    /// Link the library and diff it against the manifest without writing.
+    /// Merge imported override rules, replacing every stored rule with the
+    /// same key.
+    ///
+    /// This is the bulk form of [`Engine::write_override`]: the store
+    /// validates every rule before the first row, and one event records the
+    /// person's action with the count. Release states are left alone, so the
+    /// rules apply on the next pipeline pass; the `overrides import` command
+    /// has the same contract.
     ///
     /// # Errors
     ///
-    /// A store read, the linking stage or the plan build fails.
-    pub async fn preview(&self) -> Result<Preview, EngineError> {
-        let _worker = self.worker.lock().await;
-        let pipeline = self.pipeline();
-        crate::pipeline::sync::preview(&pipeline).await
-    }
-
-    /// Link the library and apply the reconcile now.
-    ///
-    /// # Errors
-    ///
-    /// As [`Engine::preview`], plus a failing write.
-    pub async fn apply_now(
+    /// A store failure or the first rule the store rejects.
+    pub async fn import_overrides(
         &self,
+        rules: Vec<(String, OverridePayload)>,
         actor: Option<&str>,
         now: OffsetDateTime,
-    ) -> Result<SyncReport, EngineError> {
-        let _worker = self.worker.lock().await;
-        let pipeline = self.pipeline();
-        crate::pipeline::sync::reconcile(&pipeline, now, actor).await
-    }
-
-    /// The borrowed pipeline state one action needs.
-    pub(crate) fn pipeline(&self) -> crate::pipeline::Pipeline<'_> {
-        crate::pipeline::Pipeline::new(
-            &self.store,
-            &self.events,
-            self.catalog.as_ref(),
-            self.artwork.as_ref(),
-            &self.config,
-        )
+    ) -> Result<usize, EngineError> {
+        let imported = self.store.overrides.put_many(&rules, now).await?;
+        self.events
+            .publish(Event::new(
+                EventKind::OverrideWritten,
+                now,
+                None,
+                payload(json!({"imported": imported}), actor),
+            ))
+            .await?;
+        Ok(imported)
     }
 }
 
@@ -320,7 +335,23 @@ fn provider_name(reference: ProviderRef) -> &'static str {
     }
 }
 
-/// An event payload with the actor attached.
-fn payload_of(value: Json, actor: Option<&str>) -> Json {
-    payload(value, actor)
+/// Whether a write changes only the linking and cleanup preferences.
+///
+/// `prefer` picks the duplicate winner and `keep` removes a folder from the
+/// cleanup list; neither feeds the match or the episode map. Comparing the
+/// incoming rule with the one already stored means a merged edit, such as the
+/// duplicate switch-in that carries the release's existing file keys, is
+/// still only a preference change. `None` means no rule applied before.
+fn only_preferences_changed(existing: Option<&OverridePayload>, next: &OverridePayload) -> bool {
+    fn match_inputs(payload: &OverridePayload) -> OverridePayload {
+        OverridePayload {
+            prefer: false,
+            keep: false,
+            ..payload.clone()
+        }
+    }
+    existing.map_or_else(
+        || match_inputs(next) == OverridePayload::default(),
+        |existing| match_inputs(existing) == match_inputs(next),
+    )
 }

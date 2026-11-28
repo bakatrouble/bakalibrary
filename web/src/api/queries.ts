@@ -2,10 +2,20 @@
 // the single source of truth: the SSE cache invalidation maps engine event
 // kinds onto these prefixes, and pages must use the same keys.
 import { queryOptions } from '@tanstack/vue-query';
+import { type ActivityFilters, activityQuery } from '@/model/activity';
 import {
     detail,
+    type EventView,
+    activity as fetchActivity,
+    config as fetchConfig,
+    library as fetchLibrary,
+    preview as fetchPlan,
+    problems as fetchProblems,
+    type LibraryView,
     list,
     listSources,
+    type PlanView,
+    type ProblemsView,
     queue,
     type ReleaseDetail,
     type ReleaseSummary,
@@ -107,6 +117,26 @@ async function readSources(): Promise<SourceRootView[]> {
     return unwrap(await listSources(), 'Loading source roots');
 }
 
+async function readProblems(): Promise<ProblemsView> {
+    return unwrap(await fetchProblems(), 'Loading the problems');
+}
+
+async function readLibrary(): Promise<LibraryView> {
+    return unwrap(await fetchLibrary(), 'Loading the library');
+}
+
+async function readPlan(): Promise<PlanView> {
+    return unwrap(await fetchPlan(), 'Building the plan');
+}
+
+async function readConfig(): Promise<unknown> {
+    return unwrap(await fetchConfig(), 'Loading the configuration');
+}
+
+async function readActivity(filters: ActivityFilters): Promise<EventView[]> {
+    return unwrap(await fetchActivity({ query: activityQuery(filters) }), 'Loading the activity');
+}
+
 /** GET /api/stats: the Dashboard's one call. */
 export const statsQuery = queryOptions({
     queryKey: queryKeys.stats,
@@ -135,6 +165,43 @@ export function releaseQuery(id: number) {
         queryFn: () => readRelease(id),
         staleTime: 5_000,
     });
+}
+
+/** GET /api/problems: orphans, duplicates, conflicts, skips and failures. */
+export const problemsQuery = queryOptions({
+    queryKey: queryKeys.problems,
+    queryFn: readProblems,
+    staleTime: 30_000,
+});
+
+/** GET /api/library: the manifest tree as Jellyfin sees it. */
+export const libraryQuery = queryOptions({
+    queryKey: queryKeys.library,
+    queryFn: readLibrary,
+    staleTime: 10_000,
+});
+
+/** GET /api/plan: the reconcile's operations and conflicts, without writing. */
+export const planQuery = queryOptions({
+    queryKey: queryKeys.plan,
+    queryFn: readPlan,
+    staleTime: 30_000,
+});
+
+/** GET /api/config: the redacted configuration; it only changes on restart. */
+export const configQuery = queryOptions({
+    queryKey: queryKeys.config,
+    queryFn: readConfig,
+    staleTime: 300_000,
+});
+
+/** GET /api/activity with the page's filters in the key. */
+export function activityOptions(filters: ActivityFilters) {
+    return {
+        queryKey: [...queryKeys.activity, filters] as const,
+        queryFn: () => readActivity(filters),
+        staleTime: 5_000,
+    };
 }
 
 /** GET /api/releases with the page's filters in the key. */

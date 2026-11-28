@@ -346,3 +346,353 @@ async fn preview_and_apply_use_the_stored_library() {
         .expect("sync event");
     assert_eq!(applied.payload["actor"], "carol");
 }
+
+#[tokio::test]
+async fn an_imported_rule_set_is_merged_with_one_actor_event() {
+    let scratch = scratch().await;
+    release(&scratch.store, 10, "Anime/A").await;
+    let engine = engine(&scratch);
+    let imported = engine
+        .import_overrides(
+            vec![
+                (
+                    "Anime/A".to_owned(),
+                    OverridePayload {
+                        prefer: true,
+                        ..OverridePayload::default()
+                    },
+                ),
+                (
+                    "Anime/B".to_owned(),
+                    OverridePayload {
+                        ignore: true,
+                        ..OverridePayload::default()
+                    },
+                ),
+            ],
+            Some("dave"),
+            bakalibrary_store::test_helpers::instant(9),
+        )
+        .await
+        .expect("import");
+    assert_eq!(imported, 2);
+    assert!(
+        scratch
+            .store
+            .overrides
+            .get("Anime/A")
+            .await
+            .expect("rule")
+            .is_some_and(|rule| rule.payload["prefer"] == true)
+    );
+    // An import leaves the release state to the next pipeline pass.
+    assert_eq!(
+        scratch
+            .store
+            .releases
+            .get(10)
+            .await
+            .expect("release")
+            .expect("row")
+            .state,
+        ReleaseState::Matched
+    );
+    let events = scratch.store.events.recent(10).await.expect("events");
+    assert_eq!(events[0].kind, "override.written");
+    assert_eq!(events[0].payload["imported"], 2);
+    assert_eq!(events[0].payload["actor"], "dave");
+}
+
+#[tokio::test]
+async fn a_prefer_override_switches_the_duplicate_without_a_rescan() {
+    let scratch = scratch().await;
+    source_file(&scratch.torrents, "Tremors (1990) BDRip/Tremors (1990).mkv");
+    source_file(&scratch.torrents, "Tremors (1990) WEB/Tremors (1990).mkv");
+    release(&scratch.store, 10, "Tremors (1990) BDRip").await;
+    release(&scratch.store, 11, "Tremors (1990) WEB").await;
+    matched(&scratch.store, 10, "tmdb", "9362", MediaKind::Movie).await;
+    matched(&scratch.store, 11, "tmdb", "9362", MediaKind::Movie).await;
+    cache(
+        &scratch.store,
+        "tmdb",
+        "movie/9362",
+        MediaKind::Movie,
+        movie_payload(),
+    )
+    .await;
+    let engine = engine(&scratch);
+
+    engine
+        .write_override(
+            11,
+            OverridePayload {
+                prefer: true,
+                ..OverridePayload::default()
+            },
+            Some("alice"),
+            bakalibrary_store::test_helpers::instant(5),
+        )
+        .await
+        .expect("prefer rule");
+
+    // `prefer` steers the duplicate ranking, not the match, so the release
+    // keeps the state that makes the linking stage consider it.
+    assert_eq!(
+        scratch
+            .store
+            .releases
+            .get(11)
+            .await
+            .expect("release")
+            .expect("row")
+            .state,
+        ReleaseState::Matched
+    );
+
+    let preview = engine.preview().await.expect("preview");
+    let targets: Vec<&str> = preview
+        .linked
+        .releases
+        .iter()
+        .flat_map(|release| release.entries.iter())
+        .filter_map(|entry| match &entry.content {
+            bakalibrary_schema::DesiredContent::Symlink { target } => Some(target.as_str()),
+            _ => None,
+        })
+        .collect();
+    assert!(
+        targets
+            .iter()
+            .any(|target| target.ends_with("Tremors (1990) WEB/Tremors (1990).mkv")),
+        "{targets:?}"
+    );
+    assert!(
+        !targets
+            .iter()
+            .any(|target| target.ends_with("Tremors (1990) BDRip/Tremors (1990).mkv")),
+        "{targets:?}"
+    );
+    assert_eq!(preview.linked.duplicates.duplicate_count(), 1);
+}
+
+#[tokio::test]
+async fn a_merged_prefer_override_keeps_the_release_matched() {
+    let scratch = scratch().await;
+    release(&scratch.store, 10, "Anime/A").await;
+    let mut files = BTreeMap::new();
+    files.insert("Anime/A/A - 01.mkv".to_owned(), EpisodeKey::new(1, 2));
+    scratch
+        .store
+        .overrides
+        .put(
+            "Anime/A",
+            &OverridePayload {
+                files: files.clone(),
+                ..OverridePayload::default()
+            },
+            bakalibrary_store::test_helpers::instant(1),
+        )
+        .await
+        .expect("stored rule");
+    let engine = engine(&scratch);
+
+    // The switch-in sends the rule it read, with prefer added: the file key
+    // is unchanged, so this is still a preference write.
+    engine
+        .write_override(
+            10,
+            OverridePayload {
+                files: files.clone(),
+                prefer: true,
+                ..OverridePayload::default()
+            },
+            Some("alice"),
+            bakalibrary_store::test_helpers::instant(5),
+        )
+        .await
+        .expect("prefer write");
+    assert_eq!(
+        scratch
+            .store
+            .releases
+            .get(10)
+            .await
+            .expect("release")
+            .expect("row")
+            .state,
+        ReleaseState::Matched
+    );
+
+    // Changing the key does need the pipeline, so the release recomputes.
+    let mut changed = files;
+    changed.insert("Anime/A/A - 02.mkv".to_owned(), EpisodeKey::new(1, 3));
+    engine
+        .write_override(
+            10,
+            OverridePayload {
+                files: changed,
+                prefer: true,
+                ..OverridePayload::default()
+            },
+            None,
+            bakalibrary_store::test_helpers::instant(6),
+        )
+        .await
+        .expect("file write");
+    assert_eq!(
+        scratch
+            .store
+            .releases
+            .get(10)
+            .await
+            .expect("release")
+            .expect("row")
+            .state,
+        ReleaseState::Pending
+    );
+}
+
+#[tokio::test]
+async fn clearing_a_prefer_only_rule_removes_it_and_leaves_the_state() {
+    let scratch = scratch().await;
+    source_file(&scratch.torrents, "Tremors (1990) BDRip/Tremors (1990).mkv");
+    source_file(&scratch.torrents, "Tremors (1990) WEB/Tremors (1990).mkv");
+    release(&scratch.store, 10, "Tremors (1990) BDRip").await;
+    release(&scratch.store, 11, "Tremors (1990) WEB").await;
+    matched(&scratch.store, 10, "tmdb", "9362", MediaKind::Movie).await;
+    matched(&scratch.store, 11, "tmdb", "9362", MediaKind::Movie).await;
+    cache(
+        &scratch.store,
+        "tmdb",
+        "movie/9362",
+        MediaKind::Movie,
+        movie_payload(),
+    )
+    .await;
+    let engine = engine(&scratch);
+    engine
+        .write_override(
+            11,
+            OverridePayload {
+                prefer: true,
+                ..OverridePayload::default()
+            },
+            Some("alice"),
+            bakalibrary_store::test_helpers::instant(5),
+        )
+        .await
+        .expect("prefer rule");
+
+    let removed = engine
+        .clear_override(
+            11,
+            Some("alice"),
+            bakalibrary_store::test_helpers::instant(6),
+        )
+        .await
+        .expect("clear");
+    assert!(removed);
+    assert!(
+        scratch
+            .store
+            .overrides
+            .resolve("Tremors (1990) WEB")
+            .await
+            .expect("resolve")
+            .is_none()
+    );
+    // Removing a preference-only rule steers the duplicate ranking, not the
+    // match, so the release keeps the state the linking stage reads.
+    assert_eq!(
+        scratch
+            .store
+            .releases
+            .get(11)
+            .await
+            .expect("release")
+            .expect("row")
+            .state,
+        ReleaseState::Matched
+    );
+
+    // The source order decides again, with neither release preferred: BDRip.
+    let preview = engine.preview().await.expect("preview");
+    let targets: Vec<&str> = preview
+        .linked
+        .releases
+        .iter()
+        .flat_map(|release| release.entries.iter())
+        .filter_map(|entry| match &entry.content {
+            bakalibrary_schema::DesiredContent::Symlink { target } => Some(target.as_str()),
+            _ => None,
+        })
+        .collect();
+    assert!(
+        targets
+            .iter()
+            .any(|target| target.ends_with("Tremors (1990) BDRip/Tremors (1990).mkv")),
+        "{targets:?}"
+    );
+
+    // Nothing is left to remove the second time.
+    let removed_again = engine
+        .clear_override(
+            11,
+            Some("alice"),
+            bakalibrary_store::test_helpers::instant(7),
+        )
+        .await
+        .expect("clear again");
+    assert!(!removed_again);
+}
+
+#[tokio::test]
+async fn clearing_a_pinned_rule_returns_the_release_to_pending() {
+    let scratch = scratch().await;
+    release(&scratch.store, 10, "Anime/A").await;
+    let engine = engine(&scratch);
+    engine
+        .write_override(
+            10,
+            OverridePayload {
+                reference: Some(ProviderRef::new(ProviderKind::Anilist, 16498)),
+                ..OverridePayload::default()
+            },
+            Some("alice"),
+            bakalibrary_store::test_helpers::instant(1),
+        )
+        .await
+        .expect("pin rule");
+    assert_eq!(
+        scratch
+            .store
+            .releases
+            .get(10)
+            .await
+            .expect("release")
+            .expect("row")
+            .state,
+        ReleaseState::Matched
+    );
+
+    let removed = engine
+        .clear_override(
+            10,
+            Some("alice"),
+            bakalibrary_store::test_helpers::instant(2),
+        )
+        .await
+        .expect("clear");
+    assert!(removed);
+    assert_eq!(
+        scratch
+            .store
+            .releases
+            .get(10)
+            .await
+            .expect("release")
+            .expect("row")
+            .state,
+        ReleaseState::Pending
+    );
+}

@@ -1,16 +1,27 @@
 <script setup lang="ts">
     import { useQuery } from '@tanstack/vue-query';
-    import { computed, ref } from 'vue';
+    import { computed, ref, watch } from 'vue';
+    import { useRoute } from 'vue-router';
     import { type ReleaseFilters, releaseListOptions, sourcesQuery } from '@/api/queries';
 
     const STATES = ['pending', 'matched', 'review', 'ignored', 'empty'] as const;
     const KINDS = ['anime', 'movie', 'show'] as const;
 
+    const route = useRoute();
     const qDraft = ref('');
     const q = ref('');
-    const state = ref('');
+    const state = ref(typeof route.query.state === 'string' ? route.query.state : '');
     const kind = ref('');
     const root = ref('');
+
+    // The Dashboard links a state count here; following another count while
+    // the page is open moves the filter too.
+    watch(
+        () => route.query.state,
+        (value) => {
+            state.value = typeof value === 'string' ? value : '';
+        },
+    );
 
     const sources = useQuery(sourcesQuery);
 

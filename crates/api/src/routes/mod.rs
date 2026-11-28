@@ -5,6 +5,7 @@ pub mod config;
 pub mod events;
 pub mod images;
 pub mod library;
+pub mod overrides;
 pub mod plan;
 pub mod problems;
 pub mod releases;
@@ -26,6 +27,7 @@ pub fn router(state: ApiState) -> Router {
         .merge(events::router())
         .merge(images::router())
         .merge(library::router())
+        .merge(overrides::router())
         .merge(plan::router())
         .merge(problems::router())
         .merge(releases::router())

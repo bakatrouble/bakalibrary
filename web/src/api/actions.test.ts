@@ -2,23 +2,46 @@ import { QueryClient } from '@tanstack/vue-query';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     acceptMatch,
+    apply,
+    clearOverride,
+    exportOverrides,
+    importOverrides,
     type ReleaseDetail,
+    detail as releaseDetail,
     type SearchView,
     search,
     writeOverride,
 } from '@/api/generated';
-import { acceptCandidate, pinReference, saveOverrides, searchProvider } from './actions';
+import {
+    acceptCandidate,
+    applyPlan,
+    exportOverrideRules,
+    importOverrideRules,
+    pinReference,
+    removeOverrides,
+    saveOverrides,
+    searchProvider,
+    switchInRelease,
+} from './actions';
 import { ApiError } from './queries';
 
 vi.mock('@/api/generated', () => ({
     acceptMatch: vi.fn(),
-    search: vi.fn(),
-    writeOverride: vi.fn(),
-    stats: vi.fn(),
-    queue: vi.fn(),
+    apply: vi.fn(),
+    clearOverride: vi.fn(),
+    config: vi.fn(),
     detail: vi.fn(),
+    exportOverrides: vi.fn(),
+    importOverrides: vi.fn(),
+    library: vi.fn(),
     list: vi.fn(),
     listSources: vi.fn(),
+    preview: vi.fn(),
+    problems: vi.fn(),
+    queue: vi.fn(),
+    search: vi.fn(),
+    stats: vi.fn(),
+    writeOverride: vi.fn(),
 }));
 
 const detail = {
@@ -69,7 +92,8 @@ describe('acceptCandidate', () => {
         expect(client.invalidateQueries).toHaveBeenCalledWith({ queryKey: ['review'] });
         expect(client.invalidateQueries).toHaveBeenCalledWith({ queryKey: ['releases'] });
         expect(client.invalidateQueries).toHaveBeenCalledWith({ queryKey: ['stats'] });
-        expect(client.invalidateQueries).toHaveBeenCalledTimes(6);
+        expect(client.invalidateQueries).toHaveBeenCalledWith({ queryKey: ['library'] });
+        expect(client.invalidateQueries).toHaveBeenCalledTimes(7);
     });
 
     it('leaves the fields out when the card did not set them', async () => {
@@ -117,6 +141,19 @@ describe('saveOverrides', () => {
     });
 });
 
+describe('removeOverrides', () => {
+    it('clears the rule and returns whether one was removed', async () => {
+        vi.mocked(clearOverride).mockResolvedValue({ data: { removed: true } } as never);
+        const client = newClient();
+
+        const result = await removeOverrides(client, 10);
+
+        expect(result).toBe(true);
+        expect(clearOverride).toHaveBeenCalledWith({ path: { id: 10 } });
+        expect(client.invalidateQueries).toHaveBeenCalledWith({ queryKey: ['problems'] });
+    });
+});
+
 describe('searchProvider', () => {
     it('passes the provider, query and year and returns the hits', async () => {
         const answer = { provider: 'anilist', query: 'Attack on Titan', hits: [hit] };
@@ -160,5 +197,176 @@ describe('failed requests', () => {
         await expect(failure).rejects.toMatchObject({
             message: 'Saving the override failed: the server could not be reached.',
         });
+    });
+});
+
+describe('applyPlan', () => {
+    it('posts the apply and refreshes what a reconcile changes', async () => {
+        const report = {
+            sync: { written: 3, removed: 1, conflicts: 0, planned: 2, duplicates: 1 },
+            skipped: [],
+        };
+        vi.mocked(apply).mockResolvedValue({ data: report } as never);
+        const client = newClient();
+
+        const result = await applyPlan(client);
+
+        expect(result).toEqual(report);
+        expect(apply).toHaveBeenCalledWith();
+        expect(client.invalidateQueries).toHaveBeenCalledWith({ queryKey: ['library'] });
+        expect(client.invalidateQueries).toHaveBeenCalledWith({ queryKey: ['plan'] });
+        expect(client.invalidateQueries).toHaveBeenCalledTimes(7);
+    });
+});
+
+describe('switchInRelease', () => {
+    it('merges prefer into the rule the release already carries', async () => {
+        vi.mocked(releaseDetail).mockResolvedValue({
+            data: {
+                ...detail,
+                overrides: {
+                    key: 'Anime/Show',
+                    payload: {
+                        ref: 'anilist:1',
+                        kind: 'anime',
+                        files: { 'Anime/Show/Show - 01.mkv': 's01e02' },
+                    },
+                    updated_at: '2026-01-01T00:00:00Z',
+                },
+            },
+        } as never);
+        vi.mocked(writeOverride).mockResolvedValue({
+            data: {
+                key: 'Anime/Show',
+                payload: { prefer: true },
+                updated_at: '2026-01-01T00:00:00Z',
+            },
+        } as never);
+
+        await switchInRelease(newClient(), 10);
+
+        expect(releaseDetail).toHaveBeenCalledWith({ path: { id: 10 } });
+        expect(writeOverride).toHaveBeenCalledWith({
+            path: { id: 10 },
+            body: {
+                ref: 'anilist:1',
+                kind: 'anime',
+                files: { 'Anime/Show/Show - 01.mkv': 's01e02' },
+                prefer: true,
+            },
+        });
+    });
+
+    it('writes only prefer when the release has no rule yet', async () => {
+        vi.mocked(releaseDetail).mockResolvedValue({ data: detail } as never);
+        vi.mocked(writeOverride).mockResolvedValue({ data: {} } as never);
+
+        await switchInRelease(newClient(), 10);
+
+        expect(writeOverride).toHaveBeenCalledWith({ path: { id: 10 }, body: { prefer: true } });
+    });
+
+    it('clears prefer on the current winner before preferring the duplicate', async () => {
+        // Regression: a second switch between the same two releases used to
+        // leave both claims preferred, so the duplicate ranking fell through
+        // to the source order and undid the switch (PLAN decision 3).
+        vi.mocked(releaseDetail).mockImplementation((options) => {
+            const id = (options as { path: { id: number } }).path.id;
+            if (id === 20) {
+                return Promise.resolve({
+                    data: {
+                        ...detail,
+                        overrides: {
+                            key: 'Anime/Winner',
+                            payload: { ref: 'anilist:1', prefer: true },
+                            updated_at: '2026-01-01T00:00:00Z',
+                        },
+                    },
+                } as never);
+            }
+            return Promise.resolve({ data: detail } as never);
+        });
+        vi.mocked(writeOverride).mockResolvedValue({ data: {} } as never);
+
+        await switchInRelease(newClient(), 10, 20);
+
+        expect(writeOverride).toHaveBeenCalledWith({
+            path: { id: 20 },
+            body: { ref: 'anilist:1' },
+        });
+        expect(writeOverride).toHaveBeenCalledWith({ path: { id: 10 }, body: { prefer: true } });
+        expect(writeOverride).toHaveBeenCalledTimes(2);
+    });
+
+    it('deletes the winner rule when prefer was its only field', async () => {
+        // The common case: both releases had no rule until the first switch
+        // set `prefer` alone. Clearing it would leave an empty payload, which
+        // the server refuses to store, so the rule is removed outright.
+        vi.mocked(releaseDetail).mockImplementation((options) => {
+            const id = (options as { path: { id: number } }).path.id;
+            if (id === 20) {
+                return Promise.resolve({
+                    data: {
+                        ...detail,
+                        overrides: {
+                            key: 'Anime/Winner',
+                            payload: { prefer: true },
+                            updated_at: '2026-01-01T00:00:00Z',
+                        },
+                    },
+                } as never);
+            }
+            return Promise.resolve({ data: detail } as never);
+        });
+        vi.mocked(clearOverride).mockResolvedValue({ data: { removed: true } } as never);
+        vi.mocked(writeOverride).mockResolvedValue({ data: {} } as never);
+
+        await switchInRelease(newClient(), 10, 20);
+
+        expect(clearOverride).toHaveBeenCalledWith({ path: { id: 20 } });
+        expect(writeOverride).toHaveBeenCalledWith({ path: { id: 10 }, body: { prefer: true } });
+        expect(writeOverride).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not touch the winner when it carries no prefer rule', async () => {
+        vi.mocked(releaseDetail).mockResolvedValue({ data: detail } as never);
+        vi.mocked(writeOverride).mockResolvedValue({ data: {} } as never);
+
+        await switchInRelease(newClient(), 10, 20);
+
+        expect(writeOverride).toHaveBeenCalledTimes(1);
+        expect(writeOverride).toHaveBeenCalledWith({ path: { id: 10 }, body: { prefer: true } });
+    });
+
+    it('does not fetch a winner that is the release being switched in', async () => {
+        vi.mocked(releaseDetail).mockResolvedValue({ data: detail } as never);
+        vi.mocked(writeOverride).mockResolvedValue({ data: {} } as never);
+
+        await switchInRelease(newClient(), 10, 10);
+
+        expect(releaseDetail).toHaveBeenCalledTimes(1);
+        expect(writeOverride).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe('override export and import', () => {
+    it('returns the exported rules', async () => {
+        const rules = [{ key: 'Anime/Show', payload: { prefer: true } }];
+        vi.mocked(exportOverrides).mockResolvedValue({ data: rules } as never);
+
+        await expect(exportOverrideRules()).resolves.toEqual(rules);
+        expect(exportOverrides).toHaveBeenCalledWith();
+    });
+
+    it('imports the rules in one body and refreshes the caches', async () => {
+        const rules = [{ key: 'Anime/Show', payload: { prefer: true } }];
+        vi.mocked(importOverrides).mockResolvedValue({ data: { imported: 1 } } as never);
+        const client = newClient();
+
+        await expect(importOverrideRules(client, rules)).resolves.toBe(1);
+
+        expect(importOverrides).toHaveBeenCalledWith({ body: { rules } });
+        expect(client.invalidateQueries).toHaveBeenCalledWith({ queryKey: ['review'] });
+        expect(client.invalidateQueries).toHaveBeenCalledTimes(7);
     });
 });
