@@ -51,9 +51,10 @@
         <div :class="scroll === false ? '' : 'max-h-[70vh] overflow-x-hidden overflow-y-auto'">
             <div
                 v-if="barActive && $slots.bar"
-                class="sticky top-0 z-20 -mb-12 flex items-center gap-3 border-b border-default bg-elevated pr-4"
+                class="sticky top-0 z-20 flex items-center gap-3 border-b border-default bg-elevated pr-4"
                 :style="{
                     marginLeft: `${selectWidth}px`,
+                    marginBottom: `${-headerHeight}px`,
                     height: `${headerHeight}px`,
                     paddingLeft: '1rem',
                 }"
