@@ -154,4 +154,4 @@ Design notes and the implementation plan are in `docs/`:
 
 ## License
 
-Not yet chosen.
+MIT. See [LICENSE](LICENSE).
