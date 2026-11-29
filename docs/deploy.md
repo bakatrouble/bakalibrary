@@ -13,14 +13,14 @@ in the build context.
 ```sh
 docker build \
   --build-arg GIT_SHA="$(git rev-parse HEAD)" \
-  -t registry.example.com/owner/bakalibrary:<tag> .
+  -t ghcr.io/bakatrouble/bakalibrary:<tag> .
 ```
 
 Log in to the registry with a token, then push:
 
 ```sh
 printf '%s' "$REGISTRY_TOKEN" | docker login registry.example.com -u <user> --password-stdin
-docker push registry.example.com/owner/bakalibrary:<tag>
+docker push ghcr.io/bakatrouble/bakalibrary:<tag>
 docker logout registry.example.com
 ```
 
@@ -120,7 +120,7 @@ Layout on the host:
 ```yaml
 services:
   bakalibrary:
-    image: registry.example.com/owner/bakalibrary:<tag>
+    image: ghcr.io/bakatrouble/bakalibrary:<tag>
     restart: unless-stopped
     ports:
       - "127.0.0.1:8790:8790"

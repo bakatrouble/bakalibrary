@@ -41,8 +41,8 @@ Build the image and push it to your registry:
 
 ```sh
 docker build --build-arg GIT_SHA="$(git rev-parse --short=12 HEAD)" \
-  -t registry.example.com/owner/bakalibrary:<tag> .
-docker push registry.example.com/owner/bakalibrary:<tag>
+  -t ghcr.io/bakatrouble/bakalibrary:<tag> .
+docker push ghcr.io/bakatrouble/bakalibrary:<tag>
 ```
 
 A minimal `compose.yaml`. Keep the secrets in a `.env` file next to it:
@@ -50,7 +50,7 @@ A minimal `compose.yaml`. Keep the secrets in a `.env` file next to it:
 ```yaml
 services:
   bakalibrary:
-    image: registry.example.com/owner/bakalibrary:<tag>
+    image: ghcr.io/bakatrouble/bakalibrary:<tag>
     restart: unless-stopped
     ports:
       - "127.0.0.1:8790:8790"
