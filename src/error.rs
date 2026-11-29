@@ -14,6 +14,9 @@ pub enum Error {
     /// The offline release report could not be built or printed.
     #[error(transparent)]
     Inspect(#[from] crate::inspect::InspectError),
+    /// The explanation's candidates file could not be read or decoded.
+    #[error(transparent)]
+    Explain(#[from] crate::explain::ExplainError),
     /// An override command failed.
     #[error(transparent)]
     Overrides(#[from] crate::overrides::OverridesError),

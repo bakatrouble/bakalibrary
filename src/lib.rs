@@ -12,6 +12,7 @@
 pub mod cli;
 pub mod config;
 pub mod error;
+pub mod explain;
 pub mod inspect;
 pub mod library;
 pub mod openapi;
@@ -42,6 +43,14 @@ pub fn run(cli: &Cli) -> Result<(), Error> {
     let command = cli.command.clone().unwrap_or_default();
     if let Command::Inspect { path, root } = &command {
         return inspect::print(path, root.as_deref()).map_err(Error::from);
+    }
+    if let Command::Explain {
+        name,
+        candidates: Some(path),
+        limit,
+    } = &command
+    {
+        return explain::print_from_file(name, path, *limit).map_err(Error::from);
     }
     let loaded = config::load(cli.config.as_deref())?;
     // Installed once, before the first log line; the filter comes from the
@@ -115,6 +124,24 @@ fn run_command(
                     write_stdout(&text)
                 }
             }
+        }
+        Command::Explain {
+            name,
+            candidates: None,
+            limit,
+        } => {
+            let url = database_url(config)?;
+            let limit = *limit;
+            let text = blocking(async move {
+                let store = Store::connect(&url).await?;
+                let factory =
+                    bakalibrary_providers::http::HttpClientFactory::new(config.http.settings())?;
+                let catalog = serve::provider_catalog(&factory, &store, config, secrets);
+                let crosswalk = library::load_crosswalk(config);
+                let explanation = explain::live(name, catalog.as_ref(), crosswalk.as_ref()).await;
+                Ok::<_, Error>(explain::render(&explanation, limit))
+            })?;
+            write_stdout(&text)
         }
         command => Err(Error::NotImplemented {
             command: command.name(),

@@ -44,6 +44,23 @@ pub enum Command {
         root: Option<PathBuf>,
     },
 
+    /// Explain how one release name scores against the provider candidates.
+    ///
+    /// Prints the parsed fields, the matcher's signals and every scored
+    /// candidate with its adjustment terms. Candidates come from the configured
+    /// providers, or from a JSON file of candidates with `--candidates`, which
+    /// needs no config and no network.
+    Explain {
+        /// Release folder name, as the source root holds it.
+        name: String,
+        /// JSON file of candidates to score instead of searching the providers.
+        #[arg(long, value_name = "FILE")]
+        candidates: Option<PathBuf>,
+        /// How many scored candidates to print.
+        #[arg(long, default_value_t = 10, value_name = "N")]
+        limit: usize,
+    },
+
     /// Match releases against the providers; writes nothing.
     Match {
         /// Compute the candidates without storing a decision.
@@ -105,6 +122,7 @@ impl Command {
         match self {
             Self::Serve => "serve",
             Self::Inspect { .. } => "inspect",
+            Self::Explain { .. } => "explain",
             Self::Match { .. } => "match",
             Self::Review => "review",
             Self::Pin { .. } => "pin",
@@ -119,7 +137,7 @@ impl Command {
     #[must_use]
     pub fn phase(&self) -> u8 {
         match self {
-            Self::Inspect { .. } => 2,
+            Self::Inspect { .. } | Self::Explain { .. } => 2,
             Self::Match { .. } | Self::Review | Self::Pin { .. } | Self::Overrides { .. } => 4,
             Self::Plan | Self::Apply => 5,
             Self::Refresh { .. } | Self::Serve => 6,

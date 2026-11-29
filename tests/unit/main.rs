@@ -6,6 +6,7 @@
 
 mod cli;
 mod config;
+mod explain;
 mod inspect;
 mod openapi;
 mod overrides;

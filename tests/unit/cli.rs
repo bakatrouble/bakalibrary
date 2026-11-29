@@ -26,6 +26,41 @@ fn top_level_commands_parse() {
 }
 
 #[test]
+fn explain_takes_a_name_and_optional_candidates_and_limit() {
+    let cli = Cli::parse_from([
+        "bakalibrary",
+        "explain",
+        "[ReinForce] Kaguya-sama wa Kokurasetai - Ultra Romantic",
+        "--candidates",
+        "/tmp/candidates.json",
+        "--limit",
+        "5",
+    ]);
+    assert_eq!(
+        cli.command,
+        Some(Command::Explain {
+            name: "[ReinForce] Kaguya-sama wa Kokurasetai - Ultra Romantic".to_owned(),
+            candidates: Some(std::path::PathBuf::from("/tmp/candidates.json")),
+            limit: 5,
+        })
+    );
+    assert_eq!(cli.command.as_ref().map(Command::name), Some("explain"));
+}
+
+#[test]
+fn explain_defaults_to_the_live_search_and_ten_rows() {
+    let cli = Cli::parse_from(["bakalibrary", "explain", "Some Release"]);
+    assert_eq!(
+        cli.command,
+        Some(Command::Explain {
+            name: "Some Release".to_owned(),
+            candidates: None,
+            limit: 10,
+        })
+    );
+}
+
+#[test]
 fn inspect_takes_a_path() {
     let cli = Cli::parse_from(["bakalibrary", "inspect", "/data/media/Anime"]);
     assert_eq!(

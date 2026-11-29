@@ -137,7 +137,7 @@ async fn register_roots(store: &Store, config: &Config) -> Result<Vec<SourceRoot
 ///
 /// A missing TMDB token is not an error: the TMDB routes then answer
 /// "not configured" instead of taking the service down.
-fn provider_catalog(
+pub(crate) fn provider_catalog(
     factory: &HttpClientFactory,
     store: &Store,
     config: &Config,
