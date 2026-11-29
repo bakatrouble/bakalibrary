@@ -2,6 +2,7 @@
     import UAlert from '@nuxt/ui/components/Alert.vue';
     import UBadge from '@nuxt/ui/components/Badge.vue';
     import UButton from '@nuxt/ui/components/Button.vue';
+    import UEmpty from '@nuxt/ui/components/Empty.vue';
     import ULink from '@nuxt/ui/components/Link.vue';
     import { useQuery } from '@tanstack/vue-query';
     import { computed, ref } from 'vue';
@@ -81,12 +82,7 @@
                 </p>
             </div>
 
-            <p
-                v-if="nothingToDo"
-                class="rounded-lg border border-default bg-elevated p-4 text-sm text-muted"
-            >
-                The manifest already matches the plan.
-            </p>
+            <u-empty v-if="nothingToDo" description="The manifest already matches the plan." />
 
             <template v-else>
                 <fieldset class="flex flex-wrap items-center gap-2">

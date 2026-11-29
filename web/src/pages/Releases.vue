@@ -1,7 +1,13 @@
 <script setup lang="ts">
     import UAlert from '@nuxt/ui/components/Alert.vue';
     import UButton from '@nuxt/ui/components/Button.vue';
+    import UCheckbox from '@nuxt/ui/components/Checkbox.vue';
+    import UEmpty from '@nuxt/ui/components/Empty.vue';
+    import UFormField from '@nuxt/ui/components/FormField.vue';
+    import UInput from '@nuxt/ui/components/Input.vue';
     import ULink from '@nuxt/ui/components/Link.vue';
+    import USelect from '@nuxt/ui/components/Select.vue';
+    import UTable from '@nuxt/ui/components/Table.vue';
     import { useQuery, useQueryClient } from '@tanstack/vue-query';
     import { computed, ref, watch } from 'vue';
     import { useRoute } from 'vue-router';
@@ -12,6 +18,8 @@
 
     const STATES = ['pending', 'matched', 'review', 'ignored', 'empty'] as const;
     const KINDS = ['anime', 'movie', 'show'] as const;
+    // A select cannot take an empty value, so "any" stands for no filter.
+    const ANY = 'any';
 
     const route = useRoute();
     // The text search runs on every keystroke over the loaded rows, so it needs
@@ -75,6 +83,31 @@
         );
     });
 
+    /** The table's rows: the release fields as flat columns, plus the entry. */
+    const tableRows = computed(() =>
+        items.value.map(({ entry, title }) => ({
+            id: entry.id,
+            rel_path: entry.rel_path,
+            title: title.length > 0 ? title : '—',
+            state: entry.state,
+            kind: entry.match?.kind ?? '—',
+            season: entry.match?.season ?? '—',
+            score: entry.match?.score !== undefined ? entry.match.score.toFixed(3) : '—',
+            scanned: formatInstant(entry.last_scan_at),
+        })),
+    );
+
+    const columns = [
+        { id: 'select', header: '' },
+        { accessorKey: 'rel_path', header: 'Release' },
+        { accessorKey: 'title', header: 'Matched title' },
+        { accessorKey: 'state', header: 'State' },
+        { accessorKey: 'kind', header: 'Kind' },
+        { accessorKey: 'season', header: 'Season' },
+        { accessorKey: 'score', header: 'Score' },
+        { accessorKey: 'scanned', header: 'Scanned' },
+    ];
+
     const client = useQueryClient();
     const selected = ref<number[]>([]);
     const rematching = ref(false);
@@ -137,6 +170,35 @@
         return segments.at(-1) ?? path;
     }
 
+    /** A filter as a select value: `''` (no filter) shows as "any". */
+    function choice(filter: { value: string }) {
+        return computed({
+            get: () => filter.value || ANY,
+            set: (value: string) => {
+                filter.value = value === ANY ? '' : value;
+            },
+        });
+    }
+    const stateChoice = choice(state);
+    const kindChoice = choice(kind);
+    const rootChoice = choice(root);
+
+    const stateItems = [
+        { label: 'any state', value: ANY },
+        ...STATES.map((value) => ({ label: value, value })),
+    ];
+    const kindItems = [
+        { label: 'any kind', value: ANY },
+        ...KINDS.map((value) => ({ label: value, value })),
+    ];
+    const rootItems = computed(() => [
+        { label: 'any root', value: ANY },
+        ...(sources.data.value ?? []).map((entry) => ({
+            label: rootLabel(entry.path),
+            value: String(entry.id),
+        })),
+    ]);
+
     function reset(): void {
         search.value = '';
         state.value = '';
@@ -169,51 +231,23 @@
             class="grid gap-3 rounded-lg border border-default bg-elevated p-4 sm:grid-cols-2 lg:grid-cols-5"
             @submit.prevent
         >
-            <label class="flex flex-col gap-1 text-xs text-muted lg:col-span-2">
-                Search release or matched title
-                <input
+            <u-form-field label="Search release or matched title" class="lg:col-span-2">
+                <u-input
                     v-model="search"
                     type="search"
-                    class="rounded-md border border-default bg-default px-2 py-1 text-sm text-default"
                     placeholder="Release path or title"
-                >
-            </label>
-            <label class="flex flex-col gap-1 text-xs text-muted">
-                State
-                <select
-                    v-model="state"
-                    class="rounded-md border border-default bg-default px-2 py-1 text-sm text-default"
-                >
-                    <option value="">any state</option>
-                    <option v-for="value in STATES" :key="value" :value="value">{{ value }}</option>
-                </select>
-            </label>
-            <label class="flex flex-col gap-1 text-xs text-muted">
-                Kind
-                <select
-                    v-model="kind"
-                    class="rounded-md border border-default bg-default px-2 py-1 text-sm text-default"
-                >
-                    <option value="">any kind</option>
-                    <option v-for="value in KINDS" :key="value" :value="value">{{ value }}</option>
-                </select>
-            </label>
-            <label class="flex flex-col gap-1 text-xs text-muted">
-                Source root
-                <select
-                    v-model="root"
-                    class="rounded-md border border-default bg-default px-2 py-1 text-sm text-default"
-                >
-                    <option value="">any root</option>
-                    <option
-                        v-for="entry in sources.data.value ?? []"
-                        :key="entry.id"
-                        :value="String(entry.id)"
-                    >
-                        {{ rootLabel(entry.path) }}
-                    </option>
-                </select>
-            </label>
+                    class="w-full"
+                />
+            </u-form-field>
+            <u-form-field label="State">
+                <u-select v-model="stateChoice" :items="stateItems" class="w-full" />
+            </u-form-field>
+            <u-form-field label="Kind">
+                <u-select v-model="kindChoice" :items="kindItems" class="w-full" />
+            </u-form-field>
+            <u-form-field label="Source root">
+                <u-select v-model="rootChoice" :items="rootItems" class="w-full" />
+            </u-form-field>
             <div class="flex gap-2 sm:col-span-2 lg:col-span-5">
                 <u-button color="neutral" variant="outline" size="sm" type="button" @click="reset">
                     Reset
@@ -229,14 +263,14 @@
         </p>
 
         <u-alert
+            v-else-if="releases.error.value"
             color="error"
             variant="subtle"
-            v-else-if="releases.error.value"
             :description="errorMessage"
         />
 
         <template v-else>
-            <p v-if="actionError" class="text-xs text-error" role="alert">{{ actionError }}</p>
+            <u-alert v-if="actionError" color="error" variant="subtle" :description="actionError" />
             <p v-else-if="actionNotice" class="text-xs text-muted">{{ actionNotice }}</p>
             <p class="text-sm text-muted">{{ items.length }} of {{ loaded.length }} releases</p>
             <div
@@ -250,6 +284,7 @@
                     size="sm"
                     type="button"
                     :disabled="rematching"
+                    :loading="rematching"
                     @click="rematchSelected"
                 >
                     {{ rematching ? 'Matching…' : 'Clear and match again' }}
@@ -267,80 +302,42 @@
                     The stored matches are cleared; an override still wins.
                 </p>
             </div>
-            <p
-                v-if="items.length === 0"
-                class="rounded-lg border border-default bg-elevated p-4 text-sm text-muted"
+            <u-empty v-if="items.length === 0" description="No release matches these filters." />
+            <u-table
+                v-else
+                :data="tableRows"
+                :columns="columns"
+                class="rounded-lg border border-default bg-elevated"
             >
-                No release matches these filters.
-            </p>
-            <div v-else class="overflow-x-auto rounded-lg border border-default bg-elevated">
-                <table class="w-full min-w-3xl text-left text-sm">
-                    <thead class="border-b border-default text-xs text-muted">
-                        <tr>
-                            <th class="w-10 px-3 py-2">
-                                <input
-                                    type="checkbox"
-                                    class="size-4"
-                                    :checked="allVisibleSelected"
-                                    aria-label="Select every shown release"
-                                    @change="toggleVisible"
-                                >
-                            </th>
-                            <th class="px-3 py-2 font-medium">Release</th>
-                            <th class="px-3 py-2 font-medium">Matched title</th>
-                            <th class="px-3 py-2 font-medium">State</th>
-                            <th class="px-3 py-2 font-medium">Kind</th>
-                            <th class="px-3 py-2 font-medium">Season</th>
-                            <th class="px-3 py-2 font-medium">Score</th>
-                            <th class="px-3 py-2 font-medium">Scanned</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-default">
-                        <tr
-                            v-for="{ entry, title } in items"
-                            :key="entry.id"
-                            class="hover:bg-default"
-                        >
-                            <td class="px-3 py-2">
-                                <input
-                                    type="checkbox"
-                                    class="size-4"
-                                    :checked="selected.includes(entry.id)"
-                                    :aria-label="`Select release ${entry.id}`"
-                                    @change="toggle(entry.id)"
-                                >
-                            </td>
-                            <td class="px-3 py-2">
-                                <u-link
-                                    :to="`/releases/${entry.id}`"
-                                    class="font-medium break-all underline-offset-2 hover:underline"
-                                >
-                                    {{ entry.rel_path }}
-                                </u-link>
-                            </td>
-                            <td class="px-3 py-2">
-                                <span v-if="title">{{ title }}</span>
-                                <span v-else class="text-muted">—</span>
-                            </td>
-                            <td class="px-3 py-2 text-muted">{{ entry.state }}</td>
-                            <td class="px-3 py-2 text-muted">{{ entry.match?.kind ?? '—' }}</td>
-                            <td class="px-3 py-2 text-muted tabular-nums">
-                                {{ entry.match?.season ?? '—' }}
-                            </td>
-                            <td class="px-3 py-2 font-mono text-muted tabular-nums">
-                                {{
-                                    entry.match?.score !== undefined
-                                        ? entry.match.score.toFixed(3)
-                                        : '—'
-                                }}
-                            </td>
-                            <td class="px-3 py-2 whitespace-nowrap text-muted">
-                                {{ formatInstant(entry.last_scan_at) }}
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
+                <template #select-header>
+                    <u-checkbox
+                        :model-value="allVisibleSelected"
+                        aria-label="Select every shown release"
+                        @update:model-value="toggleVisible"
+                    />
+                </template>
+                <template #select-cell="{ row }">
+                    <u-checkbox
+                        :model-value="selected.includes(row.original.id)"
+                        :aria-label="`Select release ${row.original.id}`"
+                        @update:model-value="toggle(row.original.id)"
+                    />
+                </template>
+                <template #rel_path-cell="{ row }">
+                    <u-link
+                        :to="`/releases/${row.original.id}`"
+                        class="font-medium break-all underline-offset-2 hover:underline"
+                    >
+                        {{ row.original.rel_path }}
+                    </u-link>
+                </template>
+                <template #state-cell="{ row }">
+                    <span class="text-muted">{{ row.original.state }}</span>
+                </template>
+                <template #scanned-cell="{ row }">
+                    <span class="whitespace-nowrap text-muted">{{ row.original.scanned }}</span>
+                </template>
+            </u-table>
         </template>
     </div>
 </template>

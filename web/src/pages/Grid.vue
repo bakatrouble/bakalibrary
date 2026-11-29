@@ -1,5 +1,6 @@
 <script setup lang="ts">
     import UAlert from '@nuxt/ui/components/Alert.vue';
+    import UEmpty from '@nuxt/ui/components/Empty.vue';
     import { useQuery } from '@tanstack/vue-query';
     import { computed } from 'vue';
     import { RouterLink } from 'vue-router';
@@ -42,12 +43,7 @@
             :description="errorMessage"
         />
 
-        <p
-            v-else-if="libraries.length === 0"
-            class="rounded-lg border border-default bg-elevated p-4 text-sm text-muted"
-        >
-            The library is empty.
-        </p>
+        <u-empty v-else-if="libraries.length === 0" description="The library is empty." />
 
         <template v-else>
             <section v-for="library in libraries" :key="library.path" class="flex flex-col gap-3">
@@ -55,12 +51,10 @@
                     {{ library.name }}
                     <span class="text-xs font-normal text-muted">{{ library.titles.length }}</span>
                 </h2>
-                <p
+                <u-empty
                     v-if="library.titles.length === 0"
-                    class="rounded-lg border border-default bg-elevated p-4 text-sm text-muted"
-                >
-                    No titles in this library yet.
-                </p>
+                    description="No titles in this library yet."
+                />
                 <ul v-else class="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-4">
                     <li
                         v-for="title in library.titles"

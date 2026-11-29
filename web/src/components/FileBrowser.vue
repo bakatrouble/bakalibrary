@@ -1,6 +1,8 @@
 <script setup lang="ts">
+    import UBadge from '@nuxt/ui/components/Badge.vue';
     import UButton from '@nuxt/ui/components/Button.vue';
     import UCard from '@nuxt/ui/components/Card.vue';
+    import UInput from '@nuxt/ui/components/Input.vue';
     import { computed, ref } from 'vue';
     import type { FileView } from '@/api/generated';
     import { fileTree, sidecarRows } from '@/model/files';
@@ -65,8 +67,8 @@
         return sidecarByPath.value.get(file.rel_path)?.overridden === true;
     }
 
-    function onKeyInput(file: FileView, event: Event): void {
-        emit('key-input', file.rel_path, (event.target as HTMLInputElement).value);
+    function onKeyInput(file: FileView, value: string | number): void {
+        emit('key-input', file.rel_path, String(value));
     }
 
     function onDragStart(file: FileView | undefined, event: DragEvent): void {
@@ -144,26 +146,21 @@
                 >
                     <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                         <span class="min-w-0 flex-1 break-all">{{ row.name }}</span>
-                        <span
-                            class="rounded bg-default px-1.5 py-0.5 text-[10px] text-muted uppercase"
-                        >
-                            {{ row.file.role }}
-                        </span>
+                        <u-badge variant="subtle" color="neutral" :label="row.file.role" />
                         <span v-if="parsedLabel(row.file)" class="text-xs text-muted">
                             {{ parsedLabel(row.file) }}
                         </span>
                         <template v-if="isVideo(row.file)">
-                            <label class="ml-auto flex items-center gap-1 text-xs text-muted">
-                                key
-                                <input
-                                    :value="keyValue(row.file)"
-                                    type="text"
+                            <div class="ml-auto flex items-center gap-1 text-xs text-muted">
+                                <span>key</span>
+                                <u-input
+                                    :model-value="keyValue(row.file)"
                                     placeholder="s01e02"
-                                    class="w-24 rounded border border-default bg-default px-1.5 py-0.5 font-mono text-xs text-default"
+                                    class="w-24"
                                     :disabled="props.busy"
-                                    @input="onKeyInput(row.file, $event)"
-                                >
-                            </label>
+                                    @update:model-value="onKeyInput(row.file, $event)"
+                                />
+                            </div>
                             <u-button
                                 color="neutral"
                                 variant="outline"

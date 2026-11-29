@@ -2,6 +2,9 @@
     import UAlert from '@nuxt/ui/components/Alert.vue';
     import UButton from '@nuxt/ui/components/Button.vue';
     import UCard from '@nuxt/ui/components/Card.vue';
+    import UFormField from '@nuxt/ui/components/FormField.vue';
+    import UInput from '@nuxt/ui/components/Input.vue';
+    import USelect from '@nuxt/ui/components/Select.vue';
     import { useQuery, useQueryClient } from '@tanstack/vue-query';
     import { computed, ref, watch } from 'vue';
     import { rematchReleases, saveOverrides } from '@/api/actions';
@@ -37,6 +40,18 @@
     const draft = ref<OverrideDraft>(overrideDraft(undefined));
     const keyDrafts = ref<Record<string, string>>({});
     const kindInput = ref('');
+    // A select cannot take an empty value, so "automatic" stands for no kind.
+    const AUTO = 'auto';
+    const kindChoice = computed({
+        get: () => kindInput.value || AUTO,
+        set: (value: string) => {
+            kindInput.value = value === AUTO ? '' : value;
+        },
+    });
+    const kindItems = [
+        { label: 'automatic', value: AUTO },
+        ...['anime', 'movie', 'show'].map((value) => ({ label: value, value })),
+    ];
     const seasonInput = ref('');
     const offsetInput = ref('');
     const busy = ref(false);
@@ -284,36 +299,25 @@
             <u-card>
                 <h2 class="text-sm font-medium">Override fields</h2>
                 <div class="mt-3 grid gap-3 sm:grid-cols-3">
-                    <label class="flex flex-col gap-1 text-xs text-muted">
-                        Kind
-                        <select
-                            v-model="kindInput"
-                            class="rounded-md border border-default bg-default px-2 py-1 text-sm text-default"
-                        >
-                            <option value="">automatic</option>
-                            <option value="anime">anime</option>
-                            <option value="movie">movie</option>
-                            <option value="show">show</option>
-                        </select>
-                    </label>
-                    <label class="flex flex-col gap-1 text-xs text-muted">
-                        Season
-                        <input
+                    <u-form-field label="Kind">
+                        <u-select v-model="kindChoice" :items="kindItems" class="w-full" />
+                    </u-form-field>
+                    <u-form-field label="Season">
+                        <u-input
                             v-model="seasonInput"
                             type="number"
                             inputmode="numeric"
-                            class="rounded-md border border-default bg-default px-2 py-1 text-sm text-default"
-                        >
-                    </label>
-                    <label class="flex flex-col gap-1 text-xs text-muted">
-                        Episode offset
-                        <input
+                            class="w-full"
+                        />
+                    </u-form-field>
+                    <u-form-field label="Episode offset">
+                        <u-input
                             v-model="offsetInput"
                             type="number"
                             inputmode="numeric"
-                            class="rounded-md border border-default bg-default px-2 py-1 text-sm text-default"
-                        >
-                    </label>
+                            class="w-full"
+                        />
+                    </u-form-field>
                 </div>
                 <u-button
                     color="neutral"

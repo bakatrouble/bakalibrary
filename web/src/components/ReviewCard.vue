@@ -1,5 +1,9 @@
 <script setup lang="ts">
     import UButton from '@nuxt/ui/components/Button.vue';
+    import UCollapsible from '@nuxt/ui/components/Collapsible.vue';
+    import UFormField from '@nuxt/ui/components/FormField.vue';
+    import UInput from '@nuxt/ui/components/Input.vue';
+    import USelect from '@nuxt/ui/components/Select.vue';
     import { useQuery, useQueryClient } from '@tanstack/vue-query';
     import { computed, ref } from 'vue';
     import { acceptCandidate, saveOverrides } from '@/api/actions';
@@ -42,6 +46,18 @@
 
     const existing = computed(() => overrideDraft(props.item.overrides));
     const kind = ref(existing.value.kind ?? match.value?.kind ?? '');
+    // A select cannot take an empty value, so "automatic" stands for no kind.
+    const AUTO = 'auto';
+    const kindChoice = computed({
+        get: () => kind.value || AUTO,
+        set: (value: string) => {
+            kind.value = value === AUTO ? '' : value;
+        },
+    });
+    const kindItems = [
+        { label: 'automatic', value: AUTO },
+        ...['anime', 'movie', 'show'].map((value) => ({ label: value, value })),
+    ];
     const season = existing.value.season ?? match.value?.season;
     const seasonInput = ref(season === undefined ? '' : String(season));
     const offsetInput = ref(String(existing.value.offset ?? match.value?.episode_offset ?? 0));
@@ -182,19 +198,29 @@
                     </ul>
                 </section>
 
-                <details
+                <u-collapsible
                     class="rounded-md border border-default bg-default p-3"
-                    @toggle="mapOpen = ($event.currentTarget as HTMLDetailsElement).open"
+                    @update:open="mapOpen = $event"
                 >
-                    <summary class="cursor-pointer text-sm font-medium">Episode map</summary>
-                    <episode-map-view
-                        v-if="mapOpen"
-                        class="mt-3"
-                        :files="files"
-                        :parsed="parsed"
-                        :offset="manualOffset ?? 0"
-                    />
-                </details>
+                    <u-button
+                        color="neutral"
+                        variant="ghost"
+                        size="sm"
+                        type="button"
+                        class="font-medium"
+                    >
+                        Episode map
+                    </u-button>
+                    <template #content>
+                        <episode-map-view
+                            v-if="mapOpen"
+                            class="mt-3"
+                            :files="files"
+                            :parsed="parsed"
+                            :offset="manualOffset ?? 0"
+                        />
+                    </template>
+                </u-collapsible>
             </div>
 
             <div class="flex min-w-0 flex-col gap-4">
@@ -224,36 +250,25 @@
                 </section>
 
                 <section aria-label="Release fields" class="grid gap-3 sm:grid-cols-3">
-                    <label class="flex flex-col gap-1 text-xs text-muted">
-                        Kind
-                        <select
-                            v-model="kind"
-                            class="rounded-md border border-default bg-default px-2 py-1 text-sm text-default"
-                        >
-                            <option value="">automatic</option>
-                            <option value="anime">anime</option>
-                            <option value="movie">movie</option>
-                            <option value="show">show</option>
-                        </select>
-                    </label>
-                    <label class="flex flex-col gap-1 text-xs text-muted">
-                        Season
-                        <input
+                    <u-form-field label="Kind">
+                        <u-select v-model="kindChoice" :items="kindItems" class="w-full" />
+                    </u-form-field>
+                    <u-form-field label="Season">
+                        <u-input
                             v-model="seasonInput"
                             type="number"
                             inputmode="numeric"
-                            class="rounded-md border border-default bg-default px-2 py-1 text-sm text-default"
-                        >
-                    </label>
-                    <label class="flex flex-col gap-1 text-xs text-muted">
-                        Episode offset
-                        <input
+                            class="w-full"
+                        />
+                    </u-form-field>
+                    <u-form-field label="Episode offset">
+                        <u-input
                             v-model="offsetInput"
                             type="number"
                             inputmode="numeric"
-                            class="rounded-md border border-default bg-default px-2 py-1 text-sm text-default"
-                        >
-                    </label>
+                            class="w-full"
+                        />
+                    </u-form-field>
                 </section>
 
                 <div class="flex flex-wrap gap-2">

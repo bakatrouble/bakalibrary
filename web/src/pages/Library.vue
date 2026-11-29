@@ -1,6 +1,7 @@
 <script setup lang="ts">
     import UAlert from '@nuxt/ui/components/Alert.vue';
     import UCard from '@nuxt/ui/components/Card.vue';
+    import UEmpty from '@nuxt/ui/components/Empty.vue';
     import { useQuery } from '@tanstack/vue-query';
     import { computed } from 'vue';
     import { libraryQuery } from '@/api/queries';
@@ -66,12 +67,10 @@
                 />
             </u-card>
 
-            <p
+            <u-empty
                 v-if="tree.length === 0"
-                class="rounded-lg border border-default bg-elevated p-4 text-sm text-muted"
-            >
-                The manifest is empty. Apply the plan once the matcher has linked releases.
-            </p>
+                description="The manifest is empty. Apply the plan once the matcher has linked releases."
+            />
 
             <section
                 v-for="root in tree"

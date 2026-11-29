@@ -1,6 +1,7 @@
 <script setup lang="ts">
     import UAlert from '@nuxt/ui/components/Alert.vue';
     import UButton from '@nuxt/ui/components/Button.vue';
+    import UEmpty from '@nuxt/ui/components/Empty.vue';
     import { useQuery } from '@tanstack/vue-query';
     import { computed, ref } from 'vue';
     import { reviewQuery } from '@/api/queries';
@@ -38,12 +39,7 @@
 
         <u-alert color="error" variant="subtle" v-else-if="error" :description="errorMessage" />
 
-        <p
-            v-else-if="items.length === 0"
-            class="rounded-lg border border-default bg-elevated p-4 text-sm text-muted"
-        >
-            Nothing needs a decision.
-        </p>
+        <u-empty v-else-if="items.length === 0" description="Nothing needs a decision." />
 
         <div v-else class="grid items-start gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
             <nav aria-label="Releases to review" class="flex flex-col gap-1">

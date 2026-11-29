@@ -2,6 +2,7 @@
     import UAlert from '@nuxt/ui/components/Alert.vue';
     import UBadge from '@nuxt/ui/components/Badge.vue';
     import UButton from '@nuxt/ui/components/Button.vue';
+    import UEmpty from '@nuxt/ui/components/Empty.vue';
     import ULink from '@nuxt/ui/components/Link.vue';
     import { useQuery, useQueryClient } from '@tanstack/vue-query';
     import { computed, ref } from 'vue';
@@ -96,12 +97,7 @@
                 {{ notice }}
             </p>
 
-            <p
-                v-if="empty"
-                class="rounded-lg border border-default bg-elevated p-4 text-sm text-muted"
-            >
-                Nothing needs attention.
-            </p>
+            <u-empty v-if="empty" description="Nothing needs attention." />
 
             <section
                 v-if="counts.failures > 0"

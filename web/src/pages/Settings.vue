@@ -2,6 +2,9 @@
     import UAlert from '@nuxt/ui/components/Alert.vue';
     import UButton from '@nuxt/ui/components/Button.vue';
     import UCard from '@nuxt/ui/components/Card.vue';
+    import UEmpty from '@nuxt/ui/components/Empty.vue';
+    import UFileUpload from '@nuxt/ui/components/FileUpload.vue';
+    import UTable from '@nuxt/ui/components/Table.vue';
     import { useQuery, useQueryClient } from '@tanstack/vue-query';
     import { computed, ref } from 'vue';
     import { exportOverrideRules, importOverrideRules } from '@/api/actions';
@@ -20,6 +23,10 @@
     const error = ref<string | undefined>();
     const notice = ref<string | undefined>();
 
+    const configColumns = [
+        { accessorKey: 'path', header: 'Key' },
+        { accessorKey: 'value', header: 'Value' },
+    ];
     const rows = computed(() =>
         query.data.value === undefined ? [] : flattenConfig(query.data.value),
     );
@@ -59,12 +66,15 @@
         }
     }
 
-    async function importFile(event: Event): Promise<void> {
-        const input = event.target as HTMLInputElement;
-        const file = input.files?.[0];
-        if (file === undefined) {
+    // The upload is remounted after each import, which clears its selection.
+    const uploadKey = ref(0);
+
+    async function importFile(value: unknown): Promise<void> {
+        const chosen = Array.isArray(value) ? value[0] : value;
+        if (!(chosen instanceof File)) {
             return;
         }
+        const file = chosen;
         busy.value = true;
         error.value = undefined;
         notice.value = undefined;
@@ -76,7 +86,7 @@
             fail(cause instanceof Error ? cause.message : 'The import failed.');
         } finally {
             busy.value = false;
-            input.value = '';
+            uploadKey.value += 1;
         }
     }
 </script>
@@ -104,34 +114,14 @@
         />
 
         <template v-else>
-            <p
-                v-if="empty"
-                class="rounded-lg border border-default bg-elevated p-4 text-sm text-muted"
-            >
-                The daemon runs on defaults.
-            </p>
+            <u-empty v-if="empty" description="The daemon runs on defaults." />
 
-            <div v-else class="overflow-x-auto rounded-lg border border-default bg-elevated">
-                <table class="w-full text-sm">
-                    <caption class="sr-only">
-                        The redacted configuration, one leaf per row
-                    </caption>
-                    <thead>
-                        <tr class="border-b border-default text-left text-xs text-muted">
-                            <th scope="col" class="px-4 py-2 font-medium">Key</th>
-                            <th scope="col" class="px-4 py-2 font-medium">Value</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-default">
-                        <tr v-for="row in rows" :key="row.path">
-                            <th scope="row" class="px-4 py-1.5 text-left font-mono text-xs">
-                                {{ row.path }}
-                            </th>
-                            <td class="px-4 py-1.5 font-mono text-xs break-all">{{ row.value }}</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
+            <u-table
+                v-else
+                :data="rows"
+                :columns="configColumns"
+                class="rounded-lg border border-default bg-elevated"
+            />
 
             <u-card aria-label="Override rules">
                 <h2 class="text-sm font-medium">Override rules</h2>
@@ -151,16 +141,15 @@
                     >
                         Export overrides
                     </u-button>
-                    <label class="text-xs text-muted">
-                        Import overrides
-                        <input
-                            type="file"
-                            accept="application/json,.json"
-                            class="ml-2 text-xs text-default disabled:opacity-50"
-                            :disabled="busy"
-                            @change="importFile"
-                        >
-                    </label>
+                    <u-file-upload
+                        :key="uploadKey"
+                        accept="application/json,.json"
+                        variant="button"
+                        label="Import overrides"
+                        description="A JSON file of override rules"
+                        :disabled="busy"
+                        @update:model-value="importFile"
+                    />
                 </div>
                 <p v-if="error" class="mt-2 text-xs text-error" role="alert">{{ error }}</p>
                 <p v-else-if="notice" class="mt-2 text-xs text-muted">{{ notice }}</p>

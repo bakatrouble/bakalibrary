@@ -3,6 +3,8 @@
     import UBadge from '@nuxt/ui/components/Badge.vue';
     import UButton from '@nuxt/ui/components/Button.vue';
     import UCheckboxGroup from '@nuxt/ui/components/CheckboxGroup.vue';
+    import UCollapsible from '@nuxt/ui/components/Collapsible.vue';
+    import UEmpty from '@nuxt/ui/components/Empty.vue';
     import UFormField from '@nuxt/ui/components/FormField.vue';
     import ULink from '@nuxt/ui/components/Link.vue';
     import USelect from '@nuxt/ui/components/Select.vue';
@@ -116,17 +118,12 @@
                 {{ kinds.length > 0 || releaseId.length > 0 ? 'match these filters' : 'shown' }}
             </p>
 
-            <p
-                v-if="events.length === 0"
-                class="rounded-lg border border-default bg-elevated p-4 text-sm text-muted"
-            >
-                Nothing matches these filters.
-            </p>
+            <u-empty v-if="events.length === 0" description="Nothing matches these filters." />
 
             <ul v-else class="divide-y divide-default rounded-lg border border-default bg-elevated">
                 <li v-for="event in events" :key="event.id">
-                    <details class="group px-4 py-2 text-sm">
-                        <summary class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                    <u-collapsible class="px-4 py-2 text-sm">
+                        <div class="flex cursor-pointer flex-wrap items-baseline gap-x-3 gap-y-1">
                             <span class="text-xs text-muted">{{ formatInstant(event.at) }}</span>
                             <u-badge color="neutral" variant="subtle" :label="event.kind" />
                             <u-link
@@ -142,11 +139,13 @@
                             <span v-if="eventActor(event) !== undefined" class="text-xs text-muted">
                                 by {{ eventActor(event) }}
                             </span>
-                        </summary>
-                        <pre
-                            class="mt-2 overflow-x-auto rounded-md bg-default p-3 text-xs"
-                        >{{ prettyPayload(event.payload) }}</pre>
-                    </details>
+                        </div>
+                        <template #content>
+                            <pre
+                                class="mt-2 overflow-x-auto rounded-md bg-default p-3 text-xs"
+                            >{{ prettyPayload(event.payload) }}</pre>
+                        </template>
+                    </u-collapsible>
                 </li>
             </ul>
         </template>

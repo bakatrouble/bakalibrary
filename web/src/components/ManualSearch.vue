@@ -1,6 +1,10 @@
 <script setup lang="ts">
     import UBadge from '@nuxt/ui/components/Badge.vue';
     import UButton from '@nuxt/ui/components/Button.vue';
+    import UCollapsible from '@nuxt/ui/components/Collapsible.vue';
+    import UFormField from '@nuxt/ui/components/FormField.vue';
+    import UInput from '@nuxt/ui/components/Input.vue';
+    import USelect from '@nuxt/ui/components/Select.vue';
     import { useQueryClient } from '@tanstack/vue-query';
     import { ref } from 'vue';
     import {
@@ -22,6 +26,7 @@
 
     const client = useQueryClient();
     const provider = ref<SearchProvider>('anilist');
+    const providerItems = SEARCH_PROVIDERS.map((value) => ({ label: value, value }));
     const query = ref(props.title);
     const hits = ref<SearchHitView[]>([]);
     const busy = ref(false);
@@ -92,66 +97,63 @@
 </script>
 
 <template>
-    <details class="rounded-md border border-default bg-default p-3">
-        <summary class="cursor-pointer text-sm font-medium">Search a provider by hand</summary>
-        <form class="mt-3 flex flex-wrap items-end gap-2" @submit.prevent="run">
-            <label class="flex flex-col gap-1 text-xs text-muted">
-                Provider
-                <select
-                    v-model="provider"
-                    class="rounded-md border border-default bg-default px-2 py-1 text-sm text-default"
-                >
-                    <option v-for="value in SEARCH_PROVIDERS" :key="value" :value="value">
-                        {{ value }}
-                    </option>
-                </select>
-            </label>
-            <label class="flex min-w-48 flex-1 flex-col gap-1 text-xs text-muted">
-                Title
-                <input
-                    v-model="query"
-                    type="search"
-                    class="rounded-md border border-default bg-default px-2 py-1 text-sm text-default"
-                    placeholder="Release title"
-                >
-            </label>
-            <u-button color="neutral" variant="solid" size="sm" type="submit" :disabled="busy">
-                Search
-            </u-button>
-        </form>
+    <u-collapsible class="rounded-md border border-default bg-default p-3">
+        <u-button color="neutral" variant="ghost" size="sm" type="button" class="font-medium">
+            Search a provider by hand
+        </u-button>
+        <template #content>
+            <form class="mt-3 flex flex-wrap items-end gap-2" @submit.prevent="run">
+                <u-form-field label="Provider">
+                    <u-select v-model="provider" :items="providerItems" class="w-32" />
+                </u-form-field>
+                <u-form-field label="Title" class="min-w-48 flex-1">
+                    <u-input
+                        v-model="query"
+                        type="search"
+                        placeholder="Release title"
+                        class="w-full"
+                    />
+                </u-form-field>
+                <u-button color="neutral" variant="solid" size="sm" type="submit" :disabled="busy">
+                    Search
+                </u-button>
+            </form>
 
-        <p v-if="error" class="mt-2 text-xs text-error" role="alert">{{ error }}</p>
-        <p v-else-if="notice" class="mt-2 text-xs text-muted">{{ notice }}</p>
+            <p v-if="error" class="mt-2 text-xs text-error" role="alert">{{ error }}</p>
+            <p v-else-if="notice" class="mt-2 text-xs text-muted">{{ notice }}</p>
 
-        <ul v-if="hits.length > 0" class="mt-3 flex flex-col gap-2">
-            <li
-                v-for="hit in hits"
-                :key="hit.reference"
-                class="flex flex-wrap items-start justify-between gap-2 rounded-md border border-default p-2"
-            >
-                <div class="min-w-0">
-                    <p class="truncate text-sm font-medium">{{ hit.titles[0] ?? hit.reference }}</p>
-                    <p v-if="hit.titles.length > 1" class="truncate text-xs text-muted">
-                        {{ hit.titles.slice(1).join(' · ') }}
-                    </p>
-                    <ul class="mt-1 flex flex-wrap gap-x-3 text-xs text-muted">
-                        <li v-for="fact in hitFacts(hit)" :key="fact">{{ fact }}</li>
-                    </ul>
-                </div>
-                <div class="flex items-center gap-2">
-                    <u-badge variant="subtle" color="neutral" :label="hit.reference" />
-                    <u-button
-                        color="neutral"
-                        variant="outline"
-                        size="sm"
-                        type="button"
-                        :disabled="busy"
-                        @click="pin(hit)"
-                    >
-                        Pin
-                    </u-button>
-                </div>
-            </li>
-        </ul>
-    </details>
+            <ul v-if="hits.length > 0" class="mt-3 flex flex-col gap-2">
+                <li
+                    v-for="hit in hits"
+                    :key="hit.reference"
+                    class="flex flex-wrap items-start justify-between gap-2 rounded-md border border-default p-2"
+                >
+                    <div class="min-w-0">
+                        <p class="truncate text-sm font-medium">
+                            {{ hit.titles[0] ?? hit.reference }}
+                        </p>
+                        <p v-if="hit.titles.length > 1" class="truncate text-xs text-muted">
+                            {{ hit.titles.slice(1).join(' · ') }}
+                        </p>
+                        <ul class="mt-1 flex flex-wrap gap-x-3 text-xs text-muted">
+                            <li v-for="fact in hitFacts(hit)" :key="fact">{{ fact }}</li>
+                        </ul>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <u-badge variant="subtle" color="neutral" :label="hit.reference" />
+                        <u-button
+                            color="neutral"
+                            variant="outline"
+                            size="sm"
+                            type="button"
+                            :disabled="busy"
+                            @click="pin(hit)"
+                        >
+                            Pin
+                        </u-button>
+                    </div>
+                </li>
+            </ul>
+        </template>
+    </u-collapsible>
 </template>

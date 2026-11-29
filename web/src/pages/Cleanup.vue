@@ -2,6 +2,8 @@
     import UAlert from '@nuxt/ui/components/Alert.vue';
     import UBadge from '@nuxt/ui/components/Badge.vue';
     import UButton from '@nuxt/ui/components/Button.vue';
+    import UEmpty from '@nuxt/ui/components/Empty.vue';
+    import UTabs from '@nuxt/ui/components/Tabs.vue';
     import { useQuery, useQueryClient } from '@tanstack/vue-query';
     import { computed, ref } from 'vue';
     import { purgeTrashItem, restoreTrashItem, trashPaths } from '@/api/actions';
@@ -17,6 +19,10 @@
     const trash = useQuery(trashQuery);
 
     const tab = ref<'folders' | 'trash'>('folders');
+    const tabItems = computed(() => [
+        { label: `Folders (${rows.value.length})`, value: 'folders' },
+        { label: `Trash (${trashItems.value.length})`, value: 'trash' },
+    ]);
     const selected = ref<Set<string>>(new Set());
     const expanded = ref<Set<string>>(new Set());
     const confirming = ref(false);
@@ -150,30 +156,7 @@
         />
 
         <template v-else>
-            <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Cleanup">
-                <u-button
-                    color="neutral"
-                    variant="ghost"
-                    size="sm"
-                    type="button"
-                    role="tab"
-                    :aria-selected="tab === 'folders'"
-                    @click="tab = 'folders'"
-                >
-                    Folders ({{ rows.length }})
-                </u-button>
-                <u-button
-                    color="neutral"
-                    variant="ghost"
-                    size="sm"
-                    type="button"
-                    role="tab"
-                    :aria-selected="tab === 'trash'"
-                    @click="tab = 'trash'"
-                >
-                    Trash ({{ trashItems.length }})
-                </u-button>
-            </div>
+            <u-tabs v-model="tab" :items="tabItems" :content="false" aria-label="Cleanup" />
 
             <p v-if="error" class="rounded-lg border border-error/40 bg-error/10 p-3 text-sm">
                 {{ error }}
@@ -193,12 +176,10 @@
             </p>
 
             <template v-if="tab === 'folders'">
-                <p
+                <u-empty
                     v-if="rows.length === 0"
-                    class="rounded-lg border border-default bg-elevated p-4 text-sm text-muted"
-                >
-                    No folder is video-less after the ignore rules and the minimum age.
-                </p>
+                    description="No folder is video-less after the ignore rules and the minimum age."
+                />
 
                 <template v-else>
                     <p class="text-xs text-muted">
@@ -292,12 +273,7 @@
                 <p v-if="trash.isPending.value" class="text-sm text-muted" role="status">
                     Loading the trash…
                 </p>
-                <p
-                    v-else-if="trashItems.length === 0"
-                    class="rounded-lg border border-default bg-elevated p-4 text-sm text-muted"
-                >
-                    The trash is empty.
-                </p>
+                <u-empty v-else-if="trashItems.length === 0" description="The trash is empty." />
                 <section
                     v-else
                     aria-label="Trashed paths"

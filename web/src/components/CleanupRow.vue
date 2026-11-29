@@ -1,6 +1,7 @@
 <script setup lang="ts">
     import UBadge from '@nuxt/ui/components/Badge.vue';
     import UButton from '@nuxt/ui/components/Button.vue';
+    import UCheckbox from '@nuxt/ui/components/Checkbox.vue';
     import type { CleanupRowView } from '@/api/generated';
     import { reasonLabel, roleSummary } from '@/model/cleanup';
     import { formatBytes } from '@/model/plan';
@@ -21,14 +22,13 @@
 <template>
     <li class="px-4 py-2">
         <div class="flex flex-wrap items-start gap-x-3 gap-y-1 text-sm">
-            <input
-                type="checkbox"
+            <u-checkbox
                 class="mt-1"
                 :aria-label="`Select ${props.row.rel_path}`"
-                :checked="props.selected"
+                :model-value="props.selected"
                 :disabled="!props.row.selectable"
-                @change="emit('select')"
-            >
+                @update:model-value="emit('select')"
+            />
             <div class="min-w-0 flex-1">
                 <p class="font-medium break-all">{{ props.row.rel_path }}</p>
                 <p class="text-xs break-all text-muted">
