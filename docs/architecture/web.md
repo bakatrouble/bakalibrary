@@ -54,10 +54,15 @@ own stream.
 ## Review queue
 
 `pages/Review.vue` reads `GET /api/review` and renders one
-`components/ReviewCard.vue` per item. The card shows the parsed titles, season
-hint and episode range, the match row when the matcher left a suggestion, and
-every scored candidate with its title similarity and four signed adjustments
-(`model/candidates.ts`). A candidate's Accept button posts its index to
+`components/ReviewCard.vue` per item. The card is two columns from the `lg`
+breakpoint. The left column has the parsed titles, season hint and episode
+range, and the episode list (`EpisodeMapView`): each video, its parsed key, the
+offset, and the library key it links as. The card reads the release's files
+from `GET /api/releases/{id}` for that list, and the list follows the offset
+field as it is typed. The right column has the match row when the matcher left
+a suggestion, every scored candidate with its title similarity and signed
+adjustments (`model/candidates.ts`), the kind, season and offset fields, and the
+manual search. A candidate's Accept button posts its index to
 `/releases/{id}/match`; the kind, season and offset fields are stored through
 the override route; Ignore writes a rule without the reference fields. The
 review item carries the release's effective override, so each card merges its

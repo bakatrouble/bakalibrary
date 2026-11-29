@@ -1,8 +1,9 @@
 <script setup lang="ts">
-    import { useQueryClient } from '@tanstack/vue-query';
+    import { useQuery, useQueryClient } from '@tanstack/vue-query';
     import { computed, ref } from 'vue';
     import { acceptCandidate, saveOverrides } from '@/api/actions';
     import type { ReviewItemView } from '@/api/generated';
+    import { releaseQuery } from '@/api/queries';
     import { scoredCandidates } from '@/model/candidates';
     import {
         ignoring,
@@ -14,6 +15,7 @@
     import { episodeRangeText, parsedRelease } from '@/model/parsed';
     import { reportUiError } from '@/telemetry/ui-error';
     import CandidateCard from './CandidateCard.vue';
+    import EpisodeMapView from './EpisodeMapView.vue';
     import ManualSearch from './ManualSearch.vue';
     import StateBadge from './StateBadge.vue';
 
@@ -21,6 +23,9 @@
 
     const client = useQueryClient();
     const release = computed(() => props.item.release);
+    // The queue carries no files; the episode list is the release's own detail.
+    const detail = useQuery(() => releaseQuery(release.value.id));
+    const files = computed(() => detail.data.value?.files ?? []);
     const parsed = computed(() => parsedRelease(release.value.parsed));
     const match = computed(() => props.item.suggestion ?? release.value.match);
     const candidates = computed(() => scoredCandidates(match.value?.candidates));
@@ -146,107 +151,124 @@
             <state-badge :state="release.state" />
         </header>
 
-        <ul class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted">
-            <li v-if="titles.length > 0">
-                <span class="text-default">Titles:</span> {{ titles.join(' · ') }}
-            </li>
-            <li v-if="parsed.season !== undefined">
-                <span class="text-default">Season:</span> {{ parsed.season }}
-            </li>
-            <li v-if="episodeRange">
-                <span class="text-default">Episodes:</span> {{ episodeRange }}
-            </li>
-            <li v-if="parsed.year !== undefined">
-                <span class="text-default">Year:</span> {{ parsed.year }}
-            </li>
-            <li v-if="parsed.kind">
-                <span class="text-default">Kind:</span> {{ parsed.kind }}
-            </li>
-            <li v-if="parsed.resolution">
-                <span class="text-default">Resolution:</span> {{ parsed.resolution }}
-            </li>
-        </ul>
+        <div class="mt-4 grid gap-6 lg:grid-cols-2">
+            <div class="flex min-w-0 flex-col gap-4">
+                <section aria-label="Parsed release">
+                    <h3 class="text-sm font-medium">Parsed release</h3>
+                    <ul class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted">
+                        <li v-if="titles.length > 0">
+                            <span class="text-default">Titles:</span> {{ titles.join(' · ') }}
+                        </li>
+                        <li v-if="parsed.season !== undefined">
+                            <span class="text-default">Season:</span> {{ parsed.season }}
+                        </li>
+                        <li v-if="episodeRange">
+                            <span class="text-default">Episodes:</span> {{ episodeRange }}
+                        </li>
+                        <li v-if="parsed.year !== undefined">
+                            <span class="text-default">Year:</span> {{ parsed.year }}
+                        </li>
+                        <li v-if="parsed.kind">
+                            <span class="text-default">Kind:</span> {{ parsed.kind }}
+                        </li>
+                        <li v-if="parsed.resolution">
+                            <span class="text-default">Resolution:</span> {{ parsed.resolution }}
+                        </li>
+                    </ul>
+                </section>
 
-        <section aria-label="Candidates" class="mt-4">
-            <h3 class="text-sm font-medium">
-                Candidates
-                <span v-if="candidates.length > 0" class="text-muted"
-                    >({{ candidates.length }})</span
-                >
-            </h3>
-            <p v-if="candidates.length === 0" class="mt-2 text-sm text-muted">
-                The matcher found no candidate. Search a provider by hand below.
-            </p>
-            <ul v-else class="mt-2 flex flex-col gap-2">
-                <li v-for="(scored, index) in candidates" :key="scored.candidate.provider_id">
-                    <candidate-card :scored="scored" :index="index" :busy="busy" @accept="accept" />
-                </li>
-            </ul>
-        </section>
+                <episode-map-view :files="files" :parsed="parsed" :offset="manualOffset ?? 0" />
+            </div>
 
-        <section aria-label="Release fields" class="mt-4 grid gap-3 sm:grid-cols-3">
-            <label class="flex flex-col gap-1 text-xs text-muted">
-                Kind
-                <select
-                    v-model="kind"
-                    class="rounded-md border border-default bg-default px-2 py-1 text-sm text-default"
-                >
-                    <option value="">automatic</option>
-                    <option value="anime">anime</option>
-                    <option value="movie">movie</option>
-                    <option value="show">show</option>
-                </select>
-            </label>
-            <label class="flex flex-col gap-1 text-xs text-muted">
-                Season
-                <input
-                    v-model="seasonInput"
-                    type="number"
-                    inputmode="numeric"
-                    class="rounded-md border border-default bg-default px-2 py-1 text-sm text-default"
-                >
-            </label>
-            <label class="flex flex-col gap-1 text-xs text-muted">
-                Episode offset
-                <input
-                    v-model="offsetInput"
-                    type="number"
-                    inputmode="numeric"
-                    class="rounded-md border border-default bg-default px-2 py-1 text-sm text-default"
-                >
-            </label>
-        </section>
+            <div class="flex min-w-0 flex-col gap-4">
+                <section aria-label="Candidates">
+                    <h3 class="text-sm font-medium">
+                        Candidates
+                        <span v-if="candidates.length > 0" class="text-muted"
+                            >({{ candidates.length }})</span
+                        >
+                    </h3>
+                    <p v-if="candidates.length === 0" class="mt-2 text-sm text-muted">
+                        The matcher found no candidate. Search a provider by hand below.
+                    </p>
+                    <ul v-else class="mt-2 flex flex-col gap-2">
+                        <li
+                            v-for="(scored, index) in candidates"
+                            :key="scored.candidate.provider_id"
+                        >
+                            <candidate-card
+                                :scored="scored"
+                                :index="index"
+                                :busy="busy"
+                                @accept="accept"
+                            />
+                        </li>
+                    </ul>
+                </section>
 
-        <div class="mt-3 flex flex-wrap gap-2">
-            <button
-                type="button"
-                class="rounded-md border border-default px-3 py-1.5 text-xs font-medium disabled:opacity-50"
-                :disabled="busy"
-                @click="saveFields"
-            >
-                Save kind, season and offset
-            </button>
-            <button
-                type="button"
-                class="rounded-md border border-error/50 px-3 py-1.5 text-xs font-medium text-error disabled:opacity-50"
-                :disabled="busy"
-                @click="ignore"
-            >
-                Ignore release
-            </button>
-        </div>
+                <section aria-label="Release fields" class="grid gap-3 sm:grid-cols-3">
+                    <label class="flex flex-col gap-1 text-xs text-muted">
+                        Kind
+                        <select
+                            v-model="kind"
+                            class="rounded-md border border-default bg-default px-2 py-1 text-sm text-default"
+                        >
+                            <option value="">automatic</option>
+                            <option value="anime">anime</option>
+                            <option value="movie">movie</option>
+                            <option value="show">show</option>
+                        </select>
+                    </label>
+                    <label class="flex flex-col gap-1 text-xs text-muted">
+                        Season
+                        <input
+                            v-model="seasonInput"
+                            type="number"
+                            inputmode="numeric"
+                            class="rounded-md border border-default bg-default px-2 py-1 text-sm text-default"
+                        >
+                    </label>
+                    <label class="flex flex-col gap-1 text-xs text-muted">
+                        Episode offset
+                        <input
+                            v-model="offsetInput"
+                            type="number"
+                            inputmode="numeric"
+                            class="rounded-md border border-default bg-default px-2 py-1 text-sm text-default"
+                        >
+                    </label>
+                </section>
 
-        <p v-if="error" class="mt-2 text-xs text-error" role="alert">{{ error }}</p>
-        <p v-else-if="notice" class="mt-2 text-xs text-muted">{{ notice }}</p>
+                <div class="flex flex-wrap gap-2">
+                    <button
+                        type="button"
+                        class="rounded-md border border-default px-3 py-1.5 text-xs font-medium disabled:opacity-50"
+                        :disabled="busy"
+                        @click="saveFields"
+                    >
+                        Save kind, season and offset
+                    </button>
+                    <button
+                        type="button"
+                        class="rounded-md border border-error/50 px-3 py-1.5 text-xs font-medium text-error disabled:opacity-50"
+                        :disabled="busy"
+                        @click="ignore"
+                    >
+                        Ignore release
+                    </button>
+                </div>
 
-        <div class="mt-4">
-            <manual-search
-                :release-id="release.id"
-                :title="searchTitle"
-                :year="parsed.year"
-                :season="manualSeason"
-                :offset="manualOffset"
-            />
+                <p v-if="error" class="text-xs text-error" role="alert">{{ error }}</p>
+                <p v-else-if="notice" class="text-xs text-muted">{{ notice }}</p>
+
+                <manual-search
+                    :release-id="release.id"
+                    :title="searchTitle"
+                    :year="parsed.year"
+                    :season="manualSeason"
+                    :offset="manualOffset"
+                />
+            </div>
         </div>
     </article>
 </template>
