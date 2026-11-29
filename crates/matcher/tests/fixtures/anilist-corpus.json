@@ -42,7 +42,7 @@
   },
   {
    "expected": {
-    "outcome": "review",
+    "outcome": "accepted",
     "provider_id": "21498",
     "score": 1.0,
     "top_is_wrong": false
@@ -144,9 +144,9 @@
   },
   {
    "expected": {
-    "outcome": "review",
+    "outcome": "accepted",
     "provider_id": "201903",
-    "score": 0.99,
+    "score": 1.0,
     "top_is_wrong": false
    },
    "hits": [
@@ -1247,7 +1247,7 @@
   },
   {
    "expected": {
-    "outcome": "review",
+    "outcome": "accepted",
     "provider_id": "207141",
     "score": 1.0,
     "top_is_wrong": false
@@ -2175,9 +2175,9 @@
   },
   {
    "expected": {
-    "outcome": "review",
+    "outcome": "accepted",
     "provider_id": "98658",
-    "score": 0.9299999999999999,
+    "score": 0.96,
     "top_is_wrong": false
    },
    "hits": [

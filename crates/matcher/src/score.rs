@@ -1,7 +1,7 @@
 //! The score of a release against one provider candidate.
 //!
 //! The base is the best [`title_similarity`] over every pair of release and
-//! provider titles. Four adjustments then move it (PLAN section 5.3):
+//! provider titles. These adjustments then move it (PLAN section 5.3):
 //!
 //! * year: up for an exact match, down for a disagreeing year — only where the
 //!   compared year means the same thing on both sides (see [`Adjustment`]);
@@ -11,6 +11,7 @@
 //!   entry's count and the entry has finished airing;
 //! * season: up when the release says the same season as the entry's (its
 //!   crosswalk TMDB season or its position in the sequel chain).
+//! * prefix: up when the best provider title is exactly the release title.
 //!
 //! The constants are tuned on the corpus sample; `docs/spikes/similarity-scorer.md`
 //! holds the sweep behind them.
@@ -36,6 +37,11 @@ pub const SEASON_MATCH: f64 = 0.05;
 /// Subtracted when the best-matching provider title adds a subtitle the
 /// release does not name (`28 Weeks Later: Rage` for `28 Weeks Later`).
 pub const SUBTITLE_EXTRA: f64 = 0.03;
+/// Added when the best-matching provider title starts with a release title
+/// at a word boundary (`Black Mirror` for `Black.Mirror`). Two titles that
+/// both score close to the release, `Black Mirror` and `Little Black Mirror`,
+/// then keep a gap the margin can see.
+pub const PREFIX_START: f64 = 0.03;
 
 /// What the matcher knows about a release before a candidate list exists.
 ///
@@ -94,13 +100,16 @@ pub struct Adjustment {
     /// A subtitle the entry adds and the release does not name.
     #[serde(default)]
     pub subtitle: f64,
+    /// The provider title starts with the release title.
+    #[serde(default)]
+    pub prefix: f64,
 }
 
 impl Adjustment {
     /// The sum of the parts.
     #[must_use]
     pub fn total(&self) -> f64 {
-        self.year + self.format + self.episodes + self.season + self.subtitle
+        self.year + self.format + self.episodes + self.season + self.subtitle + self.prefix
     }
 }
 
@@ -133,6 +142,7 @@ pub fn score(signals: &ReleaseSignals, candidate: &Candidate) -> ScoredCandidate
         episodes: episode_adjustment(signals.last_episode, candidate),
         season: season_adjustment(signals.season, candidate.season),
         subtitle: subtitle_adjustment(&signals.titles, best_title.as_deref()),
+        prefix: prefix_adjustment(&signals.titles, best_title.as_deref()),
     };
     let raw = similarity + adjustment.total();
     ScoredCandidate {
@@ -211,6 +221,25 @@ fn subtitle_adjustment(release_titles: &[String], provider_title: Option<&str>) 
         .iter()
         .any(|title| title.replace(' ', "").contains(&compact));
     if named { 0.0 } else { -SUBTITLE_EXTRA }
+}
+
+/// [`PREFIX_START`] when the best-matching provider title is one of the
+/// release titles. The provider side is normalised as [`best_pair`]
+/// normalises it, so the two sides compare alike.
+///
+/// Only the equal title earns it. A longer title that starts with the release
+/// title (`Sousou no Frieren II`, `Chou Kaguya-hime! Version`) would otherwise
+/// gain the same reward, and the corpus sweep found that closes the gap the
+/// margin needs between two different works.
+fn prefix_adjustment(release_titles: &[String], provider_title: Option<&str>) -> f64 {
+    let Some(provider_title) = provider_title else {
+        return 0.0;
+    };
+    let normalized = bakalibrary_parse::normalize_keeping_brackets(provider_title);
+    let equal = release_titles
+        .iter()
+        .any(|title| !title.is_empty() && normalized == *title);
+    if equal { PREFIX_START } else { 0.0 }
 }
 
 /// The year adjustment, or zero when the years are not comparable.

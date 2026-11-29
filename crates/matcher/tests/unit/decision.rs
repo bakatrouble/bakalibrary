@@ -97,7 +97,8 @@ fn a_lead_below_the_margin_goes_to_review() {
             margin: 0.0,
         },
     );
-    let lead = open.candidates[0].score - open.candidates[1].score;
+    // The margin compares unclamped scores (`raw`), so the lead does too.
+    let lead = open.candidates[0].raw - open.candidates[1].raw;
     assert!(lead > 0.0 && lead < 0.08, "the fixture lead is {lead}");
 
     let decision = evaluate(

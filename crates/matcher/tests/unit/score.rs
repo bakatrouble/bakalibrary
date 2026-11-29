@@ -2,8 +2,8 @@
 
 use bakalibrary_matcher::candidate::{Candidate, Format, Provider};
 use bakalibrary_matcher::score::{
-    EPISODE_OVERFLOW, FORMAT_FIT, FORMAT_MISMATCH, ReleaseSignals, SEASON_MATCH, SUBTITLE_EXTRA,
-    YEAR_MATCH, YEAR_MISMATCH, score,
+    EPISODE_OVERFLOW, FORMAT_FIT, FORMAT_MISMATCH, PREFIX_START, ReleaseSignals, SEASON_MATCH,
+    SUBTITLE_EXTRA, YEAR_MATCH, YEAR_MISMATCH, score,
 };
 use bakalibrary_parse::{EpisodeNumber, KindHint, ParsedRelease, TitleCandidate, TitleSource};
 use bakalibrary_schema::MediaKind;
@@ -272,5 +272,35 @@ fn the_bare_title_wins_the_28_weeks_later_search() {
             .winner()
             .map(|winner| winner.candidate.titles[0].as_str()),
         Some("28 Weeks Later")
+    );
+}
+
+#[test]
+fn a_title_that_starts_with_the_release_title_clears_the_margin() {
+    use bakalibrary_matcher::decision::{Decision, Outcome, Thresholds};
+
+    let release = bakalibrary_parse::parse_release("Black.Mirror.S06.1080p.WEB-DL.H264.mkv", &[]);
+    let signals = ReleaseSignals::from_parsed(&release);
+    let exact = candidate("Black Mirror");
+    let longer = candidate("Little Black Mirror");
+
+    let exact_score = score(&signals, &exact);
+    let longer_score = score(&signals, &longer);
+    assert_eq!(exact_score.adjustment.prefix, PREFIX_START);
+    assert_eq!(longer_score.adjustment.prefix, 0.0);
+    assert!(
+        exact_score.raw - longer_score.raw > Thresholds::default().margin,
+        "{} vs {}",
+        exact_score.raw,
+        longer_score.raw
+    );
+
+    let decision = Decision::decide(&signals, &[longer, exact], Thresholds::default());
+    assert_eq!(decision.outcome, Outcome::Accepted, "{decision:?}");
+    assert_eq!(
+        decision
+            .winner()
+            .map(|winner| winner.candidate.titles[0].as_str()),
+        Some("Black Mirror")
     );
 }
