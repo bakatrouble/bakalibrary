@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, ServerSentEventsResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AcceptMatchData, AcceptMatchErrors, AcceptMatchResponses, ActivityData, ActivityResponses, ApplyData, ApplyErrors, ApplyResponses, CleanupData, CleanupErrors, CleanupResponses, ClearOverrideData, ClearOverrideErrors, ClearOverrideResponses, ConfigData, ConfigResponses, DetailData, DetailErrors, DetailResponses, EventsData, EventsResponse, EventsResponses, ExportOverridesData, ExportOverridesResponses, ImageData, ImageErrors, ImageResponses, ImportOverridesData, ImportOverridesErrors, ImportOverridesResponses, LibraryData, LibraryResponses, ListData, ListErrors, ListResponses, ListSourcesData, ListSourcesResponses, ListTrashData, ListTrashErrors, ListTrashResponses, PreviewData, PreviewErrors, PreviewResponses, ProblemsData, ProblemsErrors, ProblemsResponses, PurgeData, PurgeErrors, PurgeResponses, QueueData, QueueResponses, ReadOverrideData, ReadOverrideErrors, ReadOverrideResponses, RematchData, RematchErrors, RematchResponses, RescanData, RescanErrors, RescanResponses, RestoreData, RestoreErrors, RestoreResponses, SearchData, SearchErrors, SearchResponses, StatsData, StatsErrors, StatsResponses, TrashData, TrashErrors, TrashResponses, WriteOverrideData, WriteOverrideErrors, WriteOverrideResponses } from './types.gen';
+import type { AcceptMatchData, AcceptMatchErrors, AcceptMatchResponses, ActivityData, ActivityResponses, ApplyData, ApplyErrors, ApplyResponses, CleanupData, CleanupErrors, CleanupResponses, ClearOverrideData, ClearOverrideErrors, ClearOverrideResponses, ConfigData, ConfigResponses, DetailData, DetailErrors, DetailResponses, EventsData, EventsResponse, EventsResponses, ExportOverridesData, ExportOverridesResponses, ImageData, ImageErrors, ImageResponses, ImportOverridesData, ImportOverridesErrors, ImportOverridesResponses, LibraryData, LibraryImageData, LibraryImageErrors, LibraryImageResponses, LibraryResponses, ListData, ListErrors, ListResponses, ListSourcesData, ListSourcesResponses, ListTrashData, ListTrashErrors, ListTrashResponses, PreviewData, PreviewErrors, PreviewResponses, ProblemsData, ProblemsErrors, ProblemsResponses, PurgeData, PurgeErrors, PurgeResponses, QueueData, QueueResponses, ReadOverrideData, ReadOverrideErrors, ReadOverrideResponses, RematchData, RematchErrors, RematchResponses, RescanData, RescanErrors, RescanResponses, RestoreData, RestoreErrors, RestoreResponses, SearchData, SearchErrors, SearchResponses, StatsData, StatsErrors, StatsResponses, TrashData, TrashErrors, TrashResponses, WriteOverrideData, WriteOverrideErrors, WriteOverrideResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -104,6 +104,14 @@ export const image = <ThrowOnError extends boolean = false>(options: Options<Ima
  * wrote, not what the matcher would like to write.
  */
 export const library = <ThrowOnError extends boolean = false>(options?: Options<LibraryData, ThrowOnError>): RequestResult<LibraryResponses, unknown, ThrowOnError> => (options?.client ?? client).get<LibraryResponses, unknown, ThrowOnError>({ url: '/api/library', ...options });
+
+/**
+ * One image the output tree holds, read from the output root.
+ *
+ * Only a path the manifest lists as an image is read, and the path must be a
+ * plain relative path, so the query cannot reach any other file.
+ */
+export const libraryImage = <ThrowOnError extends boolean = false>(options: Options<LibraryImageData, ThrowOnError>): RequestResult<LibraryImageResponses, LibraryImageErrors, ThrowOnError> => (options.client ?? client).get<LibraryImageResponses, LibraryImageErrors, ThrowOnError>({ url: '/api/library/image', ...options });
 
 /**
  * Every stored override rule, ordered by key.

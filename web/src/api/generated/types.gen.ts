@@ -1361,6 +1361,40 @@ export type LibraryResponses = {
 
 export type LibraryResponse = LibraryResponses[keyof LibraryResponses];
 
+export type LibraryImageData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * The provider image URL, percent-encoded; https on s4.anilist.co or image.tmdb.org.
+         */
+        url: string;
+    };
+    url: '/api/library/image';
+};
+
+export type LibraryImageErrors = {
+    /**
+     * The path is not a plain relative path
+     */
+    400: ProblemBody;
+    /**
+     * The path is not an image in the library
+     */
+    404: ProblemBody;
+};
+
+export type LibraryImageError = LibraryImageErrors[keyof LibraryImageErrors];
+
+export type LibraryImageResponses = {
+    /**
+     * The image bytes
+     */
+    200: string;
+};
+
+export type LibraryImageResponse = LibraryImageResponses[keyof LibraryImageResponses];
+
 export type ExportOverridesData = {
     body?: never;
     path?: never;
