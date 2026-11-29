@@ -51,7 +51,6 @@
     const chosen = computed(() => selectedRows(rows.value, selected.value));
     const summary = computed(() => selectionSummary(chosen.value));
     const selectableCount = computed(() => rows.value.filter((row) => row.selectable).length);
-    const folderCount = computed(() => rows.value.filter((row) => row.kind === 'folder').length);
     const allSelectable = computed(
         () =>
             selectableCount.value > 0 &&
@@ -313,26 +312,28 @@
                                 {{ summary.count }} selected, {{ summary.files }} files,
                                 {{ summary.size }}.
                             </p>
-                            <u-button
-                                color="neutral"
-                                variant="solid"
-                                size="sm"
-                                type="button"
-                                :disabled="!canTrash(enabled, chosen) || busy !== undefined"
-                                @click="confirming = true"
-                            >
-                                Move {{ summary.count }} to the trash…
-                            </u-button>
-                            <u-button
-                                color="neutral"
-                                variant="ghost"
-                                size="sm"
-                                type="button"
-                                :disabled="busy !== undefined"
-                                @click="clearRows"
-                            >
-                                Clear selection
-                            </u-button>
+                            <div class="ml-auto flex items-center gap-2">
+                                <u-button
+                                    color="neutral"
+                                    variant="solid"
+                                    size="sm"
+                                    type="button"
+                                    :disabled="!canTrash(enabled, chosen) || busy !== undefined"
+                                    @click="confirming = true"
+                                >
+                                    Move {{ summary.count }} to the trash…
+                                </u-button>
+                                <u-button
+                                    color="neutral"
+                                    variant="ghost"
+                                    size="sm"
+                                    type="button"
+                                    :disabled="busy !== undefined"
+                                    @click="clearRows"
+                                >
+                                    Clear selection
+                                </u-button>
+                            </div>
                         </template>
                         <template #path-cell="{ row }">
                             <div class="min-w-0">
@@ -507,39 +508,41 @@
                         </template>
                         <template #bar>
                             <span class="text-sm">{{ selectedTrash.length }} selected</span>
-                            <u-button
-                                color="neutral"
-                                variant="outline"
-                                size="sm"
-                                type="button"
-                                :disabled="busy !== undefined || !enabled"
-                                @click="runBatch(selectedTrash, 'restore')"
-                            >
-                                Restore selected
-                            </u-button>
-                            <u-button
-                                color="error"
-                                variant="outline"
-                                size="sm"
-                                type="button"
-                                :disabled="busy !== undefined || !enabled"
-                                @click="askDelete('selected')"
-                            >
-                                {{
-                                    confirmDelete === 'selected'
-                                        ? `Confirm delete ${selectedTrash.length}`
-                                        : 'Delete selected'
-                                }}
-                            </u-button>
-                            <u-button
-                                color="neutral"
-                                variant="ghost"
-                                size="sm"
-                                type="button"
-                                @click="clearTrash"
-                            >
-                                Clear selection
-                            </u-button>
+                            <div class="ml-auto flex items-center gap-2">
+                                <u-button
+                                    color="neutral"
+                                    variant="outline"
+                                    size="sm"
+                                    type="button"
+                                    :disabled="busy !== undefined || !enabled"
+                                    @click="runBatch(selectedTrash, 'restore')"
+                                >
+                                    Restore selected
+                                </u-button>
+                                <u-button
+                                    color="error"
+                                    variant="outline"
+                                    size="sm"
+                                    type="button"
+                                    :disabled="busy !== undefined || !enabled"
+                                    @click="askDelete('selected')"
+                                >
+                                    {{
+                                        confirmDelete === 'selected'
+                                            ? `Confirm delete ${selectedTrash.length}`
+                                            : 'Delete selected'
+                                    }}
+                                </u-button>
+                                <u-button
+                                    color="neutral"
+                                    variant="ghost"
+                                    size="sm"
+                                    type="button"
+                                    @click="clearTrash"
+                                >
+                                    Clear selection
+                                </u-button>
+                            </div>
                         </template>
                         <template #path-cell="{ row }">
                             <div class="min-w-0">

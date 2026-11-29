@@ -127,15 +127,6 @@
             <u-button color="neutral" variant="outline" size="sm" type="button" @click="reset">
                 Reset filters
             </u-button>
-            <div class="ml-auto flex items-center gap-2">
-                <u-pagination
-                    :page="pageNumber"
-                    :total="pageTotal"
-                    :items-per-page="limit"
-                    :disabled="query.isFetching.value"
-                    @update:page="goToPage"
-                />
-            </div>
         </div>
 
         <p v-if="query.isPending.value" class="text-sm text-muted" role="status">
@@ -206,7 +197,7 @@
             <template #payload-cell="{ row }">
                 <u-button
                     color="neutral"
-                    variant="ghost"
+                    variant="outline"
                     size="sm"
                     type="button"
                     :aria-expanded="row.getIsExpanded()"
@@ -221,5 +212,15 @@
                     }}</pre>
             </template>
         </app-table>
+
+        <div v-if="events.length > 0" class="flex justify-end">
+            <u-pagination
+                :page="pageNumber"
+                :total="pageTotal"
+                :items-per-page="limit"
+                :disabled="query.isFetching.value"
+                @update:page="goToPage"
+            />
+        </div>
     </div>
 </template>

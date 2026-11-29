@@ -281,26 +281,28 @@
             <app-table :data="tableRows" :columns="columns" :bar-active="selected.length > 0">
                 <template #bar>
                     <p class="text-sm">{{ selected.length }} selected</p>
-                    <u-button
-                        color="neutral"
-                        variant="outline"
-                        size="sm"
-                        type="button"
-                        :disabled="rematching"
-                        :loading="rematching"
-                        @click="rematchSelected"
-                    >
-                        {{ rematching ? 'Matching…' : 'Clear and match again' }}
-                    </u-button>
-                    <u-button
-                        color="neutral"
-                        variant="ghost"
-                        size="sm"
-                        type="button"
-                        @click="selected = []"
-                    >
-                        Clear selection
-                    </u-button>
+                    <div class="ml-auto flex items-center gap-2">
+                        <u-button
+                            color="neutral"
+                            variant="outline"
+                            size="sm"
+                            type="button"
+                            :disabled="rematching"
+                            :loading="rematching"
+                            @click="rematchSelected"
+                        >
+                            {{ rematching ? 'Matching…' : 'Clear and match again' }}
+                        </u-button>
+                        <u-button
+                            color="neutral"
+                            variant="ghost"
+                            size="sm"
+                            type="button"
+                            @click="selected = []"
+                        >
+                            Clear selection
+                        </u-button>
+                    </div>
                     <p class="text-xs text-muted">
                         The stored matches are cleared; an override still wins.
                     </p>

@@ -6,28 +6,27 @@
     // the rows scroll under it. The frame clips its content to its rounded
     // border and never scrolls sideways; long text wraps instead. While
     // `barActive` is set, the bar slot replaces the header row, keeping the
-    // select-all checkbox.
+    // select-all checkbox. A table with `scroll` off has no overflow box, so its
+    // header sticks to the page instead.
     defineProps<{
         data: T[];
         columns: TableColumn<T>[];
         barActive?: boolean;
-        // A table can leave its rows unscrolled, so the page scrolls instead.
         scroll?: boolean;
     }>();
 </script>
 
 <template>
-    <div class="overflow-hidden rounded-lg border border-default bg-elevated">
-        <div
-            :class="
-                scroll === false
-                    ? 'overflow-x-hidden'
-                    : 'max-h-[70vh] overflow-x-hidden overflow-y-auto'
-            "
-        >
+    <div
+        :class="[
+            'rounded-lg border border-default bg-elevated',
+            scroll === false ? '' : 'overflow-hidden',
+        ]"
+    >
+        <div :class="scroll === false ? '' : 'max-h-[70vh] overflow-x-hidden overflow-y-auto'">
             <div
                 v-if="barActive && $slots.bar"
-                class="sticky top-0 z-10 flex flex-wrap items-center gap-3 bg-elevated px-4 py-3.5"
+                class="sticky top-0 z-10 flex h-12 items-center gap-3 border-b border-default bg-elevated px-4"
             >
                 <slot v-if="$slots['select-header']" name="select-header" />
                 <slot name="bar" />
