@@ -1,5 +1,7 @@
 <script setup lang="ts">
     import UBadge from '@nuxt/ui/components/Badge.vue';
+    import UButton from '@nuxt/ui/components/Button.vue';
+    import ULink from '@nuxt/ui/components/Link.vue';
     import { computed, ref } from 'vue';
     import { type LibraryNode, nodeSummary } from '@/model/library';
 
@@ -28,9 +30,12 @@
             :style="{ paddingLeft: `${0.75 + depth * 1.25}rem` }"
         >
             <template v-if="node.folder">
-                <button
+                <u-button
+                    color="neutral"
+                    variant="ghost"
+                    size="sm"
+                    class="flex min-w-0 items-center gap-1.5"
                     type="button"
-                    class="flex min-w-0 items-center gap-1.5 text-left"
                     :aria-expanded="open"
                     :aria-label="`${open ? 'Collapse' : 'Expand'} ${node.name}`"
                     @click="open = !open"
@@ -39,7 +44,7 @@
                         open ? '▾' : '▸'
                     }}</span>
                     <span class="font-medium break-all">{{ node.name }}</span>
-                </button>
+                </u-button>
                 <span class="text-xs text-muted">{{ nodeSummary(node) }}</span>
                 <u-badge color="neutral" variant="subtle" :label="node.kind ?? 'dir'" />
             </template>
@@ -60,14 +65,14 @@
                     → {{ node.target }}
                 </span>
             </template>
-            <router-link
+            <u-link
                 v-if="node.releaseId !== undefined"
                 :to="`/releases/${node.releaseId}`"
                 class="ml-auto text-xs text-muted transition-colors hover:text-highlighted"
                 :title="releasePath"
             >
                 release #{{ node.releaseId }}
-            </router-link>
+            </u-link>
         </div>
         <ul v-if="node.folder && open && node.children.length > 0">
             <library-node

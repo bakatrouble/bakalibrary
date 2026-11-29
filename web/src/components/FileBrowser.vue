@@ -1,4 +1,6 @@
 <script setup lang="ts">
+    import UButton from '@nuxt/ui/components/Button.vue';
+    import UCard from '@nuxt/ui/components/Card.vue';
     import { computed, ref } from 'vue';
     import type { FileView } from '@/api/generated';
     import { fileTree, sidecarRows } from '@/model/files';
@@ -107,7 +109,7 @@
 </script>
 
 <template>
-    <section class="rounded-lg border border-default bg-elevated p-4">
+    <u-card>
         <h2 class="text-sm font-medium">Files</h2>
         <p class="mt-1 text-xs text-muted">
             Drag a subtitle or audio file onto a video to move it; both the key and the move are
@@ -162,14 +164,16 @@
                                     @input="onKeyInput(row.file, $event)"
                                 >
                             </label>
-                            <button
+                            <u-button
+                                color="neutral"
+                                variant="outline"
+                                size="sm"
                                 type="button"
-                                class="rounded border border-default px-2 py-0.5 text-xs disabled:opacity-50"
                                 :disabled="props.busy"
                                 @click="emit('key-save', row.file.rel_path)"
                             >
                                 Save key
-                            </button>
+                            </u-button>
                         </template>
                     </div>
                     <p v-if="isSidecar(row.file)" class="text-xs break-all text-muted">
@@ -179,5 +183,5 @@
                 </div>
             </li>
         </ul>
-    </section>
+    </u-card>
 </template>

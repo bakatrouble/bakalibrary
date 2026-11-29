@@ -1,4 +1,6 @@
 <script setup lang="ts">
+    import UAlert from '@nuxt/ui/components/Alert.vue';
+    import UCard from '@nuxt/ui/components/Card.vue';
     import { useQuery } from '@tanstack/vue-query';
     import { computed } from 'vue';
     import { libraryQuery } from '@/api/queries';
@@ -42,31 +44,27 @@
             Loading the library…
         </p>
 
-        <div
+        <u-alert
+            color="error"
+            variant="subtle"
             v-else-if="query.error.value"
-            class="rounded-lg border border-error/40 bg-error/10 p-4 text-sm"
-        >
-            {{ errorMessage }}
-        </div>
+            :description="errorMessage"
+        />
 
         <template v-else>
             <section aria-label="Library counts" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <div
-                    v-for="counter in counters"
-                    :key="counter.label"
-                    class="rounded-lg border border-default bg-elevated p-4"
-                >
+                <u-card v-for="counter in counters" :key="counter.label">
                     <p class="text-xs tracking-wide text-muted uppercase">{{ counter.label }}</p>
                     <p class="mt-1 text-2xl font-semibold">{{ counter.value }}</p>
-                </div>
+                </u-card>
             </section>
 
-            <div class="rounded-lg border border-default bg-elevated p-4">
+            <u-card>
                 <apply-panel
                     label="Refresh metadata"
                     question="This re-plans the library and rewrites the NFO and artwork from the stored matches. Jellyfin rereads them on its next scan."
                 />
-            </div>
+            </u-card>
 
             <p
                 v-if="tree.length === 0"

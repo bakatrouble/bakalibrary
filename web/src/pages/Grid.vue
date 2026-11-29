@@ -1,4 +1,5 @@
 <script setup lang="ts">
+    import UAlert from '@nuxt/ui/components/Alert.vue';
     import { useQuery } from '@tanstack/vue-query';
     import { computed } from 'vue';
     import { RouterLink } from 'vue-router';
@@ -34,12 +35,12 @@
             Loading the library…
         </p>
 
-        <div
+        <u-alert
+            color="error"
+            variant="subtle"
             v-else-if="query.error.value"
-            class="rounded-lg border border-error/40 bg-error/10 p-4 text-sm"
-        >
-            {{ errorMessage }}
-        </div>
+            :description="errorMessage"
+        />
 
         <p
             v-else-if="libraries.length === 0"

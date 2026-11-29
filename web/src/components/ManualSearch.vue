@@ -1,5 +1,6 @@
 <script setup lang="ts">
     import UBadge from '@nuxt/ui/components/Badge.vue';
+    import UButton from '@nuxt/ui/components/Button.vue';
     import { useQueryClient } from '@tanstack/vue-query';
     import { ref } from 'vue';
     import {
@@ -114,13 +115,9 @@
                     placeholder="Release title"
                 >
             </label>
-            <button
-                type="submit"
-                class="rounded-md bg-inverted px-3 py-1.5 text-xs font-medium text-inverted disabled:opacity-50"
-                :disabled="busy"
-            >
+            <u-button color="neutral" variant="solid" size="sm" type="submit" :disabled="busy">
                 Search
-            </button>
+            </u-button>
         </form>
 
         <p v-if="error" class="mt-2 text-xs text-error" role="alert">{{ error }}</p>
@@ -143,14 +140,16 @@
                 </div>
                 <div class="flex items-center gap-2">
                     <u-badge variant="subtle" color="neutral" :label="hit.reference" />
-                    <button
+                    <u-button
+                        color="neutral"
+                        variant="outline"
+                        size="sm"
                         type="button"
-                        class="rounded-md border border-default px-2.5 py-1 text-xs font-medium disabled:opacity-50"
                         :disabled="busy"
                         @click="pin(hit)"
                     >
                         Pin
-                    </button>
+                    </u-button>
                 </div>
             </li>
         </ul>

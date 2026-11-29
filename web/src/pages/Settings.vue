@@ -1,4 +1,7 @@
 <script setup lang="ts">
+    import UAlert from '@nuxt/ui/components/Alert.vue';
+    import UButton from '@nuxt/ui/components/Button.vue';
+    import UCard from '@nuxt/ui/components/Card.vue';
     import { useQuery, useQueryClient } from '@tanstack/vue-query';
     import { computed, ref } from 'vue';
     import { exportOverrideRules, importOverrideRules } from '@/api/actions';
@@ -93,12 +96,12 @@
             Loading the configuration…
         </p>
 
-        <div
+        <u-alert
+            color="error"
+            variant="subtle"
             v-else-if="query.error.value"
-            class="rounded-lg border border-error/40 bg-error/10 p-4 text-sm"
-        >
-            {{ errorMessage }}
-        </div>
+            :description="errorMessage"
+        />
 
         <template v-else>
             <p
@@ -130,10 +133,7 @@
                 </table>
             </div>
 
-            <section
-                aria-label="Override rules"
-                class="rounded-lg border border-default bg-elevated p-4"
-            >
+            <u-card aria-label="Override rules">
                 <h2 class="text-sm font-medium">Override rules</h2>
                 <p class="mt-1 text-sm text-muted">
                     Export every rule as JSON, or import a file. An import merges by key: a rule in
@@ -141,14 +141,16 @@
                     omits stay. The rules apply on the next pipeline pass.
                 </p>
                 <div class="mt-3 flex flex-wrap items-center gap-3">
-                    <button
+                    <u-button
+                        color="neutral"
+                        variant="outline"
+                        size="sm"
                         type="button"
-                        class="rounded-md border border-default px-3 py-1.5 text-xs font-medium disabled:opacity-50"
                         :disabled="busy"
                         @click="exportRules"
                     >
                         Export overrides
-                    </button>
+                    </u-button>
                     <label class="text-xs text-muted">
                         Import overrides
                         <input
@@ -162,7 +164,7 @@
                 </div>
                 <p v-if="error" class="mt-2 text-xs text-error" role="alert">{{ error }}</p>
                 <p v-else-if="notice" class="mt-2 text-xs text-muted">{{ notice }}</p>
-            </section>
+            </u-card>
         </template>
     </div>
 </template>

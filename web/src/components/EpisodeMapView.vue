@@ -1,4 +1,5 @@
 <script setup lang="ts">
+    import UCard from '@nuxt/ui/components/Card.vue';
     import { computed } from 'vue';
     import type { FileView } from '@/api/generated';
     import { episodeMap } from '@/model/files';
@@ -14,7 +15,7 @@
 </script>
 
 <template>
-    <section class="rounded-lg border border-default bg-elevated p-4">
+    <u-card>
         <h2 class="text-sm font-medium">Episode map</h2>
         <p class="mt-1 text-xs text-muted">
             A stored key is what the layout links. A preview applies the release offset to the
@@ -55,5 +56,5 @@
                 </tbody>
             </table>
         </div>
-    </section>
+    </u-card>
 </template>

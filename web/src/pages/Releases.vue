@@ -1,4 +1,7 @@
 <script setup lang="ts">
+    import UAlert from '@nuxt/ui/components/Alert.vue';
+    import UButton from '@nuxt/ui/components/Button.vue';
+    import ULink from '@nuxt/ui/components/Link.vue';
     import { useQuery, useQueryClient } from '@tanstack/vue-query';
     import { computed, ref, watch } from 'vue';
     import { useRoute } from 'vue-router';
@@ -212,13 +215,9 @@
                 </select>
             </label>
             <div class="flex gap-2 sm:col-span-2 lg:col-span-5">
-                <button
-                    type="button"
-                    class="rounded-md border border-default px-3 py-1.5 text-xs font-medium"
-                    @click="reset"
-                >
+                <u-button color="neutral" variant="outline" size="sm" type="button" @click="reset">
                     Reset
-                </button>
+                </u-button>
                 <p class="self-center text-xs text-muted">
                     A kind filter reads the match, so unmatched releases drop out.
                 </p>
@@ -229,12 +228,12 @@
             Loading releases…
         </p>
 
-        <div
+        <u-alert
+            color="error"
+            variant="subtle"
             v-else-if="releases.error.value"
-            class="rounded-lg border border-error/40 bg-error/10 p-4 text-sm"
-        >
-            {{ errorMessage }}
-        </div>
+            :description="errorMessage"
+        />
 
         <template v-else>
             <p v-if="actionError" class="text-xs text-error" role="alert">{{ actionError }}</p>
@@ -245,21 +244,25 @@
                 class="flex flex-wrap items-center gap-3 rounded-lg border border-default bg-elevated p-3"
             >
                 <p class="text-sm">{{ selected.length }} selected</p>
-                <button
+                <u-button
+                    color="neutral"
+                    variant="outline"
+                    size="sm"
                     type="button"
-                    class="rounded-md border border-default px-3 py-1.5 text-xs font-medium disabled:opacity-50"
                     :disabled="rematching"
                     @click="rematchSelected"
                 >
                     {{ rematching ? 'Matching…' : 'Clear and match again' }}
-                </button>
-                <button
+                </u-button>
+                <u-button
+                    color="neutral"
+                    variant="ghost"
+                    size="sm"
                     type="button"
-                    class="rounded-md px-3 py-1.5 text-xs text-muted"
                     @click="selected = []"
                 >
                     Clear selection
-                </button>
+                </u-button>
                 <p class="text-xs text-muted">
                     The stored matches are cleared; an override still wins.
                 </p>
@@ -308,12 +311,12 @@
                                 >
                             </td>
                             <td class="px-3 py-2">
-                                <router-link
+                                <u-link
                                     :to="`/releases/${entry.id}`"
                                     class="font-medium break-all underline-offset-2 hover:underline"
                                 >
                                     {{ entry.rel_path }}
-                                </router-link>
+                                </u-link>
                             </td>
                             <td class="px-3 py-2">
                                 <span v-if="title">{{ title }}</span>

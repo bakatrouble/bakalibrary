@@ -1,5 +1,8 @@
 <script setup lang="ts">
+    import UAlert from '@nuxt/ui/components/Alert.vue';
     import UBadge from '@nuxt/ui/components/Badge.vue';
+    import UButton from '@nuxt/ui/components/Button.vue';
+    import ULink from '@nuxt/ui/components/Link.vue';
     import { useQuery, useQueryClient } from '@tanstack/vue-query';
     import { computed, ref } from 'vue';
     import { switchInRelease } from '@/api/actions';
@@ -78,12 +81,12 @@
             Running the linking pass…
         </p>
 
-        <div
+        <u-alert
+            color="error"
+            variant="subtle"
             v-else-if="problems.error.value"
-            class="rounded-lg border border-error/40 bg-error/10 p-4 text-sm"
-        >
-            {{ errorMessage }}
-        </div>
+            :description="errorMessage"
+        />
 
         <template v-else-if="problems.data.value">
             <p v-if="error" class="rounded-lg border border-error/40 bg-error/10 p-3 text-sm">
@@ -116,13 +119,13 @@
                     >
                         <div class="flex flex-wrap items-center gap-2">
                             <span class="text-xs text-muted">{{ formatInstant(event.at) }}</span>
-                            <router-link
+                            <u-link
                                 v-if="event.release_id !== undefined"
                                 :to="`/releases/${event.release_id}`"
                                 class="text-xs text-muted transition-colors hover:text-highlighted"
                             >
                                 release #{{ event.release_id }}
-                            </router-link>
+                            </u-link>
                             <span v-if="failurePath(event)" class="text-xs break-all text-muted">{{
                                 failurePath(event)
                             }}</span>
@@ -150,22 +153,22 @@
                             <p class="font-medium break-all">{{ row.slot }}</p>
                             <p class="text-xs text-muted">
                                 <span class="text-default">linked:</span>
-                                <router-link
+                                <u-link
                                     v-if="row.winnerId !== undefined"
                                     :to="`/releases/${row.winnerId}`"
                                     class="break-all transition-colors hover:text-highlighted"
                                 >
                                     {{ row.winner }}
-                                </router-link>
+                                </u-link>
                                 <span v-else class="break-all">{{ row.winner }}</span>
                                 · <span class="text-default">duplicate:</span>
-                                <router-link
+                                <u-link
                                     v-if="row.duplicateId !== undefined"
                                     :to="`/releases/${row.duplicateId}`"
                                     class="break-all transition-colors hover:text-highlighted"
                                 >
                                     {{ row.duplicate }}
-                                </router-link>
+                                </u-link>
                                 <span v-else class="break-all">{{ row.duplicate }}</span>
                             </p>
                         </div>
@@ -174,14 +177,16 @@
                             variant="subtle"
                             :label="reasonLabel(row.reason)"
                         />
-                        <button
+                        <u-button
+                            color="neutral"
+                            variant="outline"
+                            size="sm"
                             type="button"
-                            class="rounded-md border border-default px-3 py-1 text-xs font-medium disabled:opacity-50"
                             :disabled="row.duplicateId === undefined || switching !== undefined"
                             @click="switchIn(row)"
                         >
                             {{ switching === row.duplicateId ? 'Switching…' : 'Switch in' }}
-                        </button>
+                        </u-button>
                     </li>
                 </ul>
             </section>
@@ -212,12 +217,12 @@
                 </h2>
                 <ul class="mt-2 flex flex-col gap-1 text-sm">
                     <li v-for="entry in problems.data.value.skipped" :key="entry.release_id">
-                        <router-link
+                        <u-link
                             :to="`/releases/${entry.release_id}`"
                             class="break-all transition-colors hover:text-highlighted"
                         >
                             {{ entry.rel_path }}
-                        </router-link>
+                        </u-link>
                         <span class="text-xs text-muted"> — {{ entry.reason }}</span>
                     </li>
                 </ul>
@@ -243,12 +248,12 @@
                                 {{ orphan.release }} · {{ orphan.file.role }}
                             </p>
                         </div>
-                        <router-link
+                        <u-link
                             :to="`/releases/${orphan.release_id}`"
                             class="text-xs text-muted transition-colors hover:text-highlighted"
                         >
                             Open release to move it
-                        </router-link>
+                        </u-link>
                     </li>
                 </ul>
             </section>

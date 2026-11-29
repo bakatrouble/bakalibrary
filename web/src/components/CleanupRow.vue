@@ -1,5 +1,6 @@
 <script setup lang="ts">
     import UBadge from '@nuxt/ui/components/Badge.vue';
+    import UButton from '@nuxt/ui/components/Button.vue';
     import type { CleanupRowView } from '@/api/generated';
     import { reasonLabel, roleSummary } from '@/model/cleanup';
     import { formatBytes } from '@/model/plan';
@@ -44,7 +45,10 @@
             </div>
             <u-badge color="neutral" variant="subtle" :label="reasonLabel(props.row.reason)" />
             <u-badge color="neutral" variant="outline" :label="props.row.kind" />
-            <button
+            <u-button
+                color="neutral"
+                variant="ghost"
+                size="sm"
                 v-if="props.row.files.length > 0"
                 type="button"
                 class="text-xs text-muted transition-colors hover:text-highlighted"
@@ -52,7 +56,7 @@
                 @click="emit('files')"
             >
                 {{ props.expanded ? 'Hide files' : 'Show files' }}
-            </button>
+            </u-button>
         </div>
         <ul v-if="props.expanded" class="mt-2 ml-6 flex flex-col gap-0.5 text-xs text-muted">
             <li

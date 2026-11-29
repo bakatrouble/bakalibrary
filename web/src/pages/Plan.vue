@@ -1,5 +1,8 @@
 <script setup lang="ts">
+    import UAlert from '@nuxt/ui/components/Alert.vue';
     import UBadge from '@nuxt/ui/components/Badge.vue';
+    import UButton from '@nuxt/ui/components/Button.vue';
+    import ULink from '@nuxt/ui/components/Link.vue';
     import { useQuery } from '@tanstack/vue-query';
     import { computed, ref } from 'vue';
     import { planQuery } from '@/api/queries';
@@ -50,12 +53,12 @@
             Building the plan…
         </p>
 
-        <div
+        <u-alert
+            color="error"
+            variant="subtle"
             v-else-if="query.error.value"
-            class="rounded-lg border border-error/40 bg-error/10 p-4 text-sm"
-        >
-            {{ errorMessage }}
-        </div>
+            :description="errorMessage"
+        />
 
         <template v-else-if="plan">
             <section aria-label="Plan counts" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
@@ -88,35 +91,29 @@
             <template v-else>
                 <fieldset class="flex flex-wrap items-center gap-2">
                     <legend class="sr-only">Action</legend>
-                    <button
+                    <u-button
+                        color="neutral"
+                        variant="ghost"
+                        size="sm"
                         type="button"
-                        class="rounded-md border px-3 py-1 text-xs font-medium"
-                        :class="
-                            action === ''
-                                ? 'border-inverted bg-inverted text-inverted'
-                                : 'border-default'
-                        "
                         :aria-pressed="action === ''"
                         @click="action = ''"
                     >
                         All ({{ operations.length }})
-                    </button>
-                    <button
+                    </u-button>
+                    <u-button
+                        color="neutral"
+                        variant="ghost"
+                        size="sm"
                         v-for="name in OPERATION_ACTIONS"
                         :key="name"
                         type="button"
-                        class="rounded-md border px-3 py-1 text-xs font-medium disabled:opacity-50"
-                        :class="
-                            action === name
-                                ? 'border-inverted bg-inverted text-inverted'
-                                : 'border-default'
-                        "
                         :aria-pressed="action === name"
                         :disabled="countOf(name) === 0"
                         @click="action = name"
                     >
                         {{ name }} ({{ countOf(name) }})
-                    </button>
+                    </u-button>
                 </fieldset>
 
                 <section
@@ -138,13 +135,13 @@
                             <div class="flex flex-wrap items-center gap-2">
                                 <u-badge color="neutral" variant="subtle" :label="operation.kind" />
                                 <span class="min-w-0 break-all">{{ operation.path }}</span>
-                                <router-link
+                                <u-link
                                     v-if="operation.owner !== undefined"
                                     :to="`/releases/${operation.owner}`"
                                     class="ml-auto text-xs text-muted transition-colors hover:text-highlighted"
                                 >
                                     release #{{ operation.owner }}
-                                </router-link>
+                                </u-link>
                             </div>
                             <p
                                 v-if="operation.target_or_hash !== undefined"
@@ -185,12 +182,12 @@
                     </h2>
                     <ul class="mt-2 flex flex-col gap-1 text-sm">
                         <li v-for="entry in plan.skipped" :key="entry.release_id">
-                            <router-link
+                            <u-link
                                 :to="`/releases/${entry.release_id}`"
                                 class="break-all transition-colors hover:text-highlighted"
                             >
                                 {{ entry.rel_path }}
-                            </router-link>
+                            </u-link>
                             <span class="text-xs text-muted"> — {{ entry.reason }}</span>
                         </li>
                     </ul>

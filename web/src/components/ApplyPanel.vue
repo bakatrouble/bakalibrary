@@ -1,4 +1,5 @@
 <script setup lang="ts">
+    import UButton from '@nuxt/ui/components/Button.vue';
     import { useQueryClient } from '@tanstack/vue-query';
     import { computed, ref } from 'vue';
     import { applyPlan } from '@/api/actions';
@@ -42,33 +43,39 @@
 <template>
     <div class="flex flex-col gap-2">
         <div class="flex flex-wrap items-center gap-2">
-            <button
+            <u-button
+                color="neutral"
+                variant="solid"
+                size="sm"
                 v-if="!confirming"
                 type="button"
-                class="rounded-md bg-inverted px-3 py-1.5 text-xs font-medium text-inverted disabled:opacity-50"
                 :disabled="busy"
                 @click="confirming = true"
             >
                 {{ label }}
-            </button>
+            </u-button>
             <template v-else>
                 <span class="text-xs text-muted">{{ question }}</span>
-                <button
+                <u-button
+                    color="neutral"
+                    variant="solid"
+                    size="sm"
                     type="button"
-                    class="rounded-md bg-inverted px-3 py-1.5 text-xs font-medium text-inverted disabled:opacity-50"
                     :disabled="busy"
                     @click="run"
                 >
                     {{ busy ? 'Applying…' : 'Apply now' }}
-                </button>
-                <button
+                </u-button>
+                <u-button
+                    color="neutral"
+                    variant="outline"
+                    size="sm"
                     type="button"
-                    class="rounded-md border border-default px-3 py-1.5 text-xs font-medium disabled:opacity-50"
                     :disabled="busy"
                     @click="confirming = false"
                 >
                     Cancel
-                </button>
+                </u-button>
             </template>
         </div>
 

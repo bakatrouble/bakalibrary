@@ -1,5 +1,11 @@
 <script setup lang="ts">
+    import UAlert from '@nuxt/ui/components/Alert.vue';
     import UBadge from '@nuxt/ui/components/Badge.vue';
+    import UButton from '@nuxt/ui/components/Button.vue';
+    import UCheckboxGroup from '@nuxt/ui/components/CheckboxGroup.vue';
+    import UFormField from '@nuxt/ui/components/FormField.vue';
+    import ULink from '@nuxt/ui/components/Link.vue';
+    import USelect from '@nuxt/ui/components/Select.vue';
     import { useQuery } from '@tanstack/vue-query';
     import { computed, ref } from 'vue';
     import { activityOptions, releaseListOptions } from '@/api/queries';
@@ -13,9 +19,9 @@
     import { EVENT_KINDS } from '@/realtime/invalidation';
     import { formatInstant } from '@/utils/instant';
 
-    const limit = ref<number>(50);
+    const limit = ref<(typeof ACTIVITY_LIMITS)[number]>(50);
     const releaseId = ref('');
-    const kinds = ref<string[]>([]);
+    const kinds = ref<(typeof EVENT_KINDS)[number][]>([]);
 
     const filters = computed(() => ({
         limit: limit.value,
@@ -33,11 +39,23 @@
             : 'The activity could not be loaded.',
     );
 
-    function toggleKind(kind: string): void {
-        kinds.value = kinds.value.includes(kind)
-            ? kinds.value.filter((entry) => entry !== kind)
-            : [...kinds.value, kind];
-    }
+    // A select cannot take an empty value, so "any" stands for no release.
+    const ANY = 'any';
+    const releaseChoice = computed({
+        get: () => releaseId.value || ANY,
+        set: (value: string) => {
+            releaseId.value = value === ANY ? '' : value;
+        },
+    });
+    const limitItems = ACTIVITY_LIMITS.map((size) => ({ label: String(size), value: size }));
+    const releaseItems = computed(() => [
+        { label: 'any release', value: ANY },
+        ...(releases.data.value ?? []).map((entry) => ({
+            label: entry.rel_path,
+            value: String(entry.id),
+        })),
+    ]);
+    const kindItems = EVENT_KINDS.map((kind) => ({ label: kindLabel(kind), value: kind }));
 
     function reset(): void {
         limit.value = 50;
@@ -61,69 +79,36 @@
             class="flex flex-col gap-3 rounded-lg border border-default bg-elevated p-4"
         >
             <div class="flex flex-wrap items-end gap-3">
-                <label class="flex flex-col gap-1 text-xs text-muted">
-                    Page size
-                    <select
-                        v-model.number="limit"
-                        class="rounded-md border border-default bg-default px-2 py-1 text-sm text-default"
-                    >
-                        <option v-for="size in ACTIVITY_LIMITS" :key="size" :value="size">
-                            {{ size }}
-                        </option>
-                    </select>
-                </label>
-                <label class="flex flex-col gap-1 text-xs text-muted">
-                    Release
-                    <select
-                        v-model="releaseId"
-                        class="max-w-80 rounded-md border border-default bg-default px-2 py-1 text-sm text-default"
-                    >
-                        <option value="">any release</option>
-                        <option
-                            v-for="entry in releases.data.value ?? []"
-                            :key="entry.id"
-                            :value="String(entry.id)"
-                        >
-                            {{ entry.rel_path }}
-                        </option>
-                    </select>
-                </label>
-                <button
-                    type="button"
-                    class="rounded-md border border-default px-3 py-1 text-xs font-medium"
-                    @click="reset"
-                >
+                <u-form-field label="Page size">
+                    <u-select v-model="limit" :items="limitItems" class="w-24" />
+                </u-form-field>
+                <u-form-field label="Release">
+                    <u-select v-model="releaseChoice" :items="releaseItems" class="max-w-80" />
+                </u-form-field>
+                <u-button color="neutral" variant="outline" size="sm" type="button" @click="reset">
                     Reset
-                </button>
+                </u-button>
             </div>
-            <fieldset class="flex flex-wrap gap-x-4 gap-y-1">
-                <legend class="mb-1 text-xs text-muted">Kinds</legend>
-                <label
-                    v-for="kind in EVENT_KINDS"
-                    :key="kind"
-                    class="flex items-center gap-1.5 text-xs"
-                >
-                    <input
-                        type="checkbox"
-                        class="size-3.5"
-                        :checked="kinds.includes(kind)"
-                        @change="toggleKind(kind)"
-                    >
-                    {{ kindLabel(kind) }}
-                </label>
-            </fieldset>
+            <u-form-field label="Kinds">
+                <u-checkbox-group
+                    v-model="kinds"
+                    :items="kindItems"
+                    orientation="horizontal"
+                    :ui="{ fieldset: 'flex flex-wrap gap-x-4 gap-y-1' }"
+                />
+            </u-form-field>
         </section>
 
         <p v-if="query.isPending.value" class="text-sm text-muted" role="status">
             Loading the activity…
         </p>
 
-        <div
+        <u-alert
+            color="error"
+            variant="subtle"
             v-else-if="query.error.value"
-            class="rounded-lg border border-error/40 bg-error/10 p-4 text-sm"
-        >
-            {{ errorMessage }}
-        </div>
+            :description="errorMessage"
+        />
 
         <template v-else>
             <p class="text-sm text-muted">
@@ -144,13 +129,13 @@
                         <summary class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                             <span class="text-xs text-muted">{{ formatInstant(event.at) }}</span>
                             <u-badge color="neutral" variant="subtle" :label="event.kind" />
-                            <router-link
+                            <u-link
                                 v-if="event.release_id !== undefined"
                                 :to="`/releases/${event.release_id}`"
                                 class="text-xs text-muted transition-colors hover:text-highlighted"
                             >
                                 release #{{ event.release_id }}
-                            </router-link>
+                            </u-link>
                             <span v-if="eventHeadline(event).length > 0" class="min-w-0 break-all">
                                 {{ eventHeadline(event) }}
                             </span>

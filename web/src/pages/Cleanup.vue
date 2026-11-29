@@ -1,5 +1,7 @@
 <script setup lang="ts">
+    import UAlert from '@nuxt/ui/components/Alert.vue';
     import UBadge from '@nuxt/ui/components/Badge.vue';
+    import UButton from '@nuxt/ui/components/Button.vue';
     import { useQuery, useQueryClient } from '@tanstack/vue-query';
     import { computed, ref } from 'vue';
     import { purgeTrashItem, restoreTrashItem, trashPaths } from '@/api/actions';
@@ -140,43 +142,37 @@
             Scanning the source roots…
         </p>
 
-        <div
+        <u-alert
+            color="error"
+            variant="subtle"
             v-else-if="cleanup.error.value"
-            class="rounded-lg border border-error/40 bg-error/10 p-4 text-sm"
-        >
-            {{ errorMessage }}
-        </div>
+            :description="errorMessage"
+        />
 
         <template v-else>
             <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Cleanup">
-                <button
+                <u-button
+                    color="neutral"
+                    variant="ghost"
+                    size="sm"
                     type="button"
                     role="tab"
                     :aria-selected="tab === 'folders'"
-                    class="rounded-md border px-3 py-1.5 text-sm"
-                    :class="
-                        tab === 'folders'
-                            ? 'border-default bg-elevated font-medium'
-                            : 'border-transparent text-muted'
-                    "
                     @click="tab = 'folders'"
                 >
                     Folders ({{ rows.length }})
-                </button>
-                <button
+                </u-button>
+                <u-button
+                    color="neutral"
+                    variant="ghost"
+                    size="sm"
                     type="button"
                     role="tab"
                     :aria-selected="tab === 'trash'"
-                    class="rounded-md border px-3 py-1.5 text-sm"
-                    :class="
-                        tab === 'trash'
-                            ? 'border-default bg-elevated font-medium'
-                            : 'border-transparent text-muted'
-                    "
                     @click="tab = 'trash'"
                 >
                     Trash ({{ trashItems.length }})
-                </button>
+                </u-button>
             </div>
 
             <p v-if="error" class="rounded-lg border border-error/40 bg-error/10 p-3 text-sm">
@@ -240,14 +236,16 @@
                             {{ summary.size }}.
                         </p>
                         <p v-if="!confirming" class="mt-2">
-                            <button
+                            <u-button
+                                color="neutral"
+                                variant="solid"
+                                size="sm"
                                 type="button"
-                                class="rounded-md bg-inverted px-3 py-1.5 text-xs font-medium text-inverted disabled:opacity-50"
                                 :disabled="!canTrash(enabled, chosen) || busy !== undefined"
                                 @click="confirming = true"
                             >
                                 Move {{ summary.count }} to the trash…
-                            </button>
+                            </u-button>
                         </p>
                         <div v-else class="mt-2 flex flex-col gap-2">
                             <p class="text-sm">
@@ -264,22 +262,26 @@
                                 separate step.
                             </p>
                             <div class="flex flex-wrap items-center gap-2">
-                                <button
+                                <u-button
+                                    color="neutral"
+                                    variant="solid"
+                                    size="sm"
                                     type="button"
-                                    class="rounded-md bg-inverted px-3 py-1.5 text-xs font-medium text-inverted disabled:opacity-50"
                                     :disabled="busy !== undefined"
                                     @click="runTrash"
                                 >
                                     {{ busy === 'trash' ? 'Moving…' : 'Move to trash' }}
-                                </button>
-                                <button
+                                </u-button>
+                                <u-button
+                                    color="neutral"
+                                    variant="outline"
+                                    size="sm"
                                     type="button"
-                                    class="rounded-md border border-default px-3 py-1.5 text-xs font-medium disabled:opacity-50"
                                     :disabled="busy !== undefined"
                                     @click="confirming = false"
                                 >
                                     Cancel
-                                </button>
+                                </u-button>
                             </div>
                         </div>
                     </section>
@@ -321,17 +323,21 @@
                                 variant="subtle"
                                 :label="reasonLabel(item.reason)"
                             />
-                            <button
+                            <u-button
+                                color="neutral"
+                                variant="outline"
+                                size="sm"
                                 type="button"
-                                class="rounded-md border border-default px-3 py-1 text-xs font-medium disabled:opacity-50"
                                 :disabled="busy !== undefined || !enabled"
                                 @click="restore(item.id)"
                             >
                                 {{ busy === `restore-${item.id}` ? 'Restoring…' : 'Restore' }}
-                            </button>
-                            <button
+                            </u-button>
+                            <u-button
+                                color="error"
+                                variant="outline"
+                                size="sm"
                                 type="button"
-                                class="rounded-md border border-error/50 px-3 py-1 text-xs font-medium text-error disabled:opacity-50"
                                 :disabled="busy !== undefined || !enabled"
                                 @click="remove(item.id)"
                             >
@@ -342,15 +348,17 @@
                                           ? 'Confirm delete'
                                           : 'Delete now'
                                 }}
-                            </button>
-                            <button
+                            </u-button>
+                            <u-button
+                                color="neutral"
+                                variant="ghost"
+                                size="sm"
                                 v-if="deleting === item.id"
                                 type="button"
-                                class="text-xs text-muted"
                                 @click="deleting = undefined"
                             >
                                 Cancel
-                            </button>
+                            </u-button>
                         </li>
                     </ul>
                 </section>

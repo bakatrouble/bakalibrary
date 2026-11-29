@@ -1,4 +1,6 @@
 <script setup lang="ts">
+    import UAlert from '@nuxt/ui/components/Alert.vue';
+    import UButton from '@nuxt/ui/components/Button.vue';
     import { useQuery } from '@tanstack/vue-query';
     import { computed, ref } from 'vue';
     import { reviewQuery } from '@/api/queries';
@@ -34,9 +36,7 @@
 
         <p v-if="isPending" class="text-sm text-muted" role="status">Loading the queue…</p>
 
-        <div v-else-if="error" class="rounded-lg border border-error/40 bg-error/10 p-4 text-sm">
-            {{ errorMessage }}
-        </div>
+        <u-alert color="error" variant="subtle" v-else-if="error" :description="errorMessage" />
 
         <p
             v-else-if="items.length === 0"
@@ -47,16 +47,18 @@
 
         <div v-else class="grid items-start gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
             <nav aria-label="Releases to review" class="flex flex-col gap-1">
-                <button
+                <u-button
+                    color="neutral"
+                    variant="ghost"
+                    size="sm"
                     v-for="item in items"
                     :key="item.release.id"
                     type="button"
                     :aria-current="item.release.id === selected?.release.id ? 'true' : undefined"
-                    class="rounded-md px-3 py-2 text-left text-sm break-all hover:bg-elevated aria-current:bg-elevated aria-current:font-medium"
                     @click="picked = item.release.id"
                 >
                     {{ item.release.rel_path }}
-                </button>
+                </u-button>
             </nav>
 
             <review-card v-if="selected" :key="selected.release.id" :item="selected" />

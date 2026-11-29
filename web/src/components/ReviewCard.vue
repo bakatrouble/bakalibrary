@@ -1,4 +1,5 @@
 <script setup lang="ts">
+    import UButton from '@nuxt/ui/components/Button.vue';
     import { useQuery, useQueryClient } from '@tanstack/vue-query';
     import { computed, ref } from 'vue';
     import { acceptCandidate, saveOverrides } from '@/api/actions';
@@ -256,22 +257,26 @@
                 </section>
 
                 <div class="flex flex-wrap gap-2">
-                    <button
+                    <u-button
+                        color="neutral"
+                        variant="outline"
+                        size="sm"
                         type="button"
-                        class="rounded-md border border-default px-3 py-1.5 text-xs font-medium disabled:opacity-50"
                         :disabled="busy"
                         @click="saveFields"
                     >
                         Save kind, season and offset
-                    </button>
-                    <button
+                    </u-button>
+                    <u-button
+                        color="error"
+                        variant="outline"
+                        size="sm"
                         type="button"
-                        class="rounded-md border border-error/50 px-3 py-1.5 text-xs font-medium text-error disabled:opacity-50"
                         :disabled="busy"
                         @click="ignore"
                     >
                         Ignore release
-                    </button>
+                    </u-button>
                 </div>
 
                 <p v-if="error" class="text-xs text-error" role="alert">{{ error }}</p>

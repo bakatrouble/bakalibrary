@@ -1,5 +1,8 @@
 <script setup lang="ts">
+    import UAlert from '@nuxt/ui/components/Alert.vue';
     import UBadge from '@nuxt/ui/components/Badge.vue';
+    import UCard from '@nuxt/ui/components/Card.vue';
+    import ULink from '@nuxt/ui/components/Link.vue';
     import { useQuery } from '@tanstack/vue-query';
     import { computed } from 'vue';
     import { statsQuery } from '@/api/queries';
@@ -61,27 +64,18 @@
 
         <p v-if="isPending" class="text-sm text-muted" role="status">Loading the dashboard…</p>
 
-        <div v-else-if="error" class="rounded-lg border border-error/40 bg-error/10 p-4 text-sm">
-            {{ errorMessage }}
-        </div>
+        <u-alert color="error" variant="subtle" v-else-if="error" :description="errorMessage" />
 
         <template v-else-if="data">
             <section aria-label="Counters" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <div
-                    v-for="counter in counters"
-                    :key="counter.label"
-                    class="rounded-lg border border-default bg-elevated p-4"
-                >
+                <u-card v-for="counter in counters" :key="counter.label">
                     <p class="text-xs tracking-wide text-muted uppercase">{{ counter.label }}</p>
                     <p class="mt-1 text-2xl font-semibold">{{ counter.value }}</p>
-                </div>
+                </u-card>
             </section>
 
             <div class="grid gap-4 lg:grid-cols-2">
-                <section
-                    aria-label="Releases by state"
-                    class="rounded-lg border border-default bg-elevated p-4"
-                >
+                <u-card aria-label="Releases by state">
                     <h2 class="text-sm font-medium">Releases by state</h2>
                     <ul class="mt-2 flex flex-col gap-1 text-sm">
                         <li
@@ -89,21 +83,18 @@
                             :key="state.state"
                             class="flex items-baseline justify-between gap-2"
                         >
-                            <router-link
+                            <u-link
                                 :to="{ path: '/releases', query: { state: state.state } }"
                                 class="text-muted transition-colors hover:text-highlighted"
                             >
                                 {{ state.state }}
-                            </router-link>
+                            </u-link>
                             <span class="font-medium">{{ state.count }}</span>
                         </li>
                     </ul>
-                </section>
+                </u-card>
 
-                <section
-                    aria-label="Watcher health"
-                    class="rounded-lg border border-default bg-elevated p-4"
-                >
+                <u-card aria-label="Watcher health">
                     <h2 class="text-sm font-medium">Watcher</h2>
                     <dl class="mt-2 flex flex-col gap-1 text-sm">
                         <div
@@ -117,21 +108,18 @@
                     </dl>
                     <p class="mt-3 text-xs text-muted">
                         Orphans, conflicts and duplicate releases live on the
-                        <router-link
+                        <u-link
                             to="/problems"
                             class="text-highlighted transition-colors hover:text-muted"
                         >
                             Problems
-                        </router-link>
+                        </u-link>
                         page, which runs the linking pass.
                     </p>
-                </section>
+                </u-card>
             </div>
 
-            <section
-                aria-label="Provider budgets"
-                class="rounded-lg border border-default bg-elevated p-4"
-            >
+            <u-card aria-label="Provider budgets">
                 <h2 class="text-sm font-medium">Provider budgets</h2>
                 <p v-if="data.budgets.length === 0" class="mt-2 text-sm text-muted">
                     No provider is configured.
@@ -142,20 +130,17 @@
                         {{ budget.limit_per_minute ?? 'not paced' }}
                     </li>
                 </ul>
-            </section>
+            </u-card>
 
-            <section
-                aria-label="Latest activity"
-                class="rounded-lg border border-default bg-elevated p-4"
-            >
+            <u-card aria-label="Latest activity">
                 <div class="flex items-baseline justify-between gap-2">
                     <h2 class="text-sm font-medium">Latest activity</h2>
-                    <router-link
+                    <u-link
                         to="/activity"
                         class="text-xs text-muted transition-colors hover:text-highlighted"
                     >
                         Full log
-                    </router-link>
+                    </u-link>
                 </div>
                 <p v-if="recentEvents.length === 0" class="mt-2 text-sm text-muted">
                     Nothing has happened yet.
@@ -168,18 +153,18 @@
                     >
                         <span class="flex min-w-0 items-baseline gap-2">
                             <u-badge color="neutral" variant="subtle" :label="event.kind" />
-                            <router-link
+                            <u-link
                                 v-if="event.release_id !== undefined"
                                 :to="`/releases/${event.release_id}`"
                                 class="text-muted transition-colors hover:text-highlighted"
                             >
                                 release #{{ event.release_id }}
-                            </router-link>
+                            </u-link>
                         </span>
                         <span class="text-xs text-muted">{{ formatInstant(event.at) }}</span>
                     </li>
                 </ul>
-            </section>
+            </u-card>
         </template>
     </div>
 </template>

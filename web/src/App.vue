@@ -1,6 +1,7 @@
 <script setup lang="ts">
     import UApp from '@nuxt/ui/components/App.vue';
     import UBadge from '@nuxt/ui/components/Badge.vue';
+    import ULink from '@nuxt/ui/components/Link.vue';
     import { useQuery } from '@tanstack/vue-query';
     import { computed } from 'vue';
     import { reviewQuery } from '@/api/queries';
@@ -45,12 +46,12 @@
                     class="mx-auto flex min-h-12 max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-1.5"
                 >
                     <div class="flex items-center gap-4 text-sm">
-                        <router-link to="/" class="flex items-center gap-2 font-semibold">
+                        <u-link to="/" class="flex items-center gap-2 font-semibold">
                             <img src="/favicon.svg" alt="" width="24" height="24" class="size-6">
                             bakalibrary
-                        </router-link>
+                        </u-link>
                         <nav aria-label="Main" class="flex flex-wrap items-center gap-x-3 gap-y-1">
-                            <router-link
+                            <u-link
                                 to="/review"
                                 class="inline-flex items-center gap-1.5 transition-colors hover:text-highlighted"
                                 :class="
@@ -65,63 +66,63 @@
                                     variant="solid"
                                     :label="String(pendingReview)"
                                 />
-                            </router-link>
-                            <router-link
+                            </u-link>
+                            <u-link
                                 to="/releases"
                                 class="text-muted transition-colors hover:text-highlighted"
                                 active-class="text-highlighted"
                             >
                                 Releases
-                            </router-link>
-                            <router-link
+                            </u-link>
+                            <u-link
                                 to="/library"
                                 class="text-muted transition-colors hover:text-highlighted"
                                 active-class="text-highlighted"
                             >
                                 Library
-                            </router-link>
-                            <router-link
+                            </u-link>
+                            <u-link
                                 to="/grid"
                                 class="text-muted transition-colors hover:text-highlighted"
                                 active-class="text-highlighted"
                             >
                                 Grid
-                            </router-link>
-                            <router-link
+                            </u-link>
+                            <u-link
                                 to="/plan"
                                 class="text-muted transition-colors hover:text-highlighted"
                                 active-class="text-highlighted"
                             >
                                 Output
-                            </router-link>
-                            <router-link
+                            </u-link>
+                            <u-link
                                 to="/problems"
                                 class="text-muted transition-colors hover:text-highlighted"
                                 active-class="text-highlighted"
                             >
                                 Problems
-                            </router-link>
-                            <router-link
+                            </u-link>
+                            <u-link
                                 to="/cleanup"
                                 class="text-muted transition-colors hover:text-highlighted"
                                 active-class="text-highlighted"
                             >
                                 Cleanup
-                            </router-link>
-                            <router-link
+                            </u-link>
+                            <u-link
                                 to="/activity"
                                 class="text-muted transition-colors hover:text-highlighted"
                                 active-class="text-highlighted"
                             >
                                 Activity
-                            </router-link>
-                            <router-link
+                            </u-link>
+                            <u-link
                                 to="/settings"
                                 class="text-muted transition-colors hover:text-highlighted"
                                 active-class="text-highlighted"
                             >
                                 Settings
-                            </router-link>
+                            </u-link>
                         </nav>
                     </div>
                     <div class="flex items-center gap-4 text-sm">
@@ -138,14 +139,6 @@
             <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
                 <router-view />
             </main>
-            <footer class="border-t border-default">
-                <div
-                    class="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs text-muted"
-                >
-                    <p>Build a Jellyfin library from torrent folders.</p>
-                    <p>Events arrive over /api/events.</p>
-                </div>
-            </footer>
         </div>
     </u-app>
 </template>

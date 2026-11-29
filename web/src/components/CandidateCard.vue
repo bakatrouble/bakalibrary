@@ -1,5 +1,6 @@
 <script setup lang="ts">
     import UBadge from '@nuxt/ui/components/Badge.vue';
+    import UButton from '@nuxt/ui/components/Button.vue';
     import { computed } from 'vue';
     import {
         candidateFacts,
@@ -81,14 +82,16 @@
                 <span class="sr-only">Open {{ provider }} page</span>
             </a>
             <u-badge v-else variant="subtle" color="neutral" :label="provider" />
-            <button
+            <u-button
+                color="neutral"
+                variant="solid"
+                size="sm"
                 type="button"
-                class="rounded-md bg-inverted px-2.5 py-1 text-xs font-medium text-inverted disabled:opacity-50"
                 :disabled="props.busy"
                 @click="emit('accept', props.index)"
             >
                 Accept
-            </button>
+            </u-button>
         </footer>
     </article>
 </template>

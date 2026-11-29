@@ -1,4 +1,7 @@
 <script setup lang="ts">
+    import UAlert from '@nuxt/ui/components/Alert.vue';
+    import UButton from '@nuxt/ui/components/Button.vue';
+    import UCard from '@nuxt/ui/components/Card.vue';
     import { useQuery, useQueryClient } from '@tanstack/vue-query';
     import { computed, ref, watch } from 'vue';
     import { rematchReleases, saveOverrides } from '@/api/actions';
@@ -198,18 +201,18 @@
             Loading the release…
         </p>
 
-        <div
+        <u-alert
+            color="error"
+            variant="subtle"
             v-else-if="detail.error.value"
-            class="rounded-lg border border-error/40 bg-error/10 p-4 text-sm"
-        >
-            {{ errorMessage }}
-        </div>
+            :description="errorMessage"
+        />
 
         <template v-else-if="release">
             <p v-if="error" class="text-xs text-error" role="alert">{{ error }}</p>
             <p v-else-if="notice" class="text-xs text-muted">{{ notice }}</p>
 
-            <section class="rounded-lg border border-default bg-elevated p-4">
+            <u-card>
                 <h2 class="text-sm font-medium">Parsed release</h2>
                 <ul class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted">
                     <li v-if="titles.length > 0">
@@ -257,25 +260,28 @@
                         {{ release.match.episode_offset }}
                     </li>
                 </ul>
-            </section>
+            </u-card>
 
-            <section class="rounded-lg border border-default bg-elevated p-4">
+            <u-card>
                 <h2 class="text-sm font-medium">Match</h2>
                 <p class="mt-1 text-xs text-muted">
                     Clears the stored match and runs the matcher again. An override on this release
                     still wins.
                 </p>
-                <button
+                <u-button
+                    color="neutral"
+                    variant="outline"
+                    size="sm"
+                    class="mt-3"
                     type="button"
-                    class="mt-3 rounded-md border border-default px-3 py-1.5 text-xs font-medium disabled:opacity-50"
                     :disabled="rematching || busy"
                     @click="rematchThis"
                 >
                     {{ rematching ? 'Matching…' : 'Clear and match again' }}
-                </button>
-            </section>
+                </u-button>
+            </u-card>
 
-            <section class="rounded-lg border border-default bg-elevated p-4">
+            <u-card>
                 <h2 class="text-sm font-medium">Override fields</h2>
                 <div class="mt-3 grid gap-3 sm:grid-cols-3">
                     <label class="flex flex-col gap-1 text-xs text-muted">
@@ -309,15 +315,18 @@
                         >
                     </label>
                 </div>
-                <button
+                <u-button
+                    color="neutral"
+                    variant="solid"
+                    size="sm"
+                    class="mt-3"
                     type="button"
-                    class="mt-3 rounded-md bg-inverted px-3 py-1.5 text-xs font-medium text-inverted disabled:opacity-50"
                     :disabled="busy"
                     @click="saveFields"
                 >
                     Save fields
-                </button>
-            </section>
+                </u-button>
+            </u-card>
 
             <episode-map-view :files="files" :parsed="parsed" :offset="mapOffset" />
 
