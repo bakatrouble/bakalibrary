@@ -1,0 +1,84 @@
+# Example configuration. Copy it to config.toml and edit the paths.
+#
+#   cp config.example.toml config.toml
+#
+# Every key is shown with its built-in default, so deleting a line gives the
+# same result. Secrets never go in this file: set BAKALIBRARY__TMDB_TOKEN and
+# the other BAKALIBRARY__* secrets in the environment (see the README).
+#
+# The paths below are the container paths used by the Docker image. For a run
+# from source, point `output`, `state_dir` and the sources at real folders.
+
+# The generated Jellyfin tree: symlinks, NFO files and artwork.
+output = "/data/media/.library"
+
+# SQLite database, HTTP cache and the anime-lists copy.
+state_dir = "/var/lib/bakalibrary"
+
+# Web UI and API address.
+listen = "0.0.0.0:8790"
+
+# Seconds a folder must stay unchanged before it is read.
+settle_secs = 60
+
+# Hours between full rescans, in addition to the inotify events.
+rescan_hours = 6
+
+# Source roots to watch. Each one is a folder whose top-level entries are
+# releases.
+[[source]]
+path = "/data/media/anime"
+kind = "anime"          # always AniList
+
+[[source]]
+path = "/data/media/movies"
+kind = "auto"           # the parsed name decides the kind
+default = "movie"       # fallback for names that do not decide: movie or show
+
+# Video-less folder cleanup. Off by default. When enabled, the source tree
+# must be writable and the trash folder must be on the same mount.
+[cleanup]
+enabled = false
+trash_dir = "/data/media/.bakalibrary-trash"
+min_age_hours = 24      # how long a release must be quiet before it is offered
+purge_after_days = 30   # how long a trashed folder is kept
+
+# Outbound HTTP for AniList, TMDB, Jellyfin and Trakt.
+[http]
+# proxy = "http://proxy.example.com:3128"
+no_proxy = ["localhost", "127.0.0.1", "::1"]
+connect_timeout_secs = 10
+timeout_secs = 30
+retries = 2
+# user_agent defaults to "bakalibrary/<version>".
+
+# Per-provider proxy. `proxy = "none"` connects directly.
+# [http.tmdb]
+# proxy = "none"
+
+# Jellyfin fallback fonts, copied from the referenced subtitles.
+[fonts]
+only_referenced = true  # copy only the fonts an output subtitle uses
+
+# Matching thresholds.
+[matching]
+auto_threshold = 0.85   # score a candidate needs to be accepted without review
+margin = 0.08           # lead it needs over the runner-up
+
+# Output naming.
+[naming]
+anime_title = "romaji"          # romaji, english or native
+anime_alt_title = "english"     # english or native, in <originaltitle>
+tmdb_title = "original"         # original or english
+metadata_language = "en-US"     # plots, episode titles and taglines
+release_rank = ["bdrip", "web-dl", "webrip", "hdtv", "dvdrip"]
+default_sub_langs = ["rus", "eng"]
+
+# Logging. `tracing` filter syntax, for example "info" or "bakalibrary=debug".
+[telemetry]
+log_filter = "info"
+
+# The app has no login. The reverse proxy sets this header after it checks the
+# user, and the UI shows that user.
+[web]
+user_header = "x-auth-request-user"

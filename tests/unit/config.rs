@@ -543,3 +543,68 @@ proxy = "http://user:secret@anilist.example:3128"
     );
     assert!(view.get("tmdb_token").is_none());
 }
+
+fn load_example() -> Config {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("config.example.toml");
+    config::load_with(Some(&path), |_| None).unwrap().config
+}
+
+#[test]
+fn the_example_config_sets_the_paths_and_timings() {
+    let config = load_example();
+    let defaults = Config::default();
+
+    assert_eq!(config.output, defaults.output);
+    assert_eq!(config.state_dir, defaults.state_dir);
+    assert_eq!(config.listen, defaults.listen);
+    assert_eq!(config.settle_secs, defaults.settle_secs);
+    assert_eq!(config.rescan_hours, defaults.rescan_hours);
+}
+
+#[test]
+fn the_example_config_sets_cleanup_and_sources() {
+    let config = load_example();
+    let defaults = Config::default();
+
+    assert_eq!(config.cleanup.enabled, defaults.cleanup.enabled);
+    assert_eq!(config.cleanup.trash_dir, defaults.cleanup.trash_dir);
+    assert_eq!(config.cleanup.min_age_hours, defaults.cleanup.min_age_hours);
+    assert_eq!(
+        config.cleanup.purge_after_days,
+        defaults.cleanup.purge_after_days
+    );
+    assert_eq!(config.source.len(), 2);
+    assert_eq!(config.source[0].kind, SourceKind::Anime);
+}
+
+#[test]
+fn the_example_config_matches_the_http_and_matching_defaults() {
+    let config = load_example();
+    let defaults = Config::default();
+
+    assert_eq!(config.http.no_proxy, defaults.http.no_proxy);
+    assert_eq!(config.http.retries, defaults.http.retries);
+    assert_eq!(
+        config.matching.auto_threshold,
+        defaults.matching.auto_threshold
+    );
+    assert_eq!(config.matching.margin, defaults.matching.margin);
+}
+
+#[test]
+fn the_example_config_matches_the_naming_web_and_log_defaults() {
+    let config = load_example();
+    let defaults = Config::default();
+
+    assert_eq!(
+        config.naming.metadata_language,
+        defaults.naming.metadata_language
+    );
+    assert_eq!(config.naming.release_rank, defaults.naming.release_rank);
+    assert_eq!(
+        config.naming.default_sub_langs,
+        defaults.naming.default_sub_langs
+    );
+    assert_eq!(config.web.user_header, defaults.web.user_header);
+    assert_eq!(config.telemetry.log_filter, defaults.telemetry.log_filter);
+}

@@ -102,8 +102,9 @@ proxy = "http://proxy.example.com:3128"   # optional
 no_proxy = ["localhost", ".internal.example"]
 ```
 
-`src/config/mod.rs` and `src/config/env.rs` list every key and environment
-name. Check the `kind` and `default` values against `src/config/source.rs`.
+`config.example.toml` at the repository root lists every key with its default.
+Copy it to `config.toml` and edit the paths. `src/config/mod.rs` and
+`src/config/env.rs` have the same keys and the environment names. Check the `kind` and `default` values against `src/config/source.rs`.
 
 Secrets come only from the environment, never from the TOML file:
 
