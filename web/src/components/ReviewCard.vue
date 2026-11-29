@@ -45,6 +45,8 @@
     const seasonInput = ref(season === undefined ? '' : String(season));
     const offsetInput = ref(String(existing.value.offset ?? match.value?.episode_offset ?? 0));
     const busy = ref(false);
+    // The episode map renders only once its section is opened.
+    const mapOpen = ref(false);
     const error = ref<string | undefined>();
     const notice = ref<string | undefined>();
 
@@ -151,7 +153,7 @@
             <state-badge :state="release.state" />
         </header>
 
-        <div class="mt-4 grid gap-6 lg:grid-cols-2">
+        <div class="mt-4 flex flex-col gap-6">
             <div class="flex min-w-0 flex-col gap-4">
                 <section aria-label="Parsed release">
                     <h3 class="text-sm font-medium">Parsed release</h3>
@@ -177,7 +179,19 @@
                     </ul>
                 </section>
 
-                <episode-map-view :files="files" :parsed="parsed" :offset="manualOffset ?? 0" />
+                <details
+                    class="rounded-md border border-default bg-default p-3"
+                    @toggle="mapOpen = ($event.currentTarget as HTMLDetailsElement).open"
+                >
+                    <summary class="cursor-pointer text-sm font-medium">Episode map</summary>
+                    <episode-map-view
+                        v-if="mapOpen"
+                        class="mt-3"
+                        :files="files"
+                        :parsed="parsed"
+                        :offset="manualOffset ?? 0"
+                    />
+                </details>
             </div>
 
             <div class="flex min-w-0 flex-col gap-4">
