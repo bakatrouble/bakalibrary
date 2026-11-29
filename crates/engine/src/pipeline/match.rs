@@ -48,7 +48,10 @@ pub(crate) fn route(kind_hint: &str, parsed: &ParsedRelease) -> Route {
     if kind_hint.eq_ignore_ascii_case("anime") {
         return Route::Anime;
     }
-    let episodic = parsed.episodes.is_some() || parsed.kind == Some(KindHint::Episode);
+    // An episode range that ends at 0 is the dotted-version misread, not an
+    // episode (see the parser's kind rules).
+    let numbered = parsed.episodes.is_some_and(|range| range.last.whole > 0);
+    let episodic = numbered || parsed.kind == Some(KindHint::Episode);
     Route::Tmdb(if episodic {
         MediaKind::Show
     } else {
