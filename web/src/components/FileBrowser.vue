@@ -137,45 +137,45 @@
                 </div>
                 <div
                     v-else-if="row.file"
-                    class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm"
+                    class="flex min-w-0 flex-col gap-0.5 text-sm"
                     :style="{ paddingLeft: `${row.depth * 1.25}rem` }"
                 >
-                    <span class="min-w-0 break-all">{{ row.name }}</span>
-                    <span class="rounded bg-default px-1.5 py-0.5 text-[10px] text-muted uppercase">
-                        {{ row.file.role }}
-                    </span>
-                    <span v-if="parsedLabel(row.file)" class="text-xs text-muted">
-                        {{ parsedLabel(row.file) }}
-                    </span>
-                    <span v-if="row.file.sidecar_name" class="font-mono text-xs text-muted">
-                        {{ row.file.sidecar_name }}
-                    </span>
-                    <span v-if="isSidecar(row.file)" class="text-xs text-muted">
+                    <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                        <span class="min-w-0 flex-1 break-all">{{ row.name }}</span>
+                        <span
+                            class="rounded bg-default px-1.5 py-0.5 text-[10px] text-muted uppercase"
+                        >
+                            {{ row.file.role }}
+                        </span>
+                        <span v-if="parsedLabel(row.file)" class="text-xs text-muted">
+                            {{ parsedLabel(row.file) }}
+                        </span>
+                        <template v-if="isVideo(row.file)">
+                            <label class="ml-auto flex items-center gap-1 text-xs text-muted">
+                                key
+                                <input
+                                    :value="keyValue(row.file)"
+                                    type="text"
+                                    placeholder="s01e02"
+                                    class="w-24 rounded border border-default bg-default px-1.5 py-0.5 font-mono text-xs text-default"
+                                    :disabled="props.busy"
+                                    @input="onKeyInput(row.file, $event)"
+                                >
+                            </label>
+                            <button
+                                type="button"
+                                class="rounded border border-default px-2 py-0.5 text-xs disabled:opacity-50"
+                                :disabled="props.busy"
+                                @click="emit('key-save', row.file.rel_path)"
+                            >
+                                Save key
+                            </button>
+                        </template>
+                    </div>
+                    <p v-if="isSidecar(row.file)" class="text-xs break-all text-muted">
                         → {{ sidecarTarget(row.file) }}
                         <span v-if="sidecarOverridden(row.file)">(override)</span>
-                    </span>
-
-                    <template v-if="isVideo(row.file)">
-                        <label class="ml-auto flex items-center gap-1 text-xs text-muted">
-                            key
-                            <input
-                                :value="keyValue(row.file)"
-                                type="text"
-                                placeholder="s01e02"
-                                class="w-24 rounded border border-default bg-default px-1.5 py-0.5 font-mono text-xs text-default"
-                                :disabled="props.busy"
-                                @input="onKeyInput(row.file, $event)"
-                            >
-                        </label>
-                        <button
-                            type="button"
-                            class="rounded border border-default px-2 py-0.5 text-xs disabled:opacity-50"
-                            :disabled="props.busy"
-                            @click="emit('key-save', row.file.rel_path)"
-                        >
-                            Save key
-                        </button>
-                    </template>
+                    </p>
                 </div>
             </li>
         </ul>
