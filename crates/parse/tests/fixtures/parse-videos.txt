@@ -14,9 +14,9 @@ Anime/City The Animation/[Erai-raws] City the Animation - 11 [1080p AMZN WEB-DL 
 Anime/City The Animation/[Erai-raws] City the Animation - 12 [1080p AMZN WEB-DL AVC EAC3].mkv	City the Animation	-	12	episode
 Anime/City The Animation/[Erai-raws] City the Animation - 13 [1080p AMZN WEB-DL AVC EAC3].mkv	City the Animation	-	13	episode
 Anime/Demon.Slayer.Kimetsu.No.Yaiba.Infinity.Castle.1080p.CR-ToonsHub.mkv	Demon Slayer Kimetsu No Yaiba Infinity Castle	-	-	movie
-Anime/Gekijouban Tensei Shitara Slime Datta Ken Guren no Kizuna Hen (BDRip 1920x1080 x264 FLAC).mkv	Gekijouban Tensei Shitara Slime Datta Ken Guren no Kizuna Hen	-	-	movie
-Anime/Gekijouban Youjo Senki [BDRip] [1080p]/[Seicher-Raws] Gekijouban Youjo Senki [BDRip 1920x1080 x264 FLAC].mkv	Gekijouban Youjo Senki	-	-	movie
-Anime/Gekijouban_Danmachi_-_Orion_no_Ya_[AniLibria]_[WEBRip_1080p].mkv	Gekijouban Danmachi - Orion no Ya	-	-	movie
+Anime/Gekijouban Tensei Shitara Slime Datta Ken Guren no Kizuna Hen (BDRip 1920x1080 x264 FLAC).mkv	Tensei Shitara Slime Datta Ken Guren no Kizuna Hen	-	-	movie
+Anime/Gekijouban Youjo Senki [BDRip] [1080p]/[Seicher-Raws] Gekijouban Youjo Senki [BDRip 1920x1080 x264 FLAC].mkv	Youjo Senki	-	-	movie
+Anime/Gekijouban_Danmachi_-_Orion_no_Ya_[AniLibria]_[WEBRip_1080p].mkv	Danmachi - Orion no Ya	-	-	movie
 Anime/Girls Band Cry [WEBrip 1080p] [SobsPlease]/[SobsPlease] Girls Band Cry - 01 (1080p) [0351EB74].mkv	Girls Band Cry	-	1	episode
 Anime/Girls Band Cry [WEBrip 1080p] [SobsPlease]/[SobsPlease] Girls Band Cry - 02 (1080p) [2852D82C].mkv	Girls Band Cry	-	2	episode
 Anime/Girls Band Cry [WEBrip 1080p] [SobsPlease]/[SobsPlease] Girls Band Cry - 03 (1080p) [7947D382].mkv	Girls Band Cry	-	3	episode
@@ -30,7 +30,7 @@ Anime/Girls Band Cry [WEBrip 1080p] [SobsPlease]/[SobsPlease] Girls Band Cry - 1
 Anime/Girls Band Cry [WEBrip 1080p] [SobsPlease]/[SobsPlease] Girls Band Cry - 11 (1080p) [B82749BC].mkv	Girls Band Cry	-	11	episode
 Anime/Girls Band Cry [WEBrip 1080p] [SobsPlease]/[SobsPlease] Girls Band Cry - 12 (1080p) [99B3C80A].mkv	Girls Band Cry	-	12	episode
 Anime/Girls Band Cry [WEBrip 1080p] [SobsPlease]/[SobsPlease] Girls Band Cry - 13 (1080p) [CE9CCE44].mkv	Girls Band Cry	-	13	episode
-Anime/Gotoubun no Hanayome Movie.mkv	Gotoubun no Hanayome Movie	-	-	movie
+Anime/Gotoubun no Hanayome Movie.mkv	Gotoubun no Hanayome	-	-	movie
 Anime/Isle.of.Dogs.2018.1080p.BluRay.Bionics.mkv	Isle of Dogs	-	-	movie
 Anime/Kaze.no.Tani.no.Naushika.1984.1080p_HEVCCLUB.mkv	Kaze no Tani no Naushika	-	-	movie
 Anime/New Panty and Stocking with Garterbelt/New Panty and Stocking with Garterbelt - 01 [1080p].mkv	New Panty and Stocking with Garterbelt	-	1	episode
@@ -307,7 +307,7 @@ Anime/[VCB-Studio] Shoujo Kageki Revue Starlight [BDRip 1080p x265 FLAC]/[VCB-St
 Movies/28.Days.Later.2002.BDRip.1080p.OIV.mkv	28 Days Later	-	-	movie
 Movies/28.Weeks.Later.2007.1080p.BluRay.2xRus.Ukr.Eng.HDCLUB-SbR.mkv	28 Weeks Later	-	-	movie
 Movies/Adams.abler.2005.1080p.BluRay.3xRus.Dan.HDCLUB-SbR.mkv	Adams abler	-	-	movie
-Movies/Avatar.The Way of Water.Rip by SeRoGa00.mkv	Avatar.The Way of Water.Rip by SeRoGa00	-	-	movie
+Movies/Avatar.The Way of Water.Rip by SeRoGa00.mkv	Avatar The Way of Water	-	-	movie
 Movies/Borat.2.2020.1080p.WEB-DL.ExKinoRay.mkv	Borat 2	-	-	movie
 Movies/Borat.Cultural.Learnings.of.America.for.Make.Benefit.Glorious.Nation.of.Kazakhstan.2006.BluRay.1080p.x264.DTS.Rus-TiMELORDS.mkv	Borat Cultural Learnings of America for Make Benefit Glorious Nation of Kazakhstan	-	-	movie
 Movies/Evangelion.3.0+1.01.Thrice.Upon.a.Time.2021.1080p.AMZN.WEB-DL.DD+.5.1.H.264-RMB.mkv	Evangelion 3	-	0	episode

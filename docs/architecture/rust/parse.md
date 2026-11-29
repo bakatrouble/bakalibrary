@@ -17,6 +17,13 @@ folder. The release folder name is parsed separately with `parse_path`, because
 it often carries the only season word or a bilingual title.
 
 Every input is NFKC-normalised first; anitomy asks for composed input.
+
+After anitomy, `filename::clean_title` tidies the title it reported. It removes a
+standalone `Gekijouban` or `Movie` at either end and sets the kind to movie
+(the theatrical marker, unless the name has an episode number), turns dots
+between words of two letters or more into spaces, and removes a trailing
+`Rip` or `Rip by <group>` credit. Initials such as `S.H.I.E.L.D.` are left to
+anitomy.
 `parse_names` returns one `ParsedName` per input, in order; `parse_name` is the
 single-name form.
 

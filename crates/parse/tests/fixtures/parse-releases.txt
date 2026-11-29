@@ -3,11 +3,11 @@ Anime/Blame! (Movie) [BDRip 1920x804 x264 FLAC]	-	-	movie	Blame!	blame
 Anime/Chou Kaguya-hime [WEB-DL 1080p]	-	2026	movie	Chou Kaguya-hime	chou kaguya hime
 Anime/City The Animation	-	-	episode	City The Animation	city the animation
 Anime/Demon.Slayer.Kimetsu.No.Yaiba.Infinity.Castle.1080p.CR-ToonsHub.mkv	-	-	movie	Demon Slayer Kimetsu No Yaiba Infinity Castle	demon slayer kimetsu no yaiba infinity castle
-Anime/Gekijouban Tensei Shitara Slime Datta Ken Guren no Kizuna Hen (BDRip 1920x1080 x264 FLAC).mkv	-	-	movie	Gekijouban Tensei Shitara Slime Datta Ken Guren no Kizuna Hen	gekijouban tensei shitara slime datta ken guren no kizuna hen
-Anime/Gekijouban Youjo Senki [BDRip] [1080p]	-	-	movie	Gekijouban Youjo Senki	gekijouban youjo senki
-Anime/Gekijouban_Danmachi_-_Orion_no_Ya_[AniLibria]_[WEBRip_1080p].mkv	-	-	movie	Gekijouban Danmachi - Orion no Ya	gekijouban danmachi orion no ya | gekijouban danmachi
+Anime/Gekijouban Tensei Shitara Slime Datta Ken Guren no Kizuna Hen (BDRip 1920x1080 x264 FLAC).mkv	-	-	movie	Tensei Shitara Slime Datta Ken Guren no Kizuna Hen	tensei shitara slime datta ken guren no kizuna hen
+Anime/Gekijouban Youjo Senki [BDRip] [1080p]	-	-	movie	Youjo Senki	youjo senki
+Anime/Gekijouban_Danmachi_-_Orion_no_Ya_[AniLibria]_[WEBRip_1080p].mkv	-	-	movie	Danmachi - Orion no Ya	danmachi orion no ya | danmachi
 Anime/Girls Band Cry [WEBrip 1080p] [SobsPlease]	-	-	episode	Girls Band Cry	girls band cry
-Anime/Gotoubun no Hanayome Movie.mkv	-	-	movie	Gotoubun no Hanayome Movie	gotoubun no hanayome movie
+Anime/Gotoubun no Hanayome Movie.mkv	-	-	movie	Gotoubun no Hanayome	gotoubun no hanayome
 Anime/Isle.of.Dogs.2018.1080p.BluRay.Bionics.mkv	-	2018	movie	Isle of Dogs	isle of dogs
 Anime/Kaze.no.Tani.no.Naushika.1984.1080p_HEVCCLUB.mkv	-	1984	movie	Kaze no Tani no Naushika	kaze no tani no naushika
 Anime/New Panty and Stocking with Garterbelt	-	-	episode	New Panty and Stocking with Garterbelt	new panty and stocking with garterbelt
@@ -38,7 +38,7 @@ Anime/[VCB-Studio] Shoujo Kageki Revue Starlight [BDRip 1080p x265 FLAC]	-	-	epi
 Movies/28.Days.Later.2002.BDRip.1080p.OIV.mkv	-	2002	movie	28 Days Later	28 days later
 Movies/28.Weeks.Later.2007.1080p.BluRay.2xRus.Ukr.Eng.HDCLUB-SbR.mkv	-	2007	movie	28 Weeks Later	28 weeks later
 Movies/Adams.abler.2005.1080p.BluRay.3xRus.Dan.HDCLUB-SbR.mkv	-	2005	movie	Adams abler	adams abler
-Movies/Avatar.The Way of Water.Rip by SeRoGa00.mkv	-	-	movie	Avatar.The Way of Water.Rip by SeRoGa00	avatar the way of water rip by seroga00
+Movies/Avatar.The Way of Water.Rip by SeRoGa00.mkv	-	-	movie	Avatar The Way of Water	avatar the way of water
 Movies/Borat.2.2020.1080p.WEB-DL.ExKinoRay.mkv	-	2020	movie	Borat 2	borat 2
 Movies/Borat.Cultural.Learnings.of.America.for.Make.Benefit.Glorious.Nation.of.Kazakhstan.2006.BluRay.1080p.x264.DTS.Rus-TiMELORDS.mkv	-	2006	movie	Borat Cultural Learnings of America for Make Benefit Glorious Nation of Kazakhstan	borat cultural learnings of america for make benefit glorious nation of kazakhstan
 Movies/Evangelion.3.0+1.01.Thrice.Upon.a.Time.2021.1080p.AMZN.WEB-DL.DD+.5.1.H.264-RMB.mkv	-	2021	episode	Evangelion 3	evangelion 3

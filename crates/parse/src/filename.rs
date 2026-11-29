@@ -71,12 +71,20 @@ fn from_elements(elements: &[Element], input: &str, siblings: &[&str]) -> Parsed
     if cleaned && let Some(value) = title.as_deref() {
         title = strip_episode_pair(value);
     }
+    let theatrical = title.as_deref().is_some_and(is_theatrical);
+    if let Some(value) = title.as_deref() {
+        title = clean_title(value);
+    }
     let year = first(elements, ElementKind::Year).and_then(|value| value.parse().ok());
     let release_version =
         first(elements, ElementKind::ReleaseVersion).and_then(|value| value.parse().ok());
     let release_group =
         first(elements, ElementKind::ReleaseGroup).map(|value| value.trim().to_owned());
-    let kind = kind_hint(media_type.as_deref(), episode, input, siblings);
+    let kind = if theatrical && episode.is_none() {
+        Some(KindHint::Movie)
+    } else {
+        kind_hint(media_type.as_deref(), episode, input, siblings)
+    };
     ParsedName {
         title: title.filter(|value| !value.is_empty()),
         episode_title: episode_title.filter(|value| !value.is_empty()),
@@ -155,6 +163,75 @@ fn double_episode(input: &str) -> Option<(u32, EpisodeNumber)> {
     let season = captures.get(1)?.as_str().parse().ok()?;
     let episode = captures.get(2)?.as_str().parse().ok()?;
     Some((season, episode))
+}
+
+/// A theatrical title: `Gekijouban` (the Japanese word for a feature film), or
+/// a standalone `Movie` at either end of the title.
+fn is_theatrical(title: &str) -> bool {
+    let words: Vec<&str> = title.split_whitespace().collect();
+    let marker =
+        |word: &&str| word.eq_ignore_ascii_case("gekijouban") || word.eq_ignore_ascii_case("movie");
+    words.first().is_some_and(marker) || words.last().is_some_and(marker)
+}
+
+/// Replace a dot between two words of two or more letters with a space:
+/// `Avatar.The` becomes `Avatar The`, while `S.H.I.E.L.D.` and `Mr. Robot` keep
+/// their dots.
+fn space_dotted_words(text: &str) -> String {
+    let characters: Vec<char> = text.chars().collect();
+    let letters_before = |index: usize| {
+        characters[..index]
+            .iter()
+            .rev()
+            .take_while(|character| character.is_ascii_alphabetic())
+            .count()
+    };
+    let letters_after = |index: usize| {
+        characters[index + 1..]
+            .iter()
+            .take_while(|character| character.is_ascii_alphabetic())
+            .count()
+    };
+    characters
+        .iter()
+        .enumerate()
+        .map(|(index, &character)| {
+            if character == '.' && letters_before(index) >= 2 && letters_after(index) >= 2 {
+                ' '
+            } else {
+                character
+            }
+        })
+        .collect()
+}
+
+/// The title as the library shows it: a `Gekijouban` or `Movie` marker at either
+/// end removed, dotted words spaced out (`Avatar.The Way` becomes `Avatar The Way`), and a trailing
+/// `Rip by <group>` credit removed. `None` when nothing is left.
+fn clean_title(title: &str) -> Option<String> {
+    static CREDIT: LazyLock<Regex> = LazyLock::new(|| {
+        #[allow(
+            clippy::expect_used,
+            reason = "the pattern is a literal, covered by the name tests"
+        )]
+        let regex = Regex::new(r"(?i)[\s._-]+rip(?:[\s._-]+by[\s._-]+[^\s._-]+)?$")
+            .expect("literal release-credit pattern compiles");
+        regex
+    });
+    let mut words: Vec<&str> = title.split_whitespace().collect();
+    let is_marker =
+        |word: &str| word.eq_ignore_ascii_case("gekijouban") || word.eq_ignore_ascii_case("movie");
+    if words.first().is_some_and(|word| is_marker(word)) {
+        words.remove(0);
+    }
+    if words.last().is_some_and(|word| is_marker(word)) {
+        words.pop();
+    }
+    let text = words.join(" ");
+    let text = space_dotted_words(&text);
+    let text = CREDIT.replace(&text, "");
+    let cleaned = text.split_whitespace().collect::<Vec<_>>().join(" ");
+    (!cleaned.is_empty()).then_some(cleaned)
 }
 
 /// Remove the `S03E23E24` run from a title anitomy left it in.

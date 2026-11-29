@@ -159,3 +159,26 @@ fn a_streaming_service_tag_does_not_hide_the_rip_format() {
     let service_only = parse_name("Demon.Slayer.S01E01.CR-ToonsHub.mkv");
     assert_eq!(service_only.source.as_deref(), Some("CR"));
 }
+
+#[test]
+fn a_rip_credit_and_dotted_words_leave_a_clean_title() {
+    let parsed = bakalibrary_parse::parse_name("Avatar.The Way of Water.Rip by SeRoGa00.mkv");
+    assert_eq!(parsed.title.as_deref(), Some("Avatar The Way of Water"));
+    assert_eq!(parsed.kind, Some(bakalibrary_parse::KindHint::Movie));
+}
+
+#[test]
+fn a_gekijouban_prefix_is_removed_and_marks_a_movie() {
+    let parsed = bakalibrary_parse::parse_name("Gekijouban Youjo Senki [BDRip] [1080p]");
+    assert_eq!(parsed.title.as_deref(), Some("Youjo Senki"));
+    assert_eq!(parsed.kind, Some(bakalibrary_parse::KindHint::Movie));
+}
+
+#[test]
+fn a_movie_marker_at_either_end_is_removed_and_marks_a_movie() {
+    let bracketed = bakalibrary_parse::parse_name("Blame! (Movie) [BDRip 1920x804 x264 FLAC]");
+    assert_eq!(bracketed.title.as_deref(), Some("Blame!"));
+    let trailing = bakalibrary_parse::parse_name("Gotoubun no Hanayome Movie.mkv");
+    assert_eq!(trailing.title.as_deref(), Some("Gotoubun no Hanayome"));
+    assert_eq!(trailing.kind, Some(bakalibrary_parse::KindHint::Movie));
+}
