@@ -12,7 +12,14 @@
     import { cleanupQuery, trashQuery } from '@/api/queries';
     import AppTable from '@/components/AppTable.vue';
     import { typeColor } from '@/model/badges';
-    import { canTrash, reasonLabel, rowKey, selectedRows, selectionSummary } from '@/model/cleanup';
+    import {
+        canTrash,
+        reasonLabel,
+        roleSummary,
+        rowKey,
+        selectedRows,
+        selectionSummary,
+    } from '@/model/cleanup';
     import { formatBytes } from '@/model/plan';
     import { reportUiError } from '@/telemetry/ui-error';
     import { formatInstant } from '@/utils/instant';
@@ -70,23 +77,19 @@
             : 'The cleanup list could not be loaded.',
     );
 
+    // Each path keeps its details on a second line, as the rows always showed.
     const folderColumns = [
         { id: 'select', header: '' },
-        { accessorKey: 'rel_path', header: 'Path' },
+        { id: 'path', header: 'Path' },
         { accessorKey: 'kind', header: 'Kind' },
         { id: 'reason', header: 'Reason' },
-        { id: 'size', header: 'Size' },
         { id: 'files', header: 'Files' },
-        { id: 'changed', header: 'Last changed' },
     ];
 
     const trashColumns = [
         { id: 'select', header: '' },
-        { accessorKey: 'original_rel_path', header: 'Path' },
+        { id: 'path', header: 'Path' },
         { id: 'reason', header: 'Reason' },
-        { id: 'size', header: 'Size' },
-        { id: 'trashed', header: 'Trashed' },
-        { id: 'purge', header: 'Purge after' },
         { id: 'actions', header: '' },
     ];
 
@@ -98,6 +101,16 @@
             next.add(key);
         }
         return next;
+    }
+
+    function clearRows(): void {
+        selected.value = new Set();
+        confirming.value = false;
+    }
+
+    function clearTrash(): void {
+        trashSelected.value = new Set();
+        confirmDelete.value = undefined;
     }
 
     function toggleRow(key: string): void {
@@ -298,7 +311,52 @@
                         offered; {{ selectableCount }} selectable.
                     </p>
 
-                    <app-table :data="rows" :columns="folderColumns">
+                    <app-table
+                        :data="rows"
+                        :columns="folderColumns"
+                        :bar-active="chosen.length > 0"
+                    >
+                        <template #bar>
+                            <p class="text-sm">
+                                {{ summary.count }} selected, {{ summary.files }} files,
+                                {{ summary.size }}.
+                            </p>
+                            <u-button
+                                color="neutral"
+                                variant="solid"
+                                size="sm"
+                                type="button"
+                                :disabled="!canTrash(enabled, chosen) || busy !== undefined"
+                                @click="confirming = true"
+                            >
+                                Move {{ summary.count }} to the trash…
+                            </u-button>
+                            <u-button
+                                color="neutral"
+                                variant="ghost"
+                                size="sm"
+                                type="button"
+                                :disabled="busy !== undefined"
+                                @click="clearRows"
+                            >
+                                Clear selection
+                            </u-button>
+                        </template>
+                        <template #path-cell="{ row }">
+                            <div class="min-w-0">
+                                <p class="font-medium break-all">{{ row.original.rel_path }}</p>
+                                <p class="text-xs break-all text-muted">
+                                    {{ row.original.root }} · {{ formatBytes(row.original.size) }} ·
+                                    {{ row.original.file_count }} file{{
+                                        row.original.file_count === 1 ? '' : 's'
+                                    }}
+                                    <template v-if="roleSummary(row.original.roles)">
+                                        · {{ roleSummary(row.original.roles) }}
+                                    </template>
+                                    · last changed {{ formatInstant(row.original.last_changed) }}
+                                </p>
+                            </div>
+                        </template>
                         <template #select-header>
                             <u-checkbox
                                 :model-value="allSelectable"
@@ -321,9 +379,6 @@
                                 :label="reasonLabel(row.original.reason)"
                             />
                         </template>
-                        <template #size-cell="{ row }">
-                            <span class="tabular-nums">{{ formatBytes(row.original.size) }}</span>
-                        </template>
                         <template #files-cell="{ row }">
                             <u-button
                                 v-if="row.original.files.length > 0"
@@ -338,11 +393,6 @@
                                 {{ expanded.has(rowKey(row.original)) ? 'hide' : 'show' }}
                             </u-button>
                             <span v-else class="text-muted">{{ row.original.file_count }}</span>
-                        </template>
-                        <template #changed-cell="{ row }">
-                            <span class="whitespace-nowrap text-muted">
-                                {{ formatInstant(row.original.last_changed) }}
-                            </span>
                         </template>
                     </app-table>
 
@@ -368,27 +418,11 @@
                     </section>
 
                     <section
-                        v-if="chosen.length > 0"
-                        aria-label="Trash selection"
+                        v-if="confirming && chosen.length > 0"
+                        aria-label="Confirm move to trash"
                         class="rounded-lg border border-default bg-elevated p-4"
                     >
-                        <p class="text-sm">
-                            {{ summary.count }} selected, {{ summary.files }} files,
-                            {{ summary.size }}.
-                        </p>
-                        <p v-if="!confirming" class="mt-2">
-                            <u-button
-                                color="neutral"
-                                variant="solid"
-                                size="sm"
-                                type="button"
-                                :disabled="!canTrash(enabled, chosen) || busy !== undefined"
-                                @click="confirming = true"
-                            >
-                                Move {{ summary.count }} to the trash…
-                            </u-button>
-                        </p>
-                        <div v-else class="mt-2 flex flex-col gap-2">
+                        <div class="flex flex-col gap-2">
                             <p class="text-sm">
                                 These paths will be renamed into the trash folder:
                             </p>
@@ -437,31 +471,6 @@
                 <u-empty v-else-if="trashItems.length === 0" description="The trash is empty." />
                 <template v-else>
                     <div class="flex flex-wrap items-center gap-2">
-                        <span class="text-sm">{{ selectedTrash.length }} selected</span>
-                        <u-button
-                            color="neutral"
-                            variant="outline"
-                            size="sm"
-                            type="button"
-                            :disabled="busy !== undefined || !enabled || selectedTrash.length === 0"
-                            @click="runBatch(selectedTrash, 'restore')"
-                        >
-                            Restore selected
-                        </u-button>
-                        <u-button
-                            color="error"
-                            variant="outline"
-                            size="sm"
-                            type="button"
-                            :disabled="busy !== undefined || !enabled || selectedTrash.length === 0"
-                            @click="askDelete('selected')"
-                        >
-                            {{
-                                confirmDelete === 'selected'
-                                    ? `Confirm delete ${selectedTrash.length}`
-                                    : 'Delete selected'
-                            }}
-                        </u-button>
                         <u-button
                             color="neutral"
                             variant="solid"
@@ -498,7 +507,62 @@
                         </u-button>
                     </div>
 
-                    <app-table :data="trashItems" :columns="trashColumns">
+                    <app-table
+                        :data="trashItems"
+                        :columns="trashColumns"
+                        :bar-active="selectedTrash.length > 0"
+                    >
+                        <template #bar>
+                            <span class="text-sm">{{ selectedTrash.length }} selected</span>
+                            <u-button
+                                color="neutral"
+                                variant="outline"
+                                size="sm"
+                                type="button"
+                                :disabled="busy !== undefined || !enabled"
+                                @click="runBatch(selectedTrash, 'restore')"
+                            >
+                                Restore selected
+                            </u-button>
+                            <u-button
+                                color="error"
+                                variant="outline"
+                                size="sm"
+                                type="button"
+                                :disabled="busy !== undefined || !enabled"
+                                @click="askDelete('selected')"
+                            >
+                                {{
+                                    confirmDelete === 'selected'
+                                        ? `Confirm delete ${selectedTrash.length}`
+                                        : 'Delete selected'
+                                }}
+                            </u-button>
+                            <u-button
+                                color="neutral"
+                                variant="ghost"
+                                size="sm"
+                                type="button"
+                                @click="clearTrash"
+                            >
+                                Clear selection
+                            </u-button>
+                        </template>
+                        <template #path-cell="{ row }">
+                            <div class="min-w-0">
+                                <p class="font-medium break-all">
+                                    {{ row.original.original_rel_path }}
+                                </p>
+                                <p class="text-xs break-all text-muted">
+                                    {{ row.original.file_count }} file{{
+                                        row.original.file_count === 1 ? '' : 's'
+                                    }}
+                                    · {{ formatBytes(row.original.size) }} · trashed
+                                    {{ formatInstant(row.original.trashed_at) }} · purge after
+                                    {{ formatInstant(row.original.purge_after) }}
+                                </p>
+                            </div>
+                        </template>
                         <template #select-header>
                             <u-checkbox
                                 :model-value="allTrashSelected"
@@ -519,24 +583,6 @@
                                 variant="subtle"
                                 :label="reasonLabel(row.original.reason)"
                             />
-                        </template>
-                        <template #size-cell="{ row }">
-                            <span class="tabular-nums">
-                                {{ row.original.file_count }} file{{
-                                    row.original.file_count === 1 ? '' : 's'
-                                }}
-                                · {{ formatBytes(row.original.size) }}
-                            </span>
-                        </template>
-                        <template #trashed-cell="{ row }">
-                            <span class="whitespace-nowrap text-muted">
-                                {{ formatInstant(row.original.trashed_at) }}
-                            </span>
-                        </template>
-                        <template #purge-cell="{ row }">
-                            <span class="whitespace-nowrap text-muted">
-                                {{ formatInstant(row.original.purge_after) }}
-                            </span>
                         </template>
                         <template #actions-cell="{ row }">
                             <div class="flex flex-wrap justify-end gap-2">
