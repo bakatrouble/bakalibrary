@@ -3,6 +3,7 @@ import {
     candidateFacts,
     candidateSynonyms,
     candidateTitle,
+    providerUrl,
     scoreBreakdown,
     scoredCandidates,
     scoreText,
@@ -105,5 +106,21 @@ describe('candidate facts', () => {
 
         expect(candidateTitle(second.candidate)).toBe('anilist:1');
         expect(candidateFacts(second.candidate)).toEqual(['anime', 'movie', 'airing']);
+    });
+});
+
+describe('providerUrl', () => {
+    it('links AniList anime by id', () => {
+        expect(providerUrl('anilist', '16498', 'anime')).toBe('https://anilist.co/anime/16498');
+    });
+
+    it('links TMDB films and shows to their own sections', () => {
+        expect(providerUrl('tmdb', '9362', 'movie')).toBe('https://www.themoviedb.org/movie/9362');
+        expect(providerUrl('tmdb', '1396', 'show')).toBe('https://www.themoviedb.org/tv/1396');
+    });
+
+    it('returns nothing for an unknown provider or a non-numeric id', () => {
+        expect(providerUrl('trakt', '828', 'movie')).toBeUndefined();
+        expect(providerUrl('tmdb', '../etc', 'movie')).toBeUndefined();
     });
 });

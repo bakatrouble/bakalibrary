@@ -5,6 +5,7 @@
         candidateFacts,
         candidateSynonyms,
         candidateTitle,
+        providerUrl,
         type ScoredCandidate,
         scoreBreakdown,
         scoreText,
@@ -23,6 +24,13 @@
     const facts = computed(() => candidateFacts(props.scored.candidate));
     const parts = computed(() => scoreBreakdown(props.scored));
     const provider = computed(() => props.scored.candidate.provider);
+    const link = computed(() =>
+        providerUrl(
+            props.scored.candidate.provider,
+            props.scored.candidate.provider_id,
+            props.scored.candidate.kind,
+        ),
+    );
 </script>
 
 <template>
@@ -35,7 +43,17 @@
                 </p>
             </div>
             <div class="flex items-center gap-2">
-                <u-badge variant="subtle" color="neutral" :label="provider" />
+                <a
+                    v-if="link"
+                    :href="link"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="underline-offset-2 hover:underline"
+                >
+                    <u-badge variant="subtle" color="neutral" :label="provider" />
+                    <span class="sr-only">Open {{ provider }} page</span>
+                </a>
+                <u-badge v-else variant="subtle" color="neutral" :label="provider" />
                 <button
                     type="button"
                     class="rounded-md bg-inverted px-2.5 py-1 text-xs font-medium text-inverted disabled:opacity-50"

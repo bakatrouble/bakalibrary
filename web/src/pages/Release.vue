@@ -6,6 +6,7 @@
     import EpisodeMapView from '@/components/EpisodeMapView.vue';
     import FileBrowser from '@/components/FileBrowser.vue';
     import StateBadge from '@/components/StateBadge.vue';
+    import { providerUrl } from '@/model/candidates';
     import {
         episodeKey,
         isEmptyRequest,
@@ -157,6 +158,14 @@
         }
     }
 
+    function matchUrl(): string | undefined {
+        const match = release.value?.match;
+        if (match === undefined) {
+            return undefined;
+        }
+        return providerUrl(match.provider, match.provider_id, match.kind);
+    }
+
     function reference(): string | undefined {
         const match = release.value?.match;
         if (match === undefined) {
@@ -220,7 +229,18 @@
                         <span class="text-default">Resolution:</span> {{ parsed.resolution }}
                     </li>
                     <li v-if="reference()">
-                        <span class="text-default">Match:</span> {{ reference() }}
+                        <span class="text-default">Match:</span>
+                        <a
+                            v-if="matchUrl()"
+                            :href="matchUrl()"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="underline-offset-2 hover:underline"
+                            >{{
+                                reference()
+                            }}</a
+                        >
+                        <template v-else>{{ reference() }}</template>
                         <span v-if="release.match?.method">({{ release.match.method }})</span>
                     </li>
                     <li v-if="release.match?.score !== undefined">

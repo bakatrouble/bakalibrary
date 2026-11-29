@@ -172,3 +172,26 @@ export function candidateFacts(candidate: Candidate): string[] {
     }
     return facts;
 }
+
+/**
+ * The provider's own page for a title, or undefined when the provider or the
+ * id is not one the site links. TMDB keeps films under `/movie/` and shows
+ * under `/tv/`; AniList keeps every anime under `/anime/`.
+ */
+export function providerUrl(
+    provider: string,
+    providerId: string,
+    kind: string,
+): string | undefined {
+    if (!/^\d+$/.test(providerId)) {
+        return undefined;
+    }
+    if (provider === 'anilist') {
+        return `https://anilist.co/anime/${providerId}`;
+    }
+    if (provider === 'tmdb') {
+        const section = kind === 'show' ? 'tv' : 'movie';
+        return `https://www.themoviedb.org/${section}/${providerId}`;
+    }
+    return undefined;
+}
