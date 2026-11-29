@@ -5,3 +5,4 @@ pub mod crosswalk;
 pub mod http;
 pub mod meta;
 pub mod tmdb;
+pub mod trakt;

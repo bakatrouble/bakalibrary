@@ -31,6 +31,8 @@ pub struct HttpConfig {
     pub tmdb: ProviderHttp,
     /// Jellyfin override (`[http.jellyfin]`).
     pub jellyfin: ProviderHttp,
+    /// Trakt override (`[http.trakt]`).
+    pub trakt: ProviderHttp,
 }
 
 impl std::fmt::Debug for HttpConfig {
@@ -46,6 +48,7 @@ impl std::fmt::Debug for HttpConfig {
             .field("anilist", &self.anilist)
             .field("tmdb", &self.tmdb)
             .field("jellyfin", &self.jellyfin)
+            .field("trakt", &self.trakt)
             .finish()
     }
 }
@@ -66,6 +69,7 @@ impl Default for HttpConfig {
             anilist: ProviderHttp::default(),
             tmdb: ProviderHttp::default(),
             jellyfin: ProviderHttp::default(),
+            trakt: ProviderHttp::default(),
         }
     }
 }
@@ -126,6 +130,12 @@ impl HttpConfig {
                 Provider::Jellyfin,
                 ProviderProxy {
                     proxy: self.jellyfin.proxy.clone(),
+                },
+            ),
+            (
+                Provider::Trakt,
+                ProviderProxy {
+                    proxy: self.trakt.proxy.clone(),
                 },
             ),
         ]);

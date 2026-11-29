@@ -12,9 +12,10 @@
 //! Unknown TOML keys are ignored, as in bakasync. A key the file sets and
 //! the environment also sets is taken from the environment.
 //!
-//! The two secrets ([`Secrets`]) come only from `BAKALIBRARY__TMDB_TOKEN`
-//! and `BAKALIBRARY__JELLYFIN_API_KEY`; they never reach `rune_config`, so a
-//! TOML key with either name is ignored. Nothing in this module logs a
+//! The secrets ([`Secrets`]) come only from `BAKALIBRARY__TMDB_TOKEN`,
+//! `BAKALIBRARY__JELLYFIN_API_KEY` and `BAKALIBRARY__TRAKT_CLIENT_ID`; they
+//! never reach `rune_config`, so a TOML key with any of these names is
+//! ignored. Nothing in this module logs a
 //! secret: [`Config::summary`] and [`Secrets::summary`] report set/unset
 //! and masked proxy URLs only.
 

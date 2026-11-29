@@ -146,6 +146,16 @@ async fn search(
             return Ok(candidates);
         }
     }
+    // TMDB's search misses spellings Trakt's finds (a romanised `abler` for
+    // `Æbler`); a movie or show that TMDB does not list is tried on Trakt.
+    if let Route::Tmdb(kind) = route {
+        for title in parsed.titles.iter().take(MAX_SEARCHES) {
+            let candidates = catalog.search_trakt(kind, &title.text, parsed.year).await?;
+            if !candidates.is_empty() {
+                return Ok(candidates);
+            }
+        }
+    }
     Ok(Vec::new())
 }
 

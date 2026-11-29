@@ -87,6 +87,9 @@ a `.env` file next to `compose.yaml` (keep it out of git):
 
 - `BAKALIBRARY__TMDB_TOKEN` — TMDB read token (double underscore).
 - `BAKALIBRARY__JELLYFIN_API_KEY` — only if the Jellyfin calls are enabled.
+- `BAKALIBRARY__TRAKT_CLIENT_ID` — Trakt client ID (the `trakt-api-key`
+  header). Optional: without it, titles TMDB's search misses are not retried
+  on Trakt.
 
 Proxy settings for outbound HTTP are read from `[http]` in the TOML file, or
 from `BAKALIBRARY_HTTP_PROXY`, `BAKALIBRARY_HTTP_NO_PROXY` and the per-provider
@@ -141,6 +144,8 @@ Notes on the file:
   token in `compose.yaml` itself.
 - Add `BAKALIBRARY__JELLYFIN_API_KEY` to `environment` the same way when the
   Jellyfin calls are enabled.
+- Add `BAKALIBRARY__TRAKT_CLIENT_ID` to `environment` the same way to enable
+  the Trakt fallback search.
 
 Start and inspect:
 

@@ -22,6 +22,13 @@ episode count, the year, whether it is still airing, and its library season
 (the crosswalk's TMDB season when the dataset has one, else its position in
 the sequel chain) when the resolver has set one.
 
+A movie or show that TMDB's search returns nothing for is searched on Trakt
+with the same titles (`ProviderCatalog::search_trakt`, through the
+`BAKALIBRARY__TRAKT_CLIENT_ID` client). Trakt's typo-tolerant search finds
+spellings TMDB misses (`Adams abler` finds `Adam's Apples`, TMDB 1023). Each
+hit keeps its TMDB id, so the candidate is a TMDB candidate; the top three
+hits also contribute Trakt's aliases (`Adams Æbler`) as extra titles.
+
 `Candidate::anilist` and `Candidate::anilist_entry` map the providers crate's
 `SearchHit` and full `Media`; `Candidate::tmdb_movie` and
 `Candidate::tmdb_show` map `MovieShort` and `TvShort`. Blank and duplicate

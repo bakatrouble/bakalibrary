@@ -204,3 +204,46 @@ async fn the_settle_window_holds_a_fresh_release_back() {
         .unwrap();
     assert_eq!(report.releases.len(), 1);
 }
+
+#[tokio::test]
+async fn a_film_tmdb_misses_is_matched_through_trakt() {
+    let scratch = scratch().await;
+    source_file(&scratch.torrents, "Tremors (1990)/Tremors (1990).mkv");
+    let (engine, catalog) = engine(&scratch, Answer::TraktMovie);
+    engine.mark_dirty(
+        key("Tremors (1990)"),
+        bakalibrary_store::test_helpers::instant(1),
+    );
+
+    let report = engine
+        .run_due(bakalibrary_store::test_helpers::instant(100))
+        .await
+        .unwrap();
+
+    assert!(report.failures.is_empty(), "{:?}", report.failures);
+    assert_eq!(report.releases[0].state, ReleaseState::Matched);
+    assert!(
+        catalog
+            .searches()
+            .iter()
+            .any(|query| query.starts_with("trakt:")),
+        "the fallback searched Trakt: {:?}",
+        catalog.searches()
+    );
+    let release = scratch
+        .store
+        .releases
+        .find(1, "Tremors (1990)")
+        .await
+        .unwrap()
+        .unwrap();
+    let matched = scratch
+        .store
+        .matches
+        .get(release.id)
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(matched.provider, "tmdb");
+    assert_eq!(matched.provider_id, "9362");
+}

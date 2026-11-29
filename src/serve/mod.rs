@@ -165,7 +165,16 @@ pub(crate) fn provider_catalog(
             }
         }
     });
-    Arc::new(ProviderCatalog::new(anilist, tmdb))
+    let trakt = secrets.trakt_client_id.as_deref().and_then(|key| {
+        match bakalibrary_providers::trakt::TraktClient::new(factory, key) {
+            Ok(client) => Some(client),
+            Err(error) => {
+                tracing::warn!(%error, "Trakt is not configured");
+                None
+            }
+        }
+    });
+    Arc::new(ProviderCatalog::new(anilist, tmdb, trakt))
 }
 
 /// The cleanup settings, with the startup rename probe applied.

@@ -62,7 +62,8 @@ COPY --from=rust-build /tmp/bakalibrary /usr/local/bin/bakalibrary
 RUN mkdir -p /var/lib/bakalibrary
 WORKDIR /app
 # Defaults from src/config/mod.rs; override with config.toml at /app or
-# BAKALIBRARY_* / BAKALIBRARY__TMDB_TOKEN / BAKALIBRARY__JELLYFIN_API_KEY env.
+# BAKALIBRARY_* / BAKALIBRARY__TMDB_TOKEN / BAKALIBRARY__JELLYFIN_API_KEY /
+# BAKALIBRARY__TRAKT_CLIENT_ID env.
 ENV BAKALIBRARY_LISTEN=0.0.0.0:8790
 EXPOSE 8790
 VOLUME ["/var/lib/bakalibrary"]

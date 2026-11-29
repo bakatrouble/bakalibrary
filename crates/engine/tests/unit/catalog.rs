@@ -33,6 +33,8 @@ pub enum Answer {
     None,
     /// The provider request fails.
     Failing,
+    /// TMDB lists nothing, Trakt lists the film (`Tremors`, 9362).
+    TraktMovie,
 }
 
 /// The fake catalog, with the store it seeds.
@@ -87,7 +89,35 @@ impl Catalog for FakeCatalog {
                 season: None,
             }]),
             Answer::Failing => Err(CatalogError::Missing("the provider is down".to_owned())),
-            Answer::Movie | Answer::Show | Answer::LowScore | Answer::None => Ok(Vec::new()),
+            Answer::Movie | Answer::Show | Answer::LowScore | Answer::None | Answer::TraktMovie => {
+                Ok(Vec::new())
+            }
+        }
+    }
+
+    async fn search_trakt(
+        &self,
+        kind: MediaKind,
+        query: &str,
+        _year: Option<i32>,
+    ) -> Result<Vec<Candidate>, CatalogError> {
+        self.search_queries
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .push(format!("trakt:{query}"));
+        match (self.answer, kind) {
+            (Answer::TraktMovie, MediaKind::Movie) => Ok(vec![Candidate {
+                provider: Provider::Tmdb,
+                provider_id: "9362".to_owned(),
+                kind: MediaKind::Movie,
+                format: Format::movie(),
+                titles: vec!["Tremors".to_owned()],
+                episodes: None,
+                year: Some(1990),
+                airing: false,
+                season: None,
+            }]),
+            _ => Ok(Vec::new()),
         }
     }
 

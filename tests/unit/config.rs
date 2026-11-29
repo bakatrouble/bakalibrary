@@ -227,7 +227,7 @@ fn secrets_come_only_from_the_environment() {
     assert_eq!(loaded.secrets.jellyfin_api_key, None);
     assert_eq!(
         loaded.secrets.summary(),
-        "tmdb_token=unset jellyfin_api_key=unset"
+        "tmdb_token=unset jellyfin_api_key=unset trakt_client_id=unset"
     );
 
     let loaded = load_vars(&[
@@ -239,7 +239,7 @@ fn secrets_come_only_from_the_environment() {
     assert_eq!(loaded.secrets.jellyfin_api_key, None);
     assert_eq!(
         loaded.secrets.summary(),
-        "tmdb_token=set jellyfin_api_key=unset"
+        "tmdb_token=set jellyfin_api_key=unset trakt_client_id=unset"
     );
 }
 

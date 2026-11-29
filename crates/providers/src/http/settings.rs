@@ -27,16 +27,19 @@ pub enum Provider {
     Animelists,
     /// Poster and fanart downloads, and the image proxy.
     Images,
+    /// Trakt search, the fallback for titles TMDB's search does not find.
+    Trakt,
 }
 
 impl Provider {
     /// Every provider the factory serves.
-    pub const ALL: [Provider; 5] = [
+    pub const ALL: [Provider; 6] = [
         Provider::Anilist,
         Provider::Tmdb,
         Provider::Jellyfin,
         Provider::Animelists,
         Provider::Images,
+        Provider::Trakt,
     ];
 
     /// Lower-case name used in the config, logs and errors.
@@ -48,6 +51,7 @@ impl Provider {
             Provider::Jellyfin => "jellyfin",
             Provider::Animelists => "anime-lists",
             Provider::Images => "images",
+            Provider::Trakt => "trakt",
         }
     }
 }
