@@ -71,6 +71,11 @@ fn from_elements(elements: &[Element], input: &str, siblings: &[&str]) -> Parsed
     if cleaned && let Some(value) = title.as_deref() {
         title = strip_episode_pair(value);
     }
+    // `Show - 00 (48.5)`: the `00` marks a special, and the number in brackets
+    // is an absolute count that anitomy reads as the episode. The special
+    // carries no episode of its own in the release's numbering.
+    let special = special_episode(input);
+    let episode = if special { None } else { episode };
     let theatrical = title.as_deref().is_some_and(is_theatrical);
     if let Some(value) = title.as_deref() {
         title = clean_title(value);
@@ -80,7 +85,9 @@ fn from_elements(elements: &[Element], input: &str, siblings: &[&str]) -> Parsed
         first(elements, ElementKind::ReleaseVersion).and_then(|value| value.parse().ok());
     let release_group =
         first(elements, ElementKind::ReleaseGroup).map(|value| value.trim().to_owned());
-    let kind = if theatrical && episode.is_none() {
+    let kind = if special {
+        Some(KindHint::Extra)
+    } else if theatrical && episode.is_none() {
         Some(KindHint::Movie)
     } else {
         kind_hint(media_type.as_deref(), episode, input, siblings)
@@ -251,6 +258,20 @@ fn strip_episode_pair(title: &str) -> Option<String> {
 }
 
 /// Movie, episode or extra: anitomy's type first, then hunch.
+/// True for a special named `- 00 (x.y)`: a `00` episode followed by a
+/// decimal number in brackets.
+fn special_episode(input: &str) -> bool {
+    static PATTERN: LazyLock<Regex> = LazyLock::new(|| {
+        #[allow(
+            clippy::expect_used,
+            reason = "the pattern is a literal, covered by the name tests"
+        )]
+        let regex = Regex::new(r"(?i)\s-\s00\s\(\d+\.\d+\)").expect("the special pattern compiles");
+        regex
+    });
+    PATTERN.is_match(input)
+}
+
 fn kind_hint(
     media_type: Option<&str>,
     episode: Option<EpisodeNumber>,

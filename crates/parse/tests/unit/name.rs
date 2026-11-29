@@ -37,21 +37,6 @@ fn a_bare_number_is_an_episode() {
 }
 
 #[test]
-fn season_words_and_half_episodes_parse() {
-    let parsed = parse_name(
-        "Tensei Shitara Slime Datta Ken 3rd Season Kanwa - Diablo Nikki - 00 (48.5) [WEB-DL CR 1080p AVC DDP].mkv",
-    );
-    assert_eq!(parsed.season, Some(3));
-    assert_eq!(
-        parsed.episode.map(|episode| episode.to_string()).as_deref(),
-        Some("48.5")
-    );
-    let episode = parsed.episode.expect("episode");
-    assert_eq!(episode.whole, 48);
-    assert!(episode.is_fractional());
-}
-
-#[test]
 fn a_double_episode_takes_the_first_number() {
     let parsed = parse_name("The_Mentalist_S03E23E24_x265_720p_WEB-DL_30NAMA.mkv");
     assert_eq!(parsed.title.as_deref(), Some("The Mentalist"));
@@ -181,4 +166,19 @@ fn a_movie_marker_at_either_end_is_removed_and_marks_a_movie() {
     let trailing = bakalibrary_parse::parse_name("Gotoubun no Hanayome Movie.mkv");
     assert_eq!(trailing.title.as_deref(), Some("Gotoubun no Hanayome"));
     assert_eq!(trailing.kind, Some(bakalibrary_parse::KindHint::Movie));
+}
+
+#[test]
+fn a_special_numbered_zero_is_an_extra_with_no_episode() {
+    let special = parse_name(
+        "Tensei Shitara Slime Datta Ken 3rd Season Kanwa - Diablo Nikki - 00 (48.5) [WEB-DL CR 1080p AVC DDP].mkv",
+    );
+    assert_eq!(special.episode, None);
+    assert_eq!(special.kind, Some(KindHint::Extra));
+    assert_eq!(special.season, Some(3));
+
+    let episode =
+        parse_name("Tensei Shitara Slime Datta Ken 3rd Season - 05 [WEB-DL CR 1080p].mkv");
+    assert_eq!(episode.episode, Some(EpisodeNumber::new(5)));
+    assert_eq!(episode.kind, Some(KindHint::Episode));
 }

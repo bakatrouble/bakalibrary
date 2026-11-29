@@ -170,7 +170,7 @@ fn a_loose_video_uses_its_stem() {
 }
 
 #[test]
-fn a_fractional_episode_is_the_range() {
+fn a_special_numbered_zero_has_no_episode_range() {
     let file =
         "Tensei Shitara Slime Datta Ken 3rd Season Kanwa - Diablo Nikki - 00 (48.5) [WEB-DL].mkv";
     let release = parse_release(
@@ -178,9 +178,8 @@ fn a_fractional_episode_is_the_range() {
         &[file],
     );
     assert_eq!(release.season, Some(3));
-    let episodes = release.episodes.expect("episode range");
-    assert_eq!(episodes.first, episodes.last);
-    assert_eq!(episodes.first.to_string(), "48.5");
+    assert_eq!(release.episodes, None);
+    assert_eq!(release.kind, Some(KindHint::Extra));
 }
 
 #[test]
