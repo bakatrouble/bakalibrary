@@ -5,28 +5,6 @@ is built from the root `Dockerfile` (Alpine runtime; the binary runs as root
 with no init process). This page covers the image, the mounts, the config, the Compose file
 and the first start.
 
-## Build and push
-
-Pass the git revision so the web footer and telemetry show it. `.git` is not
-in the build context.
-
-```sh
-docker build \
-  --build-arg GIT_SHA="$(git rev-parse HEAD)" \
-  -t ghcr.io/bakatrouble/bakalibrary:<tag> .
-```
-
-Log in to the registry with a token, then push:
-
-```sh
-printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io -u <user> --password-stdin
-docker push ghcr.io/bakatrouble/bakalibrary:<tag>
-docker logout ghcr.io
-```
-
-Rebuilds reuse the BuildKit cache mounts (cargo registry, git, target and the
-bun install cache), so only changed crates recompile.
-
 ## Mounts
 
 Three paths are needed. Container paths are fixed by the defaults in

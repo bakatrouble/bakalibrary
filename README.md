@@ -37,13 +37,8 @@ Docker is the main way to run bakalibrary. The image holds the web UI and the
 binary. It listens on port 8790 and keeps its database in
 `/var/lib/bakalibrary`.
 
-Build the image and push it to your registry:
-
-```sh
-docker build --build-arg GIT_SHA="$(git rev-parse --short=12 HEAD)" \
-  -t ghcr.io/bakatrouble/bakalibrary:<tag> .
-docker push ghcr.io/bakatrouble/bakalibrary:<tag>
-```
+The image is published at `ghcr.io/bakatrouble/bakalibrary`. Pull it with
+Compose, as below.
 
 A minimal `compose.yaml`. Keep the secrets in a `.env` file next to it:
 
