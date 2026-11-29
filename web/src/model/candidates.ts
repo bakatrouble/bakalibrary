@@ -11,6 +11,7 @@ export interface ScoreAdjustment {
     episodes: number;
     season: number;
     subtitle: number;
+    prefix: number;
 }
 
 /** One provider entry the matcher scored. */
@@ -31,7 +32,10 @@ export interface ScoredCandidate {
     candidate: Candidate;
     similarity: number;
     adjustment: ScoreAdjustment;
+    /** Clamped to [0, 1]; what is stored and shown as the score. */
     score: number;
+    /** The sum before the clamp; the breakdown's total. */
+    raw: number;
 }
 
 /** One row of a candidate's score breakdown. */
@@ -97,6 +101,7 @@ function readAdjustment(value: unknown): ScoreAdjustment {
         episodes: number(record.episodes) ?? 0,
         season: number(record.season) ?? 0,
         subtitle: number(record.subtitle) ?? 0,
+        prefix: number(record.prefix) ?? 0,
     };
 }
 
@@ -119,6 +124,7 @@ export function scoredCandidates(value: unknown): ScoredCandidate[] {
             similarity: number(entry.similarity) ?? 0,
             adjustment: readAdjustment(entry.adjustment),
             score: number(entry.score) ?? 0,
+            raw: number(entry.raw) ?? number(entry.score) ?? 0,
         });
     }
     return candidates;
@@ -133,7 +139,8 @@ export function scoreBreakdown(scored: ScoredCandidate): ScorePart[] {
         { label: 'Episodes', value: scored.adjustment.episodes },
         { label: 'Season', value: scored.adjustment.season },
         { label: 'Subtitle', value: scored.adjustment.subtitle },
-        { label: 'Total', value: scored.score },
+        { label: 'Prefix', value: scored.adjustment.prefix },
+        { label: 'Total', value: scored.raw },
     ];
 }
 

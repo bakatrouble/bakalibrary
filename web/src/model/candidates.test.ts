@@ -75,6 +75,7 @@ describe('scoreBreakdown', () => {
             { label: 'Episodes', value: 0 },
             { label: 'Season', value: 0.05 },
             { label: 'Subtitle', value: -0.03 },
+            { label: 'Prefix', value: 0 },
             { label: 'Total', value: 1 },
         ]);
     });
@@ -126,5 +127,29 @@ describe('providerUrl', () => {
     it('returns nothing for an unknown provider or a non-numeric id', () => {
         expect(providerUrl('trakt', '828', 'movie')).toBeUndefined();
         expect(providerUrl('tmdb', '../etc', 'movie')).toBeUndefined();
+    });
+});
+
+describe('scoreBreakdown total', () => {
+    it('shows the unclamped sum, so a score above one is not capped in view', () => {
+        const [first] = scoredCandidates([
+            {
+                ...stored()[0],
+                similarity: 1,
+                adjustment: {
+                    year: 0,
+                    format: 0.03,
+                    episodes: 0,
+                    season: 0.05,
+                    subtitle: 0,
+                    prefix: 0.03,
+                },
+                score: 1,
+                raw: 1.11,
+            },
+        ]);
+
+        const total = scoreBreakdown(first).find((part) => part.label === 'Total');
+        expect(total?.value).toBeCloseTo(1.11, 9);
     });
 });
