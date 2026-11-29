@@ -56,7 +56,7 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
 # ---- final ----
 FROM alpine:3.22.8@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f
 # OCI annotations: link the image to its source repository and license.
-LABEL org.opencontainers.image.source="https://github.com/bakatrouble/bakalibrary.git" \
+LABEL org.opencontainers.image.source="https://github.com/bakatrouble/bakalibrary" \
       org.opencontainers.image.title="bakalibrary" \
       org.opencontainers.image.description="Builds a Jellyfin library of symlinks from torrent folders, matched to AniList and TMDB" \
       org.opencontainers.image.licenses="MIT"
