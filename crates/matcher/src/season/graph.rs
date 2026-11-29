@@ -21,6 +21,16 @@ pub(super) fn by_index(chain: &[Media], hint: u32, anchor: usize) -> (usize, boo
     }
 }
 
+/// The season an entry's own romaji or English title names (`3rd Season`,
+/// `Season 2`), read the same way the score reads a provider title.
+pub(super) fn title_season_of(media: &Media) -> Option<u32> {
+    let title = media.title.as_ref()?;
+    [title.romaji.as_deref(), title.english.as_deref()]
+        .into_iter()
+        .flatten()
+        .find_map(crate::score::title_season)
+}
+
 /// The show of a crosswalked entry, when the dataset names one.
 pub(super) fn show_of_entry(id: i32, crosswalk: Option<&Crosswalk>) -> Option<ProviderRef> {
     crosswalk

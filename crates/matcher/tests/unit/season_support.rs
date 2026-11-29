@@ -106,6 +106,11 @@ pub fn recorded() -> Source {
 }
 
 impl Source {
+    /// The raw JSON of one entry, for a test that decodes it.
+    pub fn entry(&self, id: i32) -> Value {
+        self.entries[&id].clone()
+    }
+
     /// A source holding the given entries.
     pub fn new(entries: Vec<Value>) -> Self {
         let entries = entries

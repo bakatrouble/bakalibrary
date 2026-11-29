@@ -127,11 +127,7 @@ impl<'a> SeasonResolver<'a> {
             let seasonal = candidate.provider == Provider::Anilist
                 && matches!(candidate.format, Format::Tv | Format::Ona);
             let season = if seasonal {
-                let id = candidate
-                    .provider_id
-                    .parse()
-                    .map_err(|_| MatcherError::InvalidId(candidate.provider_id.clone()))?;
-                self.position(id, crosswalk).await?
+                self.season_of(candidate, crosswalk).await?
             } else {
                 None
             };
@@ -181,6 +177,32 @@ impl<'a> SeasonResolver<'a> {
             prequel_episodes: prequels,
             hint_unmet,
         }))
+    }
+
+    /// A candidate's library season: its crosswalk season, else the season its
+    /// own title names, else its chain position. The title comes before the
+    /// position because a split-cour part takes a chain slot without starting
+    /// a season.
+    async fn season_of(
+        &self,
+        candidate: &Candidate,
+        crosswalk: Option<&Crosswalk>,
+    ) -> Result<Option<u32>, MatcherError> {
+        let id: i32 = candidate
+            .provider_id
+            .parse()
+            .map_err(|_| MatcherError::InvalidId(candidate.provider_id.clone()))?;
+        if let Some(season) = graph::crosswalk_season(id, crosswalk) {
+            return Ok(Some(season));
+        }
+        if let Some(season) = candidate
+            .titles
+            .iter()
+            .find_map(|title| crate::score::title_season(title))
+        {
+            return Ok(Some(season));
+        }
+        self.position(id, crosswalk).await
     }
 
     /// The chain position of one entry, or its crosswalk season when the
@@ -238,6 +260,9 @@ impl<'a> SeasonResolver<'a> {
         crosswalk: Option<&Crosswalk>,
     ) -> Result<(usize, bool), MatcherError> {
         let Some(show) = graph::show_of_entry(chain[anchor].id, crosswalk) else {
+            if let Some(index) = self.grow_to_title(chain, hint).await? {
+                return Ok((index, false));
+            }
             self.grow(chain, hint).await?;
             return Ok(graph::by_index(chain, hint, anchor));
         };
@@ -275,6 +300,38 @@ impl<'a> SeasonResolver<'a> {
             }
         }
         Ok(graph::by_index(chain, hint, anchor))
+    }
+
+    /// Follow sequels until an entry's own title names the hint's season, and
+    /// return that entry's index. A split-cour part (`2nd Season Part 2`) takes
+    /// a chain slot of its own, so the hint is matched by title, not by slot.
+    /// `None` when no entry in the chain names it.
+    async fn grow_to_title(
+        &self,
+        chain: &mut Vec<Media>,
+        hint: u32,
+    ) -> Result<Option<usize>, MatcherError> {
+        loop {
+            if let Some(index) = chain
+                .iter()
+                .position(|media| graph::title_season_of(media) == Some(hint))
+            {
+                return Ok(Some(index));
+            }
+            if chain.len() >= MAX_CHAIN {
+                return Ok(None);
+            }
+            let Some(next) = chain
+                .last()
+                .and_then(|media| graph::step(media, MediaRelation::Sequel))
+            else {
+                return Ok(None);
+            };
+            let Some(media) = self.source.media(next).await? else {
+                return Ok(None);
+            };
+            chain.push(media);
+        }
     }
 
     /// Follow sequels until the chain is long enough for the hint.

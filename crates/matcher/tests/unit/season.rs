@@ -336,3 +336,77 @@ fn tmdb_candidate() -> Candidate {
         season: None,
     }
 }
+
+/// A TV entry with a romaji title, for the title-named season tests.
+fn titled(
+    id: i32,
+    romaji: &str,
+    episodes: i32,
+    relations: &[(&'static str, i32)],
+) -> serde_json::Value {
+    let edges: Vec<crate::season_support::Edge> = relations
+        .iter()
+        .map(|(relation, node)| (*relation, *node, "TV", Some(episodes), Some(2020)))
+        .collect();
+    let mut value = entry(id, "TV", Some(episodes), &edges);
+    value["title"]["romaji"] = serde_json::json!(romaji);
+    value
+}
+
+/// Re Zero: a season, a second season, its split-cour second part, and a third
+/// season. The part takes a chain slot, so the third season is chain position 4.
+fn rezero() -> Source {
+    Source::new(vec![
+        titled(
+            1,
+            "Re Zero kara Hajimeru Isekai Seikatsu",
+            25,
+            &[("SEQUEL", 2)],
+        ),
+        titled(
+            2,
+            "Re Zero kara Hajimeru Isekai Seikatsu 2nd Season",
+            25,
+            &[("PREQUEL", 1), ("SEQUEL", 3)],
+        ),
+        titled(
+            3,
+            "Re Zero kara Hajimeru Isekai Seikatsu 2nd Season Part 2",
+            12,
+            &[("PREQUEL", 2), ("SEQUEL", 4)],
+        ),
+        titled(
+            4,
+            "Re Zero kara Hajimeru Isekai Seikatsu 3rd Season",
+            16,
+            &[("PREQUEL", 3)],
+        ),
+    ])
+}
+
+#[tokio::test]
+async fn a_season_hint_is_matched_by_the_title_not_the_chain_slot() {
+    let source = rezero();
+    let target = resolved(&source, 4, Some(3), None).await;
+    assert_eq!(
+        target.media.id, 4,
+        "the 3rd Season entry, not the second part"
+    );
+}
+
+#[tokio::test]
+async fn a_candidate_takes_the_season_its_title_names_before_its_chain_slot() {
+    let source = rezero();
+    let third = Candidate::anilist_entry(&media(source.entry(4)));
+    let part = Candidate::anilist_entry(&media(source.entry(3)));
+    let annotated = resolver(&source)
+        .annotate(&[third, part], None)
+        .await
+        .expect("the source answers");
+    assert_eq!(annotated[0].season, Some(3));
+    assert_eq!(
+        annotated[1].season,
+        Some(2),
+        "the part names the second season"
+    );
+}
