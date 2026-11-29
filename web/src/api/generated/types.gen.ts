@@ -1124,6 +1124,10 @@ export type ActivityData = {
          * Comma-separated kinds to keep
          */
         kind?: string;
+        /**
+         * Only events with an id below this one
+         */
+        before?: number;
     };
     url: '/api/activity';
 };

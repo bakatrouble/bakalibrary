@@ -8,6 +8,8 @@ export interface ActivityFilters {
     limit: number;
     releaseId?: number;
     kinds: string[];
+    /** The id the next page starts below: the last event of the page before. */
+    before?: number;
 }
 
 /** The page's page-size choices. */
@@ -22,10 +24,14 @@ export function activityQuery(filters: ActivityFilters): {
     limit: number;
     release_id?: number;
     kind?: string;
+    before?: number;
 } {
-    const query: { limit: number; release_id?: number; kind?: string } = {
+    const query: { limit: number; release_id?: number; kind?: string; before?: number } = {
         limit: filters.limit,
     };
+    if (filters.before !== undefined) {
+        query.before = filters.before;
+    }
     if (filters.releaseId !== undefined) {
         query.release_id = filters.releaseId;
     }

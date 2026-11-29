@@ -30,6 +30,13 @@ describe('activityQuery', () => {
         });
     });
 
+    it('sends the cursor only for a later page', () => {
+        expect(activityQuery({ limit: 50, kinds: [], before: 120 })).toEqual({
+            limit: 50,
+            before: 120,
+        });
+    });
+
     it('offers page sizes the route accepts', () => {
         expect(ACTIVITY_LIMITS.every((limit) => limit > 0 && limit <= 500)).toBe(true);
     });

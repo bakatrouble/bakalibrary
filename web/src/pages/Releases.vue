@@ -8,12 +8,12 @@
     import UInput from '@nuxt/ui/components/Input.vue';
     import ULink from '@nuxt/ui/components/Link.vue';
     import USelect from '@nuxt/ui/components/Select.vue';
-    import UTable from '@nuxt/ui/components/Table.vue';
     import { useQuery, useQueryClient } from '@tanstack/vue-query';
     import { computed, ref, watch } from 'vue';
     import { useRoute } from 'vue-router';
     import { rematchReleases } from '@/api/actions';
     import { type ReleaseFilters, releaseListOptions, sourcesQuery } from '@/api/queries';
+    import AppTable from '@/components/AppTable.vue';
     import StateBadge from '@/components/StateBadge.vue';
     import { typeColor } from '@/model/badges';
     import { matchedTitle } from '@/model/candidates';
@@ -306,47 +306,45 @@
                 </p>
             </div>
             <u-empty v-if="items.length === 0" description="No release matches these filters." />
-            <div v-else class="overflow-x-auto rounded-lg border border-default bg-elevated">
-                <u-table :data="tableRows" :columns="columns">
-                    <template #select-header>
-                        <u-checkbox
-                            :model-value="allVisibleSelected"
-                            aria-label="Select every shown release"
-                            @update:model-value="toggleVisible"
-                        />
-                    </template>
-                    <template #select-cell="{ row }">
-                        <u-checkbox
-                            :model-value="selected.includes(row.original.id)"
-                            :aria-label="`Select release ${row.original.id}`"
-                            @update:model-value="toggle(row.original.id)"
-                        />
-                    </template>
-                    <template #rel_path-cell="{ row }">
-                        <u-link
-                            :to="`/releases/${row.original.id}`"
-                            class="font-medium break-all underline-offset-2 hover:underline"
-                        >
-                            {{ row.original.rel_path }}
-                        </u-link>
-                    </template>
-                    <template #state-cell="{ row }">
-                        <state-badge :state="row.original.state" />
-                    </template>
-                    <template #kind-cell="{ row }">
-                        <u-badge
-                            v-if="row.original.kind !== '—'"
-                            :color="typeColor(row.original.kind)"
-                            variant="subtle"
-                            :label="row.original.kind"
-                        />
-                        <span v-else class="text-muted">—</span>
-                    </template>
-                    <template #scanned-cell="{ row }">
-                        <span class="whitespace-nowrap text-muted">{{ row.original.scanned }}</span>
-                    </template>
-                </u-table>
-            </div>
+            <app-table :data="tableRows" :columns="columns">
+                <template #select-header>
+                    <u-checkbox
+                        :model-value="allVisibleSelected"
+                        aria-label="Select every shown release"
+                        @update:model-value="toggleVisible"
+                    />
+                </template>
+                <template #select-cell="{ row }">
+                    <u-checkbox
+                        :model-value="selected.includes(row.original.id)"
+                        :aria-label="`Select release ${row.original.id}`"
+                        @update:model-value="toggle(row.original.id)"
+                    />
+                </template>
+                <template #rel_path-cell="{ row }">
+                    <u-link
+                        :to="`/releases/${row.original.id}`"
+                        class="font-medium break-all underline-offset-2 hover:underline"
+                    >
+                        {{ row.original.rel_path }}
+                    </u-link>
+                </template>
+                <template #state-cell="{ row }">
+                    <state-badge :state="row.original.state" />
+                </template>
+                <template #kind-cell="{ row }">
+                    <u-badge
+                        v-if="row.original.kind !== '—'"
+                        :color="typeColor(row.original.kind)"
+                        variant="subtle"
+                        :label="row.original.kind"
+                    />
+                    <span v-else class="text-muted">—</span>
+                </template>
+                <template #scanned-cell="{ row }">
+                    <span class="whitespace-nowrap text-muted">{{ row.original.scanned }}</span>
+                </template>
+            </app-table>
         </template>
     </div>
 </template>

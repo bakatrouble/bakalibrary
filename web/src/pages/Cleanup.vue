@@ -4,13 +4,13 @@
     import UButton from '@nuxt/ui/components/Button.vue';
     import UCheckbox from '@nuxt/ui/components/Checkbox.vue';
     import UEmpty from '@nuxt/ui/components/Empty.vue';
-    import UTable from '@nuxt/ui/components/Table.vue';
     import UTabs from '@nuxt/ui/components/Tabs.vue';
     import { useQuery, useQueryClient } from '@tanstack/vue-query';
     import { computed, ref } from 'vue';
     import { purgeTrashItem, restoreTrashItem, trashPaths } from '@/api/actions';
     import type { CleanupRowView, TrashItemView } from '@/api/generated';
     import { cleanupQuery, trashQuery } from '@/api/queries';
+    import AppTable from '@/components/AppTable.vue';
     import { typeColor } from '@/model/badges';
     import { canTrash, reasonLabel, rowKey, selectedRows, selectionSummary } from '@/model/cleanup';
     import { formatBytes } from '@/model/plan';
@@ -298,11 +298,7 @@
                         offered; {{ selectableCount }} selectable.
                     </p>
 
-                    <u-table
-                        :data="rows"
-                        :columns="folderColumns"
-                        class="rounded-lg border border-default bg-elevated"
-                    >
+                    <app-table :data="rows" :columns="folderColumns">
                         <template #select-header>
                             <u-checkbox
                                 :model-value="allSelectable"
@@ -348,7 +344,7 @@
                                 {{ formatInstant(row.original.last_changed) }}
                             </span>
                         </template>
-                    </u-table>
+                    </app-table>
 
                     <section
                         v-for="row in expandedRows"
@@ -502,11 +498,7 @@
                         </u-button>
                     </div>
 
-                    <u-table
-                        :data="trashItems"
-                        :columns="trashColumns"
-                        class="rounded-lg border border-default bg-elevated"
-                    >
+                    <app-table :data="trashItems" :columns="trashColumns">
                         <template #select-header>
                             <u-checkbox
                                 :model-value="allTrashSelected"
@@ -592,7 +584,7 @@
                                 </u-button>
                             </div>
                         </template>
-                    </u-table>
+                    </app-table>
                 </template>
             </template>
         </template>

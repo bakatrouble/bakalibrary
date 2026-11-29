@@ -4,11 +4,11 @@
     import UButton from '@nuxt/ui/components/Button.vue';
     import UEmpty from '@nuxt/ui/components/Empty.vue';
     import ULink from '@nuxt/ui/components/Link.vue';
-    import UTable from '@nuxt/ui/components/Table.vue';
     import { useQuery, useQueryClient } from '@tanstack/vue-query';
     import { computed, ref } from 'vue';
     import { switchInRelease } from '@/api/actions';
     import { problemsQuery, releaseListOptions } from '@/api/queries';
+    import AppTable from '@/components/AppTable.vue';
     import { typeColor } from '@/model/badges';
     import {
         type DuplicateRow,
@@ -149,7 +149,7 @@
                 <h2 class="border-b border-default px-4 py-2 text-sm font-medium">
                     Duplicate releases <span class="text-muted">({{ counts.duplicates }})</span>
                 </h2>
-                <u-table :data="duplicates" :columns="duplicateColumns" class="rounded-b-lg">
+                <app-table :data="duplicates" :columns="duplicateColumns">
                     <template #winner-cell="{ row }">
                         <u-link
                             v-if="row.original.winnerId !== undefined"
@@ -193,7 +193,7 @@
                             }}
                         </u-button>
                     </template>
-                </u-table>
+                </app-table>
             </section>
 
             <section

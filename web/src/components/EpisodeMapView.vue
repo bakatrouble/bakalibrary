@@ -1,8 +1,8 @@
 <script setup lang="ts">
     import UCard from '@nuxt/ui/components/Card.vue';
-    import UTable from '@nuxt/ui/components/Table.vue';
     import { computed } from 'vue';
     import type { FileView } from '@/api/generated';
+    import AppTable from '@/components/AppTable.vue';
     import { episodeMap } from '@/model/files';
     import type { ParsedRelease } from '@/model/parsed';
 
@@ -37,12 +37,7 @@
         <p v-if="rows.length === 0" class="mt-3 text-sm text-muted">
             The release has no main video.
         </p>
-        <u-table
-            v-else
-            :data="tableRows"
-            :columns="columns"
-            class="mt-3 rounded-md border border-default"
-        >
+        <app-table v-else :data="tableRows" :columns="columns">
             <template #parsed-cell="{ row }">
                 <span class="font-mono text-xs">
                     <template v-if="row.original.parsedEpisode">
@@ -59,6 +54,6 @@
                     <span v-if="!row.original.stored" class="ml-1 text-muted">(preview)</span>
                 </span>
             </template>
-        </u-table>
+        </app-table>
     </u-card>
 </template>

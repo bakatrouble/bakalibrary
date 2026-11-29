@@ -4,11 +4,11 @@
     import UCard from '@nuxt/ui/components/Card.vue';
     import UEmpty from '@nuxt/ui/components/Empty.vue';
     import UFileUpload from '@nuxt/ui/components/FileUpload.vue';
-    import UTable from '@nuxt/ui/components/Table.vue';
     import { useQuery, useQueryClient } from '@tanstack/vue-query';
     import { computed, ref } from 'vue';
     import { exportOverrideRules, importOverrideRules } from '@/api/actions';
     import { configQuery } from '@/api/queries';
+    import AppTable from '@/components/AppTable.vue';
     import {
         configEmpty,
         flattenConfig,
@@ -116,12 +116,7 @@
         <template v-else>
             <u-empty v-if="empty" description="The daemon runs on defaults." />
 
-            <u-table
-                v-else
-                :data="rows"
-                :columns="configColumns"
-                class="rounded-lg border border-default bg-elevated"
-            />
+            <app-table v-else :data="rows" :columns="configColumns" />
 
             <u-card aria-label="Override rules">
                 <h2 class="text-sm font-medium">Override rules</h2>

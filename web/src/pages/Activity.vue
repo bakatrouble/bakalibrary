@@ -2,15 +2,15 @@
     import UAlert from '@nuxt/ui/components/Alert.vue';
     import UBadge from '@nuxt/ui/components/Badge.vue';
     import UButton from '@nuxt/ui/components/Button.vue';
-    import UCheckboxGroup from '@nuxt/ui/components/CheckboxGroup.vue';
-    import UCollapsible from '@nuxt/ui/components/Collapsible.vue';
     import UEmpty from '@nuxt/ui/components/Empty.vue';
-    import UFormField from '@nuxt/ui/components/FormField.vue';
     import ULink from '@nuxt/ui/components/Link.vue';
     import USelect from '@nuxt/ui/components/Select.vue';
+    import USelectMenu from '@nuxt/ui/components/SelectMenu.vue';
     import { useQuery } from '@tanstack/vue-query';
-    import { computed, ref } from 'vue';
+    import { computed, ref, watch } from 'vue';
+    import type { EventView } from '@/api/generated';
     import { activityOptions, releaseListOptions } from '@/api/queries';
+    import AppTable from '@/components/AppTable.vue';
     import {
         ACTIVITY_LIMITS,
         eventActor,
@@ -22,19 +22,37 @@
     import { EVENT_KINDS } from '@/realtime/invalidation';
     import { formatInstant } from '@/utils/instant';
 
+    // A select cannot take an empty value, so "any" stands for no release.
+    const ANY = 'any';
+
     const limit = ref<(typeof ACTIVITY_LIMITS)[number]>(50);
     const releaseId = ref('');
     const kinds = ref<(typeof EVENT_KINDS)[number][]>([]);
+    /** The cursors of the pages before this one: the last event id of each. */
+    const cursors = ref<number[]>([]);
+    const expandedId = ref<number | undefined>();
 
     const filters = computed(() => ({
         limit: limit.value,
         releaseId: releaseId.value.length === 0 ? undefined : Number(releaseId.value),
         kinds: kinds.value,
+        before: cursors.value.at(-1),
     }));
 
     const query = useQuery(() => activityOptions(filters.value));
     const releases = useQuery(releaseListOptions({}));
-    const events = computed(() => query.data.value ?? []);
+    const events = computed<EventView[]>(() => query.data.value ?? []);
+    const canGoNext = computed(() => events.value.length === limit.value);
+    const pageNumber = computed(() => cursors.value.length + 1);
+    const expandedEvent = computed(() =>
+        events.value.find((event) => event.id === expandedId.value),
+    );
+
+    // A new filter or page size starts again from the newest event.
+    watch([limit, releaseId, kinds], () => {
+        cursors.value = [];
+        expandedId.value = undefined;
+    });
 
     const errorMessage = computed(() =>
         query.error.value instanceof Error
@@ -42,8 +60,6 @@
             : 'The activity could not be loaded.',
     );
 
-    // A select cannot take an empty value, so "any" stands for no release.
-    const ANY = 'any';
     const releaseChoice = computed({
         get: () => releaseId.value || ANY,
         set: (value: string) => {
@@ -60,10 +76,36 @@
     ]);
     const kindItems = EVENT_KINDS.map((kind) => ({ label: kindLabel(kind), value: kind }));
 
+    const columns = [
+        { id: 'at', header: 'Time' },
+        { id: 'kind', header: 'Kind' },
+        { id: 'release', header: 'Release' },
+        { id: 'subject', header: 'Subject' },
+        { id: 'actor', header: 'By' },
+        { id: 'payload', header: '' },
+    ];
+
+    function nextPage(): void {
+        const last = events.value.at(-1);
+        if (last !== undefined && canGoNext.value) {
+            cursors.value = [...cursors.value, last.id];
+            expandedId.value = undefined;
+        }
+    }
+
+    function previousPage(): void {
+        cursors.value = cursors.value.slice(0, -1);
+        expandedId.value = undefined;
+    }
+
     function reset(): void {
         limit.value = 50;
         releaseId.value = '';
         kinds.value = [];
+    }
+
+    function togglePayload(id: number): void {
+        expandedId.value = expandedId.value === id ? undefined : id;
     }
 </script>
 
@@ -73,86 +115,130 @@
             <h1 class="text-2xl font-semibold tracking-tight">Activity</h1>
             <p class="mt-1 text-sm text-muted">
                 The stored event log, newest first. Events that arrive while the page is open reload
-                it over the live stream.
+                it over the live stream. Filter by kind or release in the column headers.
             </p>
         </div>
 
-        <section
-            aria-label="Filters"
-            class="flex flex-col gap-3 rounded-lg border border-default bg-elevated p-4"
-        >
-            <div class="flex flex-wrap items-end gap-3">
-                <u-form-field label="Page size">
-                    <u-select v-model="limit" :items="limitItems" class="w-24" />
-                </u-form-field>
-                <u-form-field label="Release">
-                    <u-select v-model="releaseChoice" :items="releaseItems" class="max-w-80" />
-                </u-form-field>
-                <u-button color="neutral" variant="outline" size="sm" type="button" @click="reset">
-                    Reset
+        <div class="flex flex-wrap items-end gap-3">
+            <u-form-field label="Page size">
+                <u-select v-model="limit" :items="limitItems" class="w-24" />
+            </u-form-field>
+            <u-button color="neutral" variant="outline" size="sm" type="button" @click="reset">
+                Reset filters
+            </u-button>
+            <div class="ml-auto flex items-center gap-2">
+                <span class="text-xs text-muted">Page {{ pageNumber }}</span>
+                <u-button
+                    color="neutral"
+                    variant="outline"
+                    size="sm"
+                    type="button"
+                    :disabled="cursors.length === 0 || query.isFetching.value"
+                    @click="previousPage"
+                >
+                    Previous
+                </u-button>
+                <u-button
+                    color="neutral"
+                    variant="outline"
+                    size="sm"
+                    type="button"
+                    :disabled="!canGoNext || query.isFetching.value"
+                    @click="nextPage"
+                >
+                    Next
                 </u-button>
             </div>
-            <u-form-field label="Kinds">
-                <u-checkbox-group
-                    v-model="kinds"
-                    :items="kindItems"
-                    orientation="horizontal"
-                    :ui="{ fieldset: 'flex flex-wrap gap-x-4 gap-y-1' }"
-                />
-            </u-form-field>
-        </section>
+        </div>
 
         <p v-if="query.isPending.value" class="text-sm text-muted" role="status">
             Loading the activity…
         </p>
 
         <u-alert
+            v-else-if="query.error.value"
             color="error"
             variant="subtle"
-            v-else-if="query.error.value"
             :description="errorMessage"
         />
 
-        <template v-else>
-            <p class="text-sm text-muted">
-                {{ events.length }} events
-                {{ kinds.length > 0 || releaseId.length > 0 ? 'match these filters' : 'shown' }}
-            </p>
+        <u-empty v-else-if="events.length === 0" description="Nothing matches these filters." />
 
-            <u-empty v-if="events.length === 0" description="Nothing matches these filters." />
+        <app-table :data="events" :columns="columns">
+            <template #kind-header>
+                <div class="flex flex-col gap-1">
+                    <span>Kind</span>
+                    <u-select-menu
+                        v-model="kinds"
+                        :items="kindItems"
+                        value-key="value"
+                        multiple
+                        placeholder="any kind"
+                        class="w-44 font-normal"
+                    />
+                </div>
+            </template>
+            <template #release-header>
+                <div class="flex flex-col gap-1">
+                    <span>Release</span>
+                    <u-select
+                        v-model="releaseChoice"
+                        :items="releaseItems"
+                        class="w-56 font-normal"
+                    />
+                </div>
+            </template>
+            <template #at-cell="{ row }">
+                <span class="whitespace-nowrap text-muted">{{
+                    formatInstant(row.original.at)
+                }}</span>
+            </template>
+            <template #kind-cell="{ row }">
+                <u-badge
+                    :color="typeColor(row.original.kind.split('.')[0])"
+                    variant="subtle"
+                    :label="row.original.kind"
+                />
+            </template>
+            <template #release-cell="{ row }">
+                <u-link
+                    v-if="row.original.release_id !== undefined"
+                    :to="`/releases/${row.original.release_id}`"
+                    class="text-xs text-muted transition-colors hover:text-highlighted"
+                >
+                    #{{ row.original.release_id }}
+                </u-link>
+                <span v-else class="text-muted">—</span>
+            </template>
+            <template #subject-cell="{ row }">
+                <span class="break-all">{{ eventHeadline(row.original) }}</span>
+            </template>
+            <template #actor-cell="{ row }">
+                <span class="text-xs text-muted">{{ eventActor(row.original) ?? '—' }}</span>
+            </template>
+            <template #payload-cell="{ row }">
+                <u-button
+                    color="neutral"
+                    variant="ghost"
+                    size="sm"
+                    type="button"
+                    :aria-expanded="expandedId === row.original.id"
+                    @click="togglePayload(row.original.id)"
+                >
+                    {{ expandedId === row.original.id ? 'Hide' : 'Payload' }}
+                </u-button>
+            </template>
+        </app-table>
 
-            <ul v-else class="divide-y divide-default rounded-lg border border-default bg-elevated">
-                <li v-for="event in events" :key="event.id">
-                    <u-collapsible class="px-4 py-2 text-sm">
-                        <div class="flex cursor-pointer flex-wrap items-baseline gap-x-3 gap-y-1">
-                            <span class="text-xs text-muted">{{ formatInstant(event.at) }}</span>
-                            <u-badge
-                                :color="typeColor(event.kind.split('.')[0])"
-                                variant="subtle"
-                                :label="event.kind"
-                            />
-                            <u-link
-                                v-if="event.release_id !== undefined"
-                                :to="`/releases/${event.release_id}`"
-                                class="text-xs text-muted transition-colors hover:text-highlighted"
-                            >
-                                release #{{ event.release_id }}
-                            </u-link>
-                            <span v-if="eventHeadline(event).length > 0" class="min-w-0 break-all">
-                                {{ eventHeadline(event) }}
-                            </span>
-                            <span v-if="eventActor(event) !== undefined" class="text-xs text-muted">
-                                by {{ eventActor(event) }}
-                            </span>
-                        </div>
-                        <template #content>
-                            <pre
-                                class="mt-2 overflow-x-auto rounded-md bg-default p-3 text-xs"
-                            >{{ prettyPayload(event.payload) }}</pre>
-                        </template>
-                    </u-collapsible>
-                </li>
-            </ul>
-        </template>
+        <section
+            v-if="expandedEvent !== undefined"
+            aria-label="Event payload"
+            class="rounded-lg border border-default bg-elevated p-4"
+        >
+            <p class="text-sm font-medium">{{ expandedEvent.kind }} · #{{ expandedEvent.id }}</p>
+            <pre class="mt-2 overflow-x-auto rounded-md bg-default p-3 text-xs">{{
+                prettyPayload(expandedEvent.payload)
+            }}</pre>
+        </section>
     </div>
 </template>
