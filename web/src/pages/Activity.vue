@@ -26,12 +26,11 @@
     // A select cannot take an empty value, so "any" stands for no release.
     const ANY = 'any';
 
-    const limit = ref<(typeof ACTIVITY_LIMITS)[number]>(50);
+    const limit = ref<(typeof ACTIVITY_LIMITS)[number]>(20);
     const releaseId = ref('');
     const kinds = ref<(typeof EVENT_KINDS)[number][]>([]);
     /** The cursors of the pages before this one: the last event id of each. */
     const cursors = ref<number[]>([]);
-    const expandedId = ref<number | undefined>();
 
     const filters = computed(() => ({
         limit: limit.value,
@@ -45,14 +44,10 @@
     const events = computed<EventView[]>(() => query.data.value ?? []);
     const canGoNext = computed(() => events.value.length === limit.value);
     const pageNumber = computed(() => cursors.value.length + 1);
-    const expandedEvent = computed(() =>
-        events.value.find((event) => event.id === expandedId.value),
-    );
 
     // A new filter or page size starts again from the newest event.
     watch([limit, releaseId, kinds], () => {
         cursors.value = [];
-        expandedId.value = undefined;
     });
 
     const errorMessage = computed(() =>
@@ -90,7 +85,6 @@
         const last = events.value.at(-1);
         if (last !== undefined && canGoNext.value) {
             cursors.value = [...cursors.value, last.id];
-            expandedId.value = undefined;
         }
     }
 
@@ -101,7 +95,6 @@
     function goToPage(page: number): void {
         if (page < pageNumber.value) {
             cursors.value = cursors.value.slice(0, Math.max(0, page - 1));
-            expandedId.value = undefined;
         } else if (page === pageNumber.value + 1) {
             nextPage();
         }
@@ -111,13 +104,9 @@
     const pageTotal = computed(() => (pageNumber.value + (canGoNext.value ? 1 : 0)) * limit.value);
 
     function reset(): void {
-        limit.value = 50;
+        limit.value = 20;
         releaseId.value = '';
         kinds.value = [];
-    }
-
-    function togglePayload(id: number): void {
-        expandedId.value = expandedId.value === id ? undefined : id;
     }
 </script>
 
@@ -162,7 +151,7 @@
 
         <u-empty v-else-if="events.length === 0" description="Nothing matches these filters." />
 
-        <app-table :data="events" :columns="columns">
+        <app-table :data="events" :columns="columns" :scroll="false">
             <template #kind-header>
                 <div class="flex flex-col gap-1">
                     <span>Kind</span>
@@ -220,23 +209,17 @@
                     variant="ghost"
                     size="sm"
                     type="button"
-                    :aria-expanded="expandedId === row.original.id"
-                    @click="togglePayload(row.original.id)"
+                    :aria-expanded="row.getIsExpanded()"
+                    @click="row.toggleExpanded()"
                 >
-                    {{ expandedId === row.original.id ? 'Hide' : 'Payload' }}
+                    {{ row.getIsExpanded() ? 'Hide' : 'Payload' }}
                 </u-button>
             </template>
+            <template #expanded="{ row }">
+                <pre class="max-w-full text-xs break-all whitespace-pre-wrap text-muted">{{
+                        prettyPayload(row.original.payload)
+                    }}</pre>
+            </template>
         </app-table>
-
-        <section
-            v-if="expandedEvent !== undefined"
-            aria-label="Event payload"
-            class="rounded-lg border border-default bg-elevated p-4"
-        >
-            <p class="text-sm font-medium">{{ expandedEvent.kind }} · #{{ expandedEvent.id }}</p>
-            <pre class="mt-2 overflow-x-auto rounded-md bg-default p-3 text-xs">{{
-                prettyPayload(expandedEvent.payload)
-            }}</pre>
-        </section>
     </div>
 </template>

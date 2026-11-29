@@ -13,7 +13,7 @@ export interface ActivityFilters {
 }
 
 /** The page's page-size choices. */
-export const ACTIVITY_LIMITS = [50, 100, 250, 500] as const;
+export const ACTIVITY_LIMITS = [20, 50, 100, 250, 500] as const;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === 'object' && value !== null && !Array.isArray(value);

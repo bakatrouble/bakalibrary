@@ -9,11 +9,18 @@
         data: T[];
         columns: TableColumn<T>[];
         barActive?: boolean;
+        // A table can leave its rows unscrolled, so the page scrolls instead.
+        scroll?: boolean;
     }>();
 </script>
 
 <template>
-    <div class="max-h-[70vh] overflow-auto rounded-lg border border-default bg-elevated">
+    <div
+        :class="[
+            'rounded-lg border border-default bg-elevated',
+            scroll === false ? '' : 'max-h-[70vh] overflow-auto',
+        ]"
+    >
         <div
             v-if="barActive && $slots.bar"
             class="sticky top-0 z-10 flex flex-wrap items-center gap-3 bg-elevated px-3 py-2"
