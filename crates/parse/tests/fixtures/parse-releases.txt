@@ -41,7 +41,7 @@ Movies/Adams.abler.2005.1080p.BluRay.3xRus.Dan.HDCLUB-SbR.mkv	-	2005	movie	Adams
 Movies/Avatar.The Way of Water.Rip by SeRoGa00.mkv	-	-	movie	Avatar The Way of Water	avatar the way of water
 Movies/Borat.2.2020.1080p.WEB-DL.ExKinoRay.mkv	-	2020	movie	Borat 2	borat 2
 Movies/Borat.Cultural.Learnings.of.America.for.Make.Benefit.Glorious.Nation.of.Kazakhstan.2006.BluRay.1080p.x264.DTS.Rus-TiMELORDS.mkv	-	2006	movie	Borat Cultural Learnings of America for Make Benefit Glorious Nation of Kazakhstan	borat cultural learnings of america for make benefit glorious nation of kazakhstan
-Movies/Evangelion.3.0+1.01.Thrice.Upon.a.Time.2021.1080p.AMZN.WEB-DL.DD+.5.1.H.264-RMB.mkv	-	2021	episode	Evangelion 3	evangelion 3
+Movies/Evangelion.3.0+1.01.Thrice.Upon.a.Time.2021.1080p.AMZN.WEB-DL.DD+.5.1.H.264-RMB.mkv	-	2021	movie	Evangelion 3	evangelion 3
 Movies/Helluva.Boss.S01.WEBRip.1080p.NewStation	1	-	episode	Helluva Boss	helluva boss
 Movies/Inland Empire.2006.BD.Rip.1080p.h264.3xRus.Eng.mkv	-	2006	movie	Inland Empire	inland empire
 Movies/Jay and Silent Bob Reboot 2019 1080p BluRay DD+5.1 x264-SbR_Kyle.mkv	-	2019	movie	Jay and Silent Bob Reboot	jay and silent bob reboot

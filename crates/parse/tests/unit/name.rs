@@ -182,3 +182,11 @@ fn a_special_numbered_zero_is_an_extra_with_no_episode() {
     assert_eq!(episode.episode, Some(EpisodeNumber::new(5)));
     assert_eq!(episode.kind, Some(KindHint::Episode));
 }
+
+#[test]
+fn a_film_with_a_dotted_version_number_is_a_movie_not_an_episode() {
+    let parsed = parse_name(
+        "Evangelion.3.0+1.01.Thrice.Upon.a.Time.2021.1080p.AMZN.WEB-DL.DD+.5.1.H.264-RMB.mkv",
+    );
+    assert_eq!(parsed.kind, Some(KindHint::Movie), "{parsed:?}");
+}

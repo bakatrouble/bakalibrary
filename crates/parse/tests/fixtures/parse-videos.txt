@@ -310,7 +310,7 @@ Movies/Adams.abler.2005.1080p.BluRay.3xRus.Dan.HDCLUB-SbR.mkv	Adams abler	-	-	mo
 Movies/Avatar.The Way of Water.Rip by SeRoGa00.mkv	Avatar The Way of Water	-	-	movie
 Movies/Borat.2.2020.1080p.WEB-DL.ExKinoRay.mkv	Borat 2	-	-	movie
 Movies/Borat.Cultural.Learnings.of.America.for.Make.Benefit.Glorious.Nation.of.Kazakhstan.2006.BluRay.1080p.x264.DTS.Rus-TiMELORDS.mkv	Borat Cultural Learnings of America for Make Benefit Glorious Nation of Kazakhstan	-	-	movie
-Movies/Evangelion.3.0+1.01.Thrice.Upon.a.Time.2021.1080p.AMZN.WEB-DL.DD+.5.1.H.264-RMB.mkv	Evangelion 3	-	0	episode
+Movies/Evangelion.3.0+1.01.Thrice.Upon.a.Time.2021.1080p.AMZN.WEB-DL.DD+.5.1.H.264-RMB.mkv	Evangelion 3	-	0	movie
 Movies/Helluva.Boss.S01.WEBRip.1080p.NewStation/Helluva.Boss.S01E00.WEBRip.1080p.NewStation.mkv	Helluva Boss	1	0	episode
 Movies/Helluva.Boss.S01.WEBRip.1080p.NewStation/Helluva.Boss.S01E01.WEBRip.1080p.NewStation.mkv	Helluva Boss	1	1	episode
 Movies/Helluva.Boss.S01.WEBRip.1080p.NewStation/Helluva.Boss.S01E02.WEBRip.1080p.NewStation.mkv	Helluva Boss	1	2	episode

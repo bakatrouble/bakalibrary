@@ -90,7 +90,25 @@ fn from_elements(elements: &[Element], input: &str, siblings: &[&str]) -> Parsed
     } else if theatrical && episode.is_none() {
         Some(KindHint::Movie)
     } else {
-        kind_hint(media_type.as_deref(), episode, input, siblings)
+        // Anitomy reads a dotted version such as `3.0+1.01` as episode 0; no
+        // release numbers an episode 0 except a special, so it is no episode
+        // for the kind.
+        let hint = kind_hint(
+            media_type.as_deref(),
+            episode.filter(|number| number.whole > 0),
+            input,
+            siblings,
+        );
+        // A release with a year and no episode number is a film; the episode
+        // hint then came from a number inside the episode title.
+        if hint == Some(KindHint::Episode)
+            && episode.is_none_or(|number| number.whole == 0)
+            && year.is_some()
+        {
+            Some(KindHint::Movie)
+        } else {
+            hint
+        }
     };
     ParsedName {
         title: title.filter(|value| !value.is_empty()),
