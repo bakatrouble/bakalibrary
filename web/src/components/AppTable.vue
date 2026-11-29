@@ -16,8 +16,9 @@
     <div class="max-h-[70vh] overflow-auto rounded-lg border border-default bg-elevated">
         <div
             v-if="barActive && $slots.bar"
-            class="sticky top-0 z-10 flex flex-wrap items-center gap-3 border-b border-default bg-elevated px-3 py-2"
+            class="sticky top-0 z-10 flex flex-wrap items-center gap-3 bg-elevated px-3 py-2"
         >
+            <slot v-if="$slots['select-header']" name="select-header" />
             <slot name="bar" />
         </div>
         <u-table

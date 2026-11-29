@@ -91,7 +91,7 @@
         { id: 'select', header: '' },
         { id: 'path', header: 'Path' },
         { id: 'reason', header: 'Reason' },
-        { id: 'actions', header: '' },
+        { id: 'actions', header: 'Restore or delete' },
     ];
 
     function toggle(set: Set<string>, key: string): Set<string> {
@@ -303,14 +303,6 @@
                 />
 
                 <template v-else>
-                    <p class="text-xs text-muted">
-                        {{ folderCount }} folder{{ folderCount === 1 ? '' : 's' }} and
-                        {{ rows.length - folderCount }} loose file{{
-                            rows.length - folderCount === 1 ? '' : 's'
-                        }}
-                        offered; {{ selectableCount }} selectable.
-                    </p>
-
                     <app-table
                         :data="rows"
                         :columns="folderColumns"
@@ -470,48 +462,49 @@
                 </p>
                 <u-empty v-else-if="trashItems.length === 0" description="The trash is empty." />
                 <template v-else>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <u-button
-                            color="neutral"
-                            variant="solid"
-                            size="sm"
-                            type="button"
-                            :disabled="busy !== undefined || !enabled"
-                            @click="runBatch(trashItems, 'restore')"
-                        >
-                            Restore all
-                        </u-button>
-                        <u-button
-                            color="error"
-                            variant="solid"
-                            size="sm"
-                            type="button"
-                            :disabled="busy !== undefined || !enabled"
-                            @click="askDelete('all')"
-                        >
-                            {{
-                                confirmDelete === 'all'
-                                    ? `Confirm delete all ${trashItems.length}`
-                                    : 'Delete all'
-                            }}
-                        </u-button>
-                        <u-button
-                            v-if="confirmDelete !== undefined"
-                            color="neutral"
-                            variant="ghost"
-                            size="sm"
-                            type="button"
-                            @click="confirmDelete = undefined"
-                        >
-                            Cancel
-                        </u-button>
-                    </div>
-
                     <app-table
                         :data="trashItems"
                         :columns="trashColumns"
                         :bar-active="selectedTrash.length > 0"
                     >
+                        <template #actions-header>
+                            <div class="flex flex-wrap justify-end gap-2">
+                                <u-button
+                                    color="neutral"
+                                    variant="solid"
+                                    size="sm"
+                                    type="button"
+                                    :disabled="busy !== undefined || !enabled"
+                                    @click="runBatch(trashItems, 'restore')"
+                                >
+                                    Restore all
+                                </u-button>
+                                <u-button
+                                    color="error"
+                                    variant="solid"
+                                    size="sm"
+                                    type="button"
+                                    :disabled="busy !== undefined || !enabled"
+                                    @click="askDelete('all')"
+                                >
+                                    {{
+                                        confirmDelete === 'all'
+                                            ? `Confirm delete all ${trashItems.length}`
+                                            : 'Delete all'
+                                    }}
+                                </u-button>
+                                <u-button
+                                    v-if="confirmDelete !== undefined"
+                                    color="neutral"
+                                    variant="ghost"
+                                    size="sm"
+                                    type="button"
+                                    @click="confirmDelete = undefined"
+                                >
+                                    Cancel
+                                </u-button>
+                            </div>
+                        </template>
                         <template #bar>
                             <span class="text-sm">{{ selectedTrash.length }} selected</span>
                             <u-button
