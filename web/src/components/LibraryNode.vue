@@ -26,6 +26,7 @@
 <template>
     <li>
         <div
+            :title="node.target !== undefined ? `→ ${node.target}` : undefined"
             class="flex min-w-0 items-center gap-x-2 px-3 py-1.5 text-sm whitespace-nowrap hover:bg-default"
             :style="{ paddingLeft: `${0.75 + depth * 1.25}rem` }"
         >
@@ -57,13 +58,6 @@
                 <span class="min-w-0 truncate" :title="node.name">{{ node.name }}</span>
                 <span v-if="node.kind !== undefined" class="shrink-0">
                     <u-badge color="neutral" variant="subtle" :label="node.kind" />
-                </span>
-                <span
-                    v-if="node.target !== undefined"
-                    class="truncate text-xs text-muted"
-                    :title="node.target"
-                >
-                    → {{ node.target }}
                 </span>
             </template>
             <u-link
