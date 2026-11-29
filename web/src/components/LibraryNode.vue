@@ -26,7 +26,7 @@
 <template>
     <li>
         <div
-            class="flex flex-wrap items-center gap-x-2 gap-y-1 px-3 py-1.5 text-sm hover:bg-default"
+            class="flex min-w-0 items-center gap-x-2 px-3 py-1.5 text-sm whitespace-nowrap hover:bg-default"
             :style="{ paddingLeft: `${0.75 + depth * 1.25}rem` }"
         >
             <template v-if="node.folder">
@@ -34,7 +34,7 @@
                     color="neutral"
                     variant="ghost"
                     size="sm"
-                    class="flex min-w-0 items-center gap-1.5"
+                    class="flex min-w-0 flex-1 items-center gap-1.5"
                     type="button"
                     :aria-expanded="open"
                     :aria-label="`${open ? 'Collapse' : 'Expand'} ${node.name}`"
@@ -43,20 +43,21 @@
                     <span aria-hidden="true" class="w-3 text-xs text-muted">{{
                         open ? '▾' : '▸'
                     }}</span>
-                    <span class="font-medium break-all">{{ node.name }}</span>
+                    <span class="min-w-0 truncate font-medium" :title="node.name">{{
+                        node.name
+                    }}</span>
                 </u-button>
-                <span class="text-xs text-muted">{{ nodeSummary(node) }}</span>
-                <u-badge color="neutral" variant="subtle" :label="node.kind ?? 'dir'" />
+                <span class="shrink-0 text-xs text-muted">{{ nodeSummary(node) }}</span>
+                <span class="shrink-0"
+                    ><u-badge color="neutral" variant="subtle" :label="node.kind ?? 'dir'" /></span
+                >
             </template>
             <template v-else>
                 <span class="w-3" aria-hidden="true" />
-                <span class="min-w-0 break-all">{{ node.name }}</span>
-                <u-badge
-                    v-if="node.kind !== undefined"
-                    color="neutral"
-                    variant="subtle"
-                    :label="node.kind"
-                />
+                <span class="min-w-0 truncate" :title="node.name">{{ node.name }}</span>
+                <span v-if="node.kind !== undefined" class="shrink-0">
+                    <u-badge color="neutral" variant="subtle" :label="node.kind" />
+                </span>
                 <span
                     v-if="node.target !== undefined"
                     class="truncate text-xs text-muted"
@@ -68,7 +69,7 @@
             <u-link
                 v-if="node.releaseId !== undefined"
                 :to="`/releases/${node.releaseId}`"
-                class="ml-auto text-xs text-muted transition-colors hover:text-highlighted"
+                class="ml-auto shrink-0 text-xs text-muted transition-colors hover:text-highlighted"
                 :title="releasePath"
             >
                 release #{{ node.releaseId }}
