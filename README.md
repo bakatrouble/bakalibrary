@@ -31,63 +31,6 @@ implemented, but interfaces may still change.
 - Makes every outbound HTTP request through one client factory, so a proxy set
   in the config applies to AniList, TMDB and Jellyfin.
 
-## Requirements
-
-- Rust 2024 edition (stable toolchain)
-- Bun, for the web UI (`web/`)
-- Docker, for deployment (the main method)
-- Python 3 and `mise`, optional, for the repository checks
-
-## Build
-
-```sh
-cd web && bun install && bun run build && cd ..
-cargo build --release
-```
-
-The web build output in `web/dist` is embedded into the binary at compile time,
-so build the web UI before the Rust binary.
-
-## Configuration
-
-The service reads, lowest precedence first: built-in defaults, a TOML file, and
-`BAKALIBRARY_*` environment variables. The file is `./config.toml`, or the path
-given with `--config`.
-
-A minimal `config.toml`:
-
-```toml
-output = "/data/media/.library"   # the generated Jellyfin tree
-state_dir = "/var/lib/bakalibrary"
-listen = "127.0.0.1:8790"
-
-[[source]]
-path = "/data/media/anime"
-kind = "anime"
-
-[[source]]
-path = "/data/media/movies"
-kind = "auto"
-default = "movie"
-
-[http]
-proxy = "http://proxy.example.com:3128"   # optional
-no_proxy = ["localhost", ".internal.example"]
-```
-
-`src/config/mod.rs` and `src/config/env.rs` list every key and environment
-name. Check the `kind` and `default` values against `src/config/source.rs`.
-
-Secrets come only from the environment, never from the TOML file:
-
-- `BAKALIBRARY__TMDB_TOKEN` is the TMDB read token. Required for TMDB matching.
-- `BAKALIBRARY__JELLYFIN_API_KEY` is optional, for library refreshes.
-- `BAKALIBRARY__TRAKT_CLIENT_ID` is optional, for a Trakt fallback search.
-
-Video-less folder cleanup is opt-in (`cleanup.enabled`). Trashed folders go to
-`cleanup.trash_dir`, which must be on the same mount as every source root so
-that a plain `rename` works.
-
 ## Deploy with Docker
 
 Docker is the main way to run bakalibrary. The image holds the web UI and the
@@ -137,9 +80,65 @@ curl -s http://127.0.0.1:8790/api/stats | grep -o '"store_healthy":true'
 `docs/deploy.md` has the full guide: mounts, the first start, upgrades,
 rollback and troubleshooting.
 
+## Configuration
+
+The service reads, lowest precedence first: built-in defaults, a TOML file, and
+`BAKALIBRARY_*` environment variables. The file is `./config.toml`, or the path
+given with `--config`.
+
+A minimal `config.toml`:
+
+```toml
+output = "/data/media/.library"   # the generated Jellyfin tree
+state_dir = "/var/lib/bakalibrary"
+listen = "127.0.0.1:8790"
+
+[[source]]
+path = "/data/media/anime"
+kind = "anime"
+
+[[source]]
+path = "/data/media/movies"
+kind = "auto"
+default = "movie"
+
+[http]
+proxy = "http://proxy.example.com:3128"   # optional
+no_proxy = ["localhost", ".internal.example"]
+```
+
+`src/config/mod.rs` and `src/config/env.rs` list every key and environment
+name. Check the `kind` and `default` values against `src/config/source.rs`.
+
+Secrets come only from the environment, never from the TOML file:
+
+- `BAKALIBRARY__TMDB_TOKEN` is the TMDB read token. Required for TMDB matching.
+- `BAKALIBRARY__JELLYFIN_API_KEY` is optional, for library refreshes.
+- `BAKALIBRARY__TRAKT_CLIENT_ID` is optional, for a Trakt fallback search.
+
+Video-less folder cleanup is opt-in (`cleanup.enabled`). Trashed folders go to
+`cleanup.trash_dir`, which must be on the same mount as every source root so
+that a plain `rename` works.
+
 ## Run from source
 
-For development, or a host without Docker:
+### Requirements
+
+- Rust 2024 edition (stable toolchain)
+- Bun, for the web UI (`web/`)
+- Python 3 and `mise`, optional, for the repository checks
+
+### Build
+
+```sh
+cd web && bun install && bun run build && cd ..
+cargo build --release
+```
+
+The web build output in `web/dist` is embedded into the binary at compile time,
+so build the web UI before the Rust binary.
+
+### Start
 
 ```sh
 export BAKALIBRARY__TMDB_TOKEN=...
