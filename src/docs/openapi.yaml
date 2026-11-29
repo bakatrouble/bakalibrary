@@ -279,6 +279,43 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/LibraryView"
+  /api/library/image:
+    get:
+      summary: One image the output tree holds, read from the output root.
+      description: |-
+        Only a path the manifest lists as an image is read, and the path must be a
+        plain relative path, so the query cannot reach any other file.
+      operationId: library_image
+      tags:
+      - Library
+      parameters:
+      - name: url
+        in: query
+        required: true
+        description: >-
+          The provider image URL, percent-encoded; https on s4.anilist.co or
+          image.tmdb.org.
+        schema:
+          type: string
+      responses:
+        "200":
+          description: The image bytes
+          content:
+            image/jpeg:
+              schema:
+                type: string
+        "400":
+          description: The path is not a plain relative path
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemBody"
+        "404":
+          description: The path is not an image in the library
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemBody"
   /api/overrides:
     get:
       summary: Every stored override rule, ordered by key.

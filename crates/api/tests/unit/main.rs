@@ -7,6 +7,7 @@
 mod cleanup;
 mod events;
 mod images;
+mod library;
 mod overrides;
 mod review;
 mod routes;

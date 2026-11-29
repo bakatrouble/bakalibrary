@@ -28,6 +28,8 @@ pub struct Scratch {
     pub torrents: PathBuf,
     /// The trash folder the engine's cleanup settings name.
     pub trash: PathBuf,
+    /// The output root the library routes read.
+    pub output: PathBuf,
     /// The store.
     pub store: Store,
     /// The engine the routes call.
@@ -231,6 +233,7 @@ async fn build(
     Scratch {
         torrents,
         trash,
+        output,
         store,
         engine,
         router,
