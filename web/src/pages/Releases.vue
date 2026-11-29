@@ -276,37 +276,34 @@
             <u-alert v-if="actionError" color="error" variant="subtle" :description="actionError" />
             <p v-else-if="actionNotice" class="text-xs text-muted">{{ actionNotice }}</p>
             <p class="text-sm text-muted">{{ items.length }} of {{ loaded.length }} releases</p>
-            <div
-                v-if="selected.length > 0"
-                class="flex flex-wrap items-center gap-3 rounded-lg border border-default bg-elevated p-3"
-            >
-                <p class="text-sm">{{ selected.length }} selected</p>
-                <u-button
-                    color="neutral"
-                    variant="outline"
-                    size="sm"
-                    type="button"
-                    :disabled="rematching"
-                    :loading="rematching"
-                    @click="rematchSelected"
-                >
-                    {{ rematching ? 'Matching…' : 'Clear and match again' }}
-                </u-button>
-                <u-button
-                    color="neutral"
-                    variant="ghost"
-                    size="sm"
-                    type="button"
-                    @click="selected = []"
-                >
-                    Clear selection
-                </u-button>
-                <p class="text-xs text-muted">
-                    The stored matches are cleared; an override still wins.
-                </p>
-            </div>
             <u-empty v-if="items.length === 0" description="No release matches these filters." />
-            <app-table :data="tableRows" :columns="columns">
+            <app-table :data="tableRows" :columns="columns" :bar-active="selected.length > 0">
+                <template #bar>
+                    <p class="text-sm">{{ selected.length }} selected</p>
+                    <u-button
+                        color="neutral"
+                        variant="outline"
+                        size="sm"
+                        type="button"
+                        :disabled="rematching"
+                        :loading="rematching"
+                        @click="rematchSelected"
+                    >
+                        {{ rematching ? 'Matching…' : 'Clear and match again' }}
+                    </u-button>
+                    <u-button
+                        color="neutral"
+                        variant="ghost"
+                        size="sm"
+                        type="button"
+                        @click="selected = []"
+                    >
+                        Clear selection
+                    </u-button>
+                    <p class="text-xs text-muted">
+                        The stored matches are cleared; an override still wins.
+                    </p>
+                </template>
                 <template #select-header>
                     <u-checkbox
                         :model-value="allVisibleSelected"

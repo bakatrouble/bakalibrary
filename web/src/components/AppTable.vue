@@ -3,18 +3,30 @@
     import UTable from '@nuxt/ui/components/Table.vue';
 
     // Every table scrolls inside its frame, and its header stays in view while
-    // the rows scroll under it.
+    // the rows scroll under it. While `barActive` is set, the bar slot replaces
+    // the header row in that same place.
     defineProps<{
         data: T[];
         columns: TableColumn<T>[];
+        barActive?: boolean;
     }>();
 </script>
 
 <template>
     <div class="max-h-[70vh] overflow-auto rounded-lg border border-default bg-elevated">
-        <u-table :data="data" :columns="columns" :ui="{ thead: 'sticky top-0 z-10 bg-elevated' }">
+        <div
+            v-if="barActive && $slots.bar"
+            class="sticky top-0 z-10 flex flex-wrap items-center gap-3 border-b border-default bg-elevated px-3 py-2"
+        >
+            <slot name="bar" />
+        </div>
+        <u-table
+            :data="data"
+            :columns="columns"
+            :ui="{ thead: barActive ? 'hidden' : 'sticky top-0 z-10 bg-elevated' }"
+        >
             <template v-for="(_, name) in $slots" :key="name" #[name]="slotProps">
-                <slot :name="name" v-bind="slotProps" />
+                <slot v-if="name !== 'bar'" :name="name" v-bind="slotProps" />
             </template>
         </u-table>
     </div>
