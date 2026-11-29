@@ -1,5 +1,6 @@
 <script setup lang="ts">
     import UAlert from '@nuxt/ui/components/Alert.vue';
+    import UBadge from '@nuxt/ui/components/Badge.vue';
     import UButton from '@nuxt/ui/components/Button.vue';
     import UCheckbox from '@nuxt/ui/components/Checkbox.vue';
     import UEmpty from '@nuxt/ui/components/Empty.vue';
@@ -13,6 +14,8 @@
     import { useRoute } from 'vue-router';
     import { rematchReleases } from '@/api/actions';
     import { type ReleaseFilters, releaseListOptions, sourcesQuery } from '@/api/queries';
+    import StateBadge from '@/components/StateBadge.vue';
+    import { typeColor } from '@/model/badges';
     import { matchedTitle } from '@/model/candidates';
     import { reportUiError } from '@/telemetry/ui-error';
 
@@ -303,41 +306,47 @@
                 </p>
             </div>
             <u-empty v-if="items.length === 0" description="No release matches these filters." />
-            <u-table
-                v-else
-                :data="tableRows"
-                :columns="columns"
-                class="rounded-lg border border-default bg-elevated"
-            >
-                <template #select-header>
-                    <u-checkbox
-                        :model-value="allVisibleSelected"
-                        aria-label="Select every shown release"
-                        @update:model-value="toggleVisible"
-                    />
-                </template>
-                <template #select-cell="{ row }">
-                    <u-checkbox
-                        :model-value="selected.includes(row.original.id)"
-                        :aria-label="`Select release ${row.original.id}`"
-                        @update:model-value="toggle(row.original.id)"
-                    />
-                </template>
-                <template #rel_path-cell="{ row }">
-                    <u-link
-                        :to="`/releases/${row.original.id}`"
-                        class="font-medium break-all underline-offset-2 hover:underline"
-                    >
-                        {{ row.original.rel_path }}
-                    </u-link>
-                </template>
-                <template #state-cell="{ row }">
-                    <span class="text-muted">{{ row.original.state }}</span>
-                </template>
-                <template #scanned-cell="{ row }">
-                    <span class="whitespace-nowrap text-muted">{{ row.original.scanned }}</span>
-                </template>
-            </u-table>
+            <div v-else class="overflow-x-auto rounded-lg border border-default bg-elevated">
+                <u-table :data="tableRows" :columns="columns">
+                    <template #select-header>
+                        <u-checkbox
+                            :model-value="allVisibleSelected"
+                            aria-label="Select every shown release"
+                            @update:model-value="toggleVisible"
+                        />
+                    </template>
+                    <template #select-cell="{ row }">
+                        <u-checkbox
+                            :model-value="selected.includes(row.original.id)"
+                            :aria-label="`Select release ${row.original.id}`"
+                            @update:model-value="toggle(row.original.id)"
+                        />
+                    </template>
+                    <template #rel_path-cell="{ row }">
+                        <u-link
+                            :to="`/releases/${row.original.id}`"
+                            class="font-medium break-all underline-offset-2 hover:underline"
+                        >
+                            {{ row.original.rel_path }}
+                        </u-link>
+                    </template>
+                    <template #state-cell="{ row }">
+                        <state-badge :state="row.original.state" />
+                    </template>
+                    <template #kind-cell="{ row }">
+                        <u-badge
+                            v-if="row.original.kind !== '—'"
+                            :color="typeColor(row.original.kind)"
+                            variant="subtle"
+                            :label="row.original.kind"
+                        />
+                        <span v-else class="text-muted">—</span>
+                    </template>
+                    <template #scanned-cell="{ row }">
+                        <span class="whitespace-nowrap text-muted">{{ row.original.scanned }}</span>
+                    </template>
+                </u-table>
+            </div>
         </template>
     </div>
 </template>
