@@ -4,6 +4,7 @@
     import UButton from '@nuxt/ui/components/Button.vue';
     import UEmpty from '@nuxt/ui/components/Empty.vue';
     import ULink from '@nuxt/ui/components/Link.vue';
+    import UTable from '@nuxt/ui/components/Table.vue';
     import { useQuery, useQueryClient } from '@tanstack/vue-query';
     import { computed, ref } from 'vue';
     import { switchInRelease } from '@/api/actions';
@@ -46,6 +47,14 @@
             ? problems.error.value.message
             : 'The problems could not be loaded.',
     );
+
+    const duplicateColumns = [
+        { accessorKey: 'slot', header: 'Slot' },
+        { id: 'winner', header: 'Linked' },
+        { id: 'duplicate', header: 'Duplicate' },
+        { id: 'reason', header: 'Reason' },
+        { id: 'action', header: '' },
+    ];
 
     async function switchIn(row: DuplicateRow): Promise<void> {
         if (row.duplicateId === undefined) {
@@ -140,52 +149,51 @@
                 <h2 class="border-b border-default px-4 py-2 text-sm font-medium">
                     Duplicate releases <span class="text-muted">({{ counts.duplicates }})</span>
                 </h2>
-                <ul class="divide-y divide-default">
-                    <li
-                        v-for="row in duplicates"
-                        :key="`${row.slot}:${row.duplicate}`"
-                        class="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2 text-sm"
-                    >
-                        <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-                            <p class="font-medium break-all">{{ row.slot }}</p>
-                            <p class="text-xs text-muted">
-                                <span class="text-default">linked:</span>
-                                <u-link
-                                    v-if="row.winnerId !== undefined"
-                                    :to="`/releases/${row.winnerId}`"
-                                    class="break-all transition-colors hover:text-highlighted"
-                                >
-                                    {{ row.winner }}
-                                </u-link>
-                                <span v-else class="break-all">{{ row.winner }}</span>
-                                · <span class="text-default">duplicate:</span>
-                                <u-link
-                                    v-if="row.duplicateId !== undefined"
-                                    :to="`/releases/${row.duplicateId}`"
-                                    class="break-all transition-colors hover:text-highlighted"
-                                >
-                                    {{ row.duplicate }}
-                                </u-link>
-                                <span v-else class="break-all">{{ row.duplicate }}</span>
-                            </p>
-                        </div>
+                <u-table :data="duplicates" :columns="duplicateColumns" class="rounded-b-lg">
+                    <template #winner-cell="{ row }">
+                        <u-link
+                            v-if="row.original.winnerId !== undefined"
+                            :to="`/releases/${row.original.winnerId}`"
+                            class="break-all transition-colors hover:text-highlighted"
+                        >
+                            {{ row.original.winner }}
+                        </u-link>
+                        <span v-else class="break-all">{{ row.original.winner }}</span>
+                    </template>
+                    <template #duplicate-cell="{ row }">
+                        <u-link
+                            v-if="row.original.duplicateId !== undefined"
+                            :to="`/releases/${row.original.duplicateId}`"
+                            class="break-all transition-colors hover:text-highlighted"
+                        >
+                            {{ row.original.duplicate }}
+                        </u-link>
+                        <span v-else class="break-all">{{ row.original.duplicate }}</span>
+                    </template>
+                    <template #reason-cell="{ row }">
                         <u-badge
-                            :color="typeColor(row.reason)"
+                            :color="typeColor(row.original.reason)"
                             variant="subtle"
-                            :label="reasonLabel(row.reason)"
+                            :label="reasonLabel(row.original.reason)"
                         />
+                    </template>
+                    <template #action-cell="{ row }">
                         <u-button
                             color="neutral"
                             variant="outline"
                             size="sm"
                             type="button"
-                            :disabled="row.duplicateId === undefined || switching !== undefined"
-                            @click="switchIn(row)"
+                            :disabled="
+                                row.original.duplicateId === undefined || switching !== undefined
+                            "
+                            @click="switchIn(row.original)"
                         >
-                            {{ switching === row.duplicateId ? 'Switching…' : 'Switch in' }}
+                            {{
+                                switching === row.original.duplicateId ? 'Switching…' : 'Switch in'
+                            }}
                         </u-button>
-                    </li>
-                </ul>
+                    </template>
+                </u-table>
             </section>
 
             <section
@@ -245,12 +253,14 @@
                                 {{ orphan.release }} · {{ orphan.file.role }}
                             </p>
                         </div>
-                        <u-link
+                        <u-button
                             :to="`/releases/${orphan.release_id}`"
-                            class="text-xs text-muted transition-colors hover:text-highlighted"
+                            color="neutral"
+                            variant="outline"
+                            size="sm"
                         >
-                            Open release to move it
-                        </u-link>
+                            Open release
+                        </u-button>
                     </li>
                 </ul>
             </section>
