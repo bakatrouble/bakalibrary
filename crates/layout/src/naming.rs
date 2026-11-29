@@ -36,7 +36,7 @@ impl Library {
     #[must_use]
     pub const fn folder(self) -> &'static str {
         match self {
-            Self::Anime => "Anime (bakalibrary)",
+            Self::Anime => "Anime",
             Self::AnimeMovies => "Anime Movies",
             Self::Movies => "Movies",
             Self::Shows => "Shows",

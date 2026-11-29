@@ -212,7 +212,7 @@ fn an_anime_without_a_tmdb_show_is_its_own_anilist_show() {
     let show = Show::from_anilist(&anime(), None, naming()).expect("show");
     assert_eq!(
         show.folder,
-        "Anime (bakalibrary)/Shingeki no Kyojin (2013) [anilistid-16498]"
+        "Anime/Shingeki no Kyojin (2013) [anilistid-16498]"
     );
 
     let release = scanned(
@@ -235,7 +235,7 @@ fn an_anime_without_a_tmdb_show_is_its_own_anilist_show() {
     };
 
     let tree = entries(show.desired(&files, &map).expect("tree"));
-    let folder = "Anime (bakalibrary)/Shingeki no Kyojin (2013) [anilistid-16498]";
+    let folder = "Anime/Shingeki no Kyojin (2013) [anilistid-16498]";
     assert_eq!(
         symlink(
             &tree,
@@ -271,10 +271,7 @@ fn a_grouped_anime_show_takes_the_tmdb_folder_and_keeps_anilist_artwork() {
         naming(),
     )
     .expect("show");
-    assert_eq!(
-        show.folder,
-        "Anime (bakalibrary)/Hannibal (2013) [tmdbid-40008]"
-    );
+    assert_eq!(show.folder, "Anime/Hannibal (2013) [tmdbid-40008]");
     let release = scanned("Anime/Hannibal", &[]);
     let files = ReleaseFiles {
         root: Path::new(ROOT),
@@ -285,7 +282,7 @@ fn a_grouped_anime_show_takes_the_tmdb_folder_and_keeps_anilist_artwork() {
         show.desired(&files, &map(show_ref(), Vec::new()))
             .expect("tree"),
     );
-    let folder = "Anime (bakalibrary)/Hannibal (2013) [tmdbid-40008]";
+    let folder = "Anime/Hannibal (2013) [tmdbid-40008]";
     assert_eq!(
         image_url(&tree, &format!("{folder}/poster.jpg")),
         "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx16498-buvcRTBx4NSm.jpg"

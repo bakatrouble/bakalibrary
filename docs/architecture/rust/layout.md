@@ -17,7 +17,7 @@ files: a family name and content hash exist only in the bytes.
 
 | Library | Folder | Item folder |
 | --- | --- | --- |
-| anime series | `Anime (bakalibrary)` | `<title> (<year>) [tmdbid-N]` or `[anilistid-N]` |
+| anime series | `Anime` | `<title> (<year>) [tmdbid-N]` or `[anilistid-N]` |
 | anime films | `Anime Movies` | `<title> (<year>) [anilistid-N]` |
 | films | `Movies` | `<title> (<year>) [tmdbid-N]` |
 | shows | `Shows` | `<title> (<year>) [tmdbid-N]` |

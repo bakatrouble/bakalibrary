@@ -10,7 +10,7 @@ use bakalibrary_schema::EpisodeKey;
 
 #[test]
 fn the_four_libraries_have_the_planned_folders() {
-    assert_eq!(Library::Anime.folder(), "Anime (bakalibrary)");
+    assert_eq!(Library::Anime.folder(), "Anime");
     assert_eq!(Library::AnimeMovies.folder(), "Anime Movies");
     assert_eq!(Library::Movies.folder(), "Movies");
     assert_eq!(Library::Shows.folder(), "Shows");

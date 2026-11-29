@@ -37,7 +37,7 @@ const entries: LibraryEntryView[] = [
     }),
     entry('.fonts', 'dir'),
     entry('.fonts/Some Font.ttf', 'symlink', { target_or_hash: '/torrents/A/font.ttf' }),
-    entry('Anime (bakalibrary)', 'dir'),
+    entry('Anime', 'dir'),
 ];
 
 function find(nodes: LibraryNode[], path: string): LibraryNode | undefined {
@@ -57,7 +57,7 @@ describe('buildLibraryTree', () => {
     const tree = buildLibraryTree(entries);
 
     it('puts the roots in order with the fallback fonts last', () => {
-        expect(tree.map((root) => root.name)).toEqual(['Anime (bakalibrary)', 'Shows', '.fonts']);
+        expect(tree.map((root) => root.name)).toEqual(['Anime', 'Shows', '.fonts']);
     });
 
     it('nests the paths under their segments and keeps the leaf details', () => {

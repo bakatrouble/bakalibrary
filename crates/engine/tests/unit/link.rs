@@ -180,7 +180,7 @@ async fn an_anime_entry_links_its_episode() {
     let entries = &linked.releases[0].entries;
     assert_eq!(
         find(entries, "Shingeki no Kyojin S01E01.mkv").path,
-        "Anime (bakalibrary)/Shingeki no Kyojin (2013) [anilistid-16498]/Season 01/Shingeki no Kyojin S01E01.mkv"
+        "Anime/Shingeki no Kyojin (2013) [anilistid-16498]/Season 01/Shingeki no Kyojin S01E01.mkv"
     );
 }
 
