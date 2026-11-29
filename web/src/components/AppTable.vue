@@ -24,11 +24,15 @@
     const frame = ref<HTMLElement>();
     /** The width of the first header cell, which the bar starts after. */
     const selectWidth = ref(0);
+    /** The header row's height, which the bar matches. */
+    const headerHeight = ref(0);
     let observer: ResizeObserver | undefined;
 
     function measure(): void {
         const first = frame.value?.querySelector('thead th');
         selectWidth.value = first ? Math.round(first.getBoundingClientRect().width) : 0;
+        const row = frame.value?.querySelector('thead tr');
+        headerHeight.value = row ? Math.round(row.getBoundingClientRect().height) : 0;
     }
 
     onMounted(() => {
@@ -47,8 +51,12 @@
         <div :class="scroll === false ? '' : 'max-h-[70vh] overflow-x-hidden overflow-y-auto'">
             <div
                 v-if="barActive && $slots.bar"
-                class="sticky top-0 z-20 -mb-12 flex h-12 items-center gap-3 border-b border-default bg-elevated pr-4"
-                :style="{ marginLeft: `${selectWidth}px`, paddingLeft: '1rem' }"
+                class="sticky top-0 z-20 -mb-12 flex items-center gap-3 border-b border-default bg-elevated pr-4"
+                :style="{
+                    marginLeft: `${selectWidth}px`,
+                    height: `${headerHeight}px`,
+                    paddingLeft: '1rem',
+                }"
             >
                 <slot name="bar" />
             </div>
