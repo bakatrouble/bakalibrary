@@ -14,7 +14,7 @@ use serde::{Deserialize, Serialize};
 
 /// What the parser thinks a video is, before a provider says otherwise.
 ///
-/// The plan's "movie, episode or extra" hint. An extra is a creditless OP/ED,
+/// The "movie, episode or extra" hint. An extra is a creditless OP/ED,
 /// a bonus video or a menu; it is not counted as an episode of the release.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]

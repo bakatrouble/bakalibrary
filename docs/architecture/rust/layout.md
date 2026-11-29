@@ -4,12 +4,11 @@ Files: `crates/layout/src/lib.rs`, `naming.rs`, `titles.rs`, `media.rs`,
 `nfo.rs`, `artwork.rs`, `text.rs`, `item.rs`, `tree.rs`, `error.rs`,
 `fonts/mod.rs`, `fonts/face.rs`, `fonts/ass.rs`, `fonts/collect.rs`.
 
-The crate turns a matched release into the entries the output tree needs
-(PLAN section 5.6). It reads no file, calls no provider and writes nothing;
+The crate turns a matched release into the entries the output tree needs. It reads no file, calls no provider and writes nothing;
 the caller hands it decoded provider payloads, the scanned release, the
 sidecar association and the episode map, and gets back `DesiredEntry` values
 (from `bakalibrary-schema`) whose paths are relative to the output root. The
-sync stage diffs them against the manifest and writes them (section 5.7).
+sync stage diffs them against the manifest and writes them.
 The exception is `fonts`, which reads the release's font and `.ass`/`.ssa`
 files: a family name and content hash exist only in the bytes.
 
@@ -41,7 +40,7 @@ superseded version is skipped with its sidecars.
 ## Fonts
 
 `fonts::FontFolder` is the global Jellyfin fallback-font folder
-(`<output>/.fonts`, section 5.12). It is not part of one release's
+(`<output>/.fonts`). It is not part of one release's
 `DesiredTree`: the engine registers each reconciled release and passes
 `FontFolder::desired` to the sync stage, whose manifest rows for it are global
 (`release_id` is `None`).
@@ -56,7 +55,7 @@ superseded version is skipped with its sidecars.
   smallest release key supplies the target. `unregister` drops a release's
   references and removes the entry when the last one goes.
 - With `fonts.only_referenced` (the default), a font is linked only when its
-  family appears in the release's `.ass`/`.ssa` files (section 5.12). The
+  family appears in the release's `.ass`/`.ssa` files. The
   reader takes the `Fontname` field of each style line, following the
   section's `Format:` order, and every `\fn` tag; names are matched
   case-insensitively with a leading `@` dropped and whitespace collapsed.

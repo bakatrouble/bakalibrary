@@ -206,7 +206,7 @@ fn folder_reason(release: &Release, matcher: &IgnoreMatcher) -> CleanupReason {
     }
 }
 
-/// True for the partial-download markers the plan names.
+/// True for the partial-download markers.
 fn is_marker(rel_path: &str) -> bool {
     let parts = Path::new(rel_path)
         .extension()

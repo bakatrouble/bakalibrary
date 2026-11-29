@@ -5,7 +5,7 @@
 //! source root behind `notify-debouncer-full`, which merges bursts, pairs
 //! renames and keeps a file-id cache. Event paths become
 //! [`bakalibrary_engine::queue::ReleaseKey`]s and go to the engine queue; the
-//! engine owns the settle window and the pipeline (PLAN section 5.8).
+//! engine owns the settle window and the pipeline.
 //!
 //! The startup, overflow, error and periodic paths all run a full rescan that
 //! compares snapshots with the store, so nothing that happened while the

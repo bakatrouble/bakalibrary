@@ -1,6 +1,6 @@
 //! Link each sidecar to its video and build the Jellyfin name.
 //!
-//! The crate applies the association rules of the plan inside one release,
+//! The crate applies the association rules inside one release,
 //! then turns each linked file into the name Jellyfin reads:
 //! `<target stem>[.<title>].<lang>[.<flags>].<ext>`. Unmatched files become
 //! orphans for the UI and are never linked.

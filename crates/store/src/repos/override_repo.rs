@@ -1,6 +1,6 @@
 //! The `override` table: user rules keyed by a release path or a glob.
 //!
-//! An override always beats automatic matching (PLAN section 5.3). A rule key
+//! An override always beats automatic matching. A rule key
 //! is either the release path as it is stored in `release.rel_path`, or a
 //! glob when it contains `*` or `?`. When several rules match one path, the
 //! exact key wins; among globs the longest key wins, and a tie goes to the

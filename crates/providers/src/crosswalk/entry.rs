@@ -2,7 +2,7 @@
 //!
 //! The Fribb `anime-lists` dataset is keyed by AniList id and carries the
 //! matching TMDB tv or movie ids, TVDB, AniDB, MAL and IMDb ids, and the TMDB
-//! season (PLAN section 5.3). Every field except [`CrosswalkEntry::anilist_id`]
+//! season. Every field except [`CrosswalkEntry::anilist_id`]
 //! is optional: the dataset has entries with no TMDB id at all, and the
 //! `themoviedb_id` object may name a show, one or more movies, or both.
 

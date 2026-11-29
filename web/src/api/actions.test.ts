@@ -302,7 +302,7 @@ describe('switchInRelease', () => {
     it('clears prefer on the current winner before preferring the duplicate', async () => {
         // Regression: a second switch between the same two releases used to
         // leave both claims preferred, so the duplicate ranking fell through
-        // to the source order and undid the switch (PLAN decision 3).
+        // to the source order and undid the switch.
         vi.mocked(releaseDetail).mockImplementation((options) => {
             const id = (options as { path: { id: number } }).path.id;
             if (id === 20) {

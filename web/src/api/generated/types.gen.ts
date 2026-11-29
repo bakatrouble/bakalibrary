@@ -91,7 +91,7 @@ export type CleanupRowView = {
      */
     file_count: number;
     /**
-     * File count by role (`video`, `subtitle`, `audio`, `font`, `extra`, `image`, `ignored`), in the plan's role order; a role with no file is omitted.
+     * File count by role (`video`, `subtitle`, `audio`, `font`, `extra`, `image`, `ignored`), in a fixed role order; a role with no file is omitted.
      */
     roles: {
         [key: string]: number;

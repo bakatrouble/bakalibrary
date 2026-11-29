@@ -8,7 +8,7 @@ The crate is HTTP transport only: it validates a request, calls one engine
 action or reads the store, and maps the result to a `wire` type. It holds no
 pipeline stage, no SQL and no provider client. The forward-auth user header is
 passed to the engine so the activity log records who acted; it never
-authorizes anything (PLAN section 9, decision 9).
+authorizes anything.
 
 ## Router and state
 

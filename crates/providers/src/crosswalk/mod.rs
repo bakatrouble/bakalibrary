@@ -1,4 +1,4 @@
-//! The Fribb `anime-lists` crosswalk (PLAN section 5.3).
+//! The Fribb `anime-lists` crosswalk.
 //!
 //! [`CrosswalkLoader`] downloads `anime-list-full.json` through the shared
 //! HTTP stack, revalidating the copy on disk with its `ETag`, and

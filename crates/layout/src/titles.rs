@@ -1,6 +1,6 @@
 //! Choosing the display title, the alternative title and the extra title.
 //!
-//! PLAN decisions 5: an anime entry's display title is romaji, English or
+//! An anime entry's display title is romaji, English or
 //! native per `naming.anime_title`, and its alternative title is English or
 //! native per `naming.anime_alt_title`; a TMDB film or show is titled from
 //! `original_title`/`original_name` or from the localised title per

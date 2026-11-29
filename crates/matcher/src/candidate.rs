@@ -5,7 +5,7 @@
 //! type is `serde` data; it never holds a live provider client.
 //!
 //! The `season` field is the entry's library season, which the season resolver
-//! fills in before scoring (PLAN section 5.3): the crosswalk's TMDB season when
+//! fills in before scoring: the crosswalk's TMDB season when
 //! the dataset has one, else the position in the sequel chain. A search hit
 //! cannot know it, so the constructors leave it `None` until the resolver or a
 //! test sets it.
@@ -91,7 +91,7 @@ impl Format {
     }
 
     /// True for the formats a release of episodes is expected to match
-    /// (`TV`, `TV_SHORT`, `ONA`, `OVA`, as PLAN section 5.3 lists them).
+    /// (`TV`, `TV_SHORT`, `ONA`, `OVA`, as AniList lists them).
     #[must_use]
     pub fn episodic(self) -> bool {
         matches!(self, Self::Tv | Self::TvShort | Self::Ova | Self::Ona)

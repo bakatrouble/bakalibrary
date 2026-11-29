@@ -3,7 +3,7 @@
 //! The app has no login of its own. It listens on the internal network and the
 //! reverse proxy in front runs the forward auth; when the proxy passes a user
 //! header, the app records the name on each action in the activity log. It
-//! never uses that header for authorization (PLAN section 9, decision 9).
+//! never uses that header for authorization.
 
 use serde::{Deserialize, Serialize};
 

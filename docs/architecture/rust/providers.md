@@ -13,8 +13,7 @@ The crate owns every outbound client. The TMDB payload cache keys
 (`movie/<id>`, `tv/<id>`, `tv/<id>/season/<n>`, `tv/<id>/season/<n>/episode/<n>`)
 are public through `tmdb::cache`, because the engine's offline linking stage
 reads those rows directly. Its first part is the shared HTTP
-stack; the AniList client, the TMDB client and the crosswalk loader build on it
-(PLAN section 5.10). No other crate creates a `reqwest::Client`.
+stack; the AniList client, the TMDB client and the crosswalk loader build on it. No other crate creates a `reqwest::Client`.
 
 ## Settings
 
@@ -153,7 +152,7 @@ on the images call leaves the lists empty instead of losing the entry.
 `tmdb-rs` exposes `tv_episode_images`, but its `Images` type has only
 `posters`, `backdrops` and `logos`, while TMDB's documented episode-images
 body carries `stills`, so that endpoint decodes to empty lists; the episode's
-`still` from its details payload is what PLAN section 5.6 needs.
+`still` from its details payload is what the layout needs.
 
 The crate types only deserialize, so the client copies the fields bakalibrary
 uses into its own payload types, which round-trip through `meta_record` with

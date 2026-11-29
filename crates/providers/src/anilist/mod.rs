@@ -1,6 +1,6 @@
 //! The AniList GraphQL client.
 //!
-//! Two documents cover matching (PLAN section 5.3):
+//! Two documents cover matching:
 //!
 //! * [`AnilistClient::search`] sends `Page(media(search, type: ANIME))` and
 //!   returns the romaji, english and native titles, the synonyms, format,

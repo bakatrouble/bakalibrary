@@ -1,5 +1,5 @@
 //! Score provider candidates, decide with the thresholds, resolve the season
-//! through the AniList relations and map episodes (PLAN sections 5.3 and 5.4).
+//! through the AniList relations and map episodes.
 //!
 //! The crate holds provider *answers*, never a client:
 //! [`candidate::Candidate`] values come from AniList and TMDB search hits,

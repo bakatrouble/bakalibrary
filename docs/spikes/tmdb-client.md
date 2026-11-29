@@ -75,7 +75,7 @@ rule silently stops working.
 Use `tmdb-rs` 1.0.4 exactly, and put the workspace on reqwest `=0.13.5` with
 `json`, `query`, `rustls`, `hickory-dns` and `system-proxy`; middleware 0.5
 and `http-cache-reqwest` 1.0.0-alpha.11 for the other providers. Accept the
-two gaps above, writing the 639-1 truncation into the plan and keeping TMDB
+two gaps above, recording the 639-1 truncation and keeping TMDB
 caching in `meta_record`.
 
 If a git pin becomes acceptable, `tmdb-api` at upstream `6a5060d` is the

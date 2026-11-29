@@ -1,7 +1,7 @@
 //! The season resolver: the SEQUEL chain walk and the crosswalk group.
 //!
 //! A release usually names a season (`S2`, `2nd Season`, `III`) while the
-//! search hit that matched it is often the franchise root. PLAN section 5.4
+//! search hit that matched it is often the franchise root. The matcher
 //! resolves that by walking the AniList `SEQUEL` edges over TV and ONA entries
 //! to the named season. The walk runs backwards over `PREQUEL` first, so a
 //! hit on season 3 knows its own position, and forwards over `SEQUEL` when the

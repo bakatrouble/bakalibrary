@@ -6,10 +6,10 @@ Date: 2026-11-28
 
 Which title-similarity library should the matcher use, `strsim` or
 `rapidfuzz`, and what values should `auto_threshold` and `margin` have on the
-real corpus? PLAN section 5.3 scores a candidate as the better of token-set
+real corpus? The matcher scores a candidate as the better of token-set
 Jaro-Winkler and normalised Levenshtein over every release/provider title
-pair, then adjusts for year, format, episode count and season. Section 10 of
-the plan left this spike open.
+pair, then adjusts for year, format, episode count and season. The question
+was left open before this spike.
 
 ## Method
 

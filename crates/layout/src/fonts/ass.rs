@@ -2,7 +2,7 @@
 //!
 //! Jellyfin's web player downloads every file in the fallback-font folder when
 //! the ASS renderer starts, so `fonts.only_referenced` keeps only the faces a
-//! release actually names (PLAN section 5.12). A family appears in a
+//! release actually names. A family appears in a
 //! `Style:` line's `Fontname` field or in a `\fn` override inside a dialogue
 //! line.
 //!

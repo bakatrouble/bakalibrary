@@ -6,7 +6,7 @@
 //! context sharpens each title. The release name is parsed separately, because
 //! it is often the only place a season or a bilingual title appears.
 //!
-//! The title candidates follow the plan: the title most files share, the
+//! The title candidates are chosen as follows: the title most files share, the
 //! folder title, the folder title without its season suffix, and the `A - B`
 //! bases. Candidates are deduplicated by their normalised form, keeping the
 //! first source that produced one.

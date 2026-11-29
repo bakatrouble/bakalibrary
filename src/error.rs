@@ -49,8 +49,8 @@ pub enum Error {
     /// Writing command output to stdout failed.
     #[error("writing to stdout: {0}")]
     Output(#[from] std::io::Error),
-    /// The subcommand is a stub for a later PLAN phase.
-    #[error("{command} is not implemented yet (PLAN phase {phase})")]
+    /// The subcommand is a stub, not yet implemented.
+    #[error("{command} is not implemented yet")]
     NotImplemented {
         /// Command name.
         command: &'static str,

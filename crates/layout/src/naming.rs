@@ -1,6 +1,6 @@
 //! Library folders, item folders, season folders and file stems.
 //!
-//! PLAN section 5.6 fixes the tree: four Jellyfin libraries, an item folder
+//! The tree has four Jellyfin libraries, an item folder
 //! named `<title> (<year>) [<provider>id-<id>]`, `Season 02` folders inside a
 //! show, and media files named after the show or film. The provider tag picks
 //! the entry Jellyfin can resolve on its own: `[tmdbid-N]` for a TMDB item and
@@ -16,8 +16,7 @@ use sanitize_filename::{Options, sanitize_with_options};
 
 /// One Jellyfin library under the output root.
 ///
-/// The anime libraries are separate from the TMDB ones (PLAN decisions 2 and
-/// 6). `Anime` is the show-shaped anime library even though the folder does
+/// The anime libraries are separate from the TMDB ones. `Anime` is the show-shaped anime library even though the folder does
 /// not say "Shows"; Jellyfin does not care about the folder name.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Library {

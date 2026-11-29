@@ -5,7 +5,7 @@ Files: `web/` — `src/main.ts`, `src/App.vue`, `src/router/index.ts`,
 `src/realtime/`, `src/model/`, `src/components/`, `src/pages/`, `src/utils/`,
 `src/telemetry/ui-error.ts`.
 
-The app is the plain-Vue variant of the bakasync web stack (PLAN section 5.9):
+The app is the plain-Vue variant of the bakasync web stack:
 Vue 3 and Vite, Nuxt UI v4 through `@nuxt/ui/vite`, Tailwind v4,
 `vue-router`, `@tanstack/vue-query`, Biome, ESLint (Vue and Tailwind rules
 only), `vue-tsc` in strict mode, vitest and bun. There is no Nuxt framework

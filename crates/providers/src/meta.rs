@@ -1,7 +1,7 @@
 //! The metadata refresh window every provider client shares.
 //!
 //! `meta_record.refresh_after` is the next time a provider may be asked for an
-//! entry (PLAN section 5.6): one day while the entry is still airing, because
+//! entry: one day while the entry is still airing, because
 //! episode counts and air dates move, and fourteen days once it has finished.
 //! Each client decides what "airing" means for its own payload; the window
 //! itself is the same everywhere.

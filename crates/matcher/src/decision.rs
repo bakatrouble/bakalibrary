@@ -1,7 +1,7 @@
 //! Choosing a candidate with the thresholds and building the stored decision.
 //!
 //! The winner is accepted when its score is at or above `auto_threshold` and
-//! leads the runner-up by `margin` (PLAN section 5.3). Anything else is a
+//! leads the runner-up by `margin`. Anything else is a
 //! review: the scored candidate list travels with the decision, so the review
 //! queue can show the alternatives without searching again.
 //!

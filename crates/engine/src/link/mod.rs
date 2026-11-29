@@ -4,7 +4,7 @@
 //! payloads, scans each release from its source root, parses it, associates
 //! its sidecars and asks the layout stage for the entries. Duplicate ranking
 //! runs over the claims of all releases first, so only the release that wins a
-//! slot contributes its episodes or its film (PLAN sections 5.4 and 5.7).
+//! slot contributes its episodes or its film.
 //!
 //! The stage is offline. A release whose metadata is not cached is returned
 //! as a [`SkippedRelease`] and its manifest rows are left alone; the daemon's
@@ -125,7 +125,7 @@ pub async fn link_library(
     let (mut linked, mut skipped) = link(collected.built, &winners);
     skipped.extend(collected.skipped);
     // A release that lost its last video keeps no output: its empty entry
-    // list tells sync to remove every row it owns (PLAN section 5.7).
+    // list tells sync to remove every row it owns.
     linked.extend(empty.into_iter().map(|release| PlannedRelease {
         release_id: release.id,
         rel_path: release.rel_path,

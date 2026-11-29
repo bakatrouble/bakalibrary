@@ -1,4 +1,4 @@
-//! Episode mapping for anime releases (PLAN section 5.4).
+//! Episode mapping for anime releases.
 //!
 //! The parsed episode is relative to the matched AniList entry. The mapping
 //! turns it into the place it takes in the library:
@@ -131,7 +131,7 @@ pub fn map_episodes(
 
 /// Map a TMDB show release onto its show.
 ///
-/// PLAN section 5.4's first rule: the parsed (season, episode) is used as it
+/// The first rule: the parsed (season, episode) is used as it
 /// is, and a file whose name has no season takes the release folder's
 /// (`Hannibal.S03`).
 #[must_use]
@@ -195,7 +195,7 @@ fn placement(
 }
 
 /// True for the videos whose name or folder marks them a special, with or
-/// without an episode number (PLAN sections 5.1 and 5.4).
+/// without an episode number.
 fn special_marker(parsed: &ParsedName, rel_path: &str) -> bool {
     is_special_type(parsed.media_type.as_deref()) || in_special_folder(rel_path)
 }
@@ -271,7 +271,7 @@ fn shifted_across_seasons(
 ///
 /// A relation whose crosswalk keeps it inside the release's show is linked in
 /// that show's season for the related entry. A relation outside the show is
-/// its own show (PLAN decision 1), with the overflow counted from the entry's
+/// its own show, with the overflow counted from the entry's
 /// first episode. Either way, the episode belongs to the related entry, which
 /// is what the layout names the file from.
 fn overflow(
@@ -319,7 +319,7 @@ fn related_show(entry: i32, crosswalk: Option<&Crosswalk>) -> (ProviderRef, u32)
 
 /// The related entry that holds an overflow episode, when one exists.
 ///
-/// PLAN section 5.4 names `SPECIAL`, OVA and `SIDE_STORY` relations: the
+/// The rule names `SPECIAL`, OVA and `SIDE_STORY` relations: the
 /// relation type decides, and an OVA or special format qualifies even when
 /// the edge is a sequel (the Wolf's Rain OVA is one).
 fn overflow_relation(media: &Media, offset: u32) -> Option<i32> {

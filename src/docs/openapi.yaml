@@ -916,7 +916,7 @@ components:
             minimum: 0
           description: >-
             File count by role (`video`, `subtitle`, `audio`, `font`, `extra`, `image`,
-            `ignored`), in the plan's role order; a role with no file is omitted.
+            `ignored`), in a fixed role order; a role with no file is omitted.
         last_changed:
           type: string
           format: date-time

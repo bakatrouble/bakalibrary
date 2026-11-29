@@ -1,8 +1,7 @@
 //! Provider references and their text form.
 //!
 //! An override, a match row and a library item all name a provider entry the
-//! same way: `anilist:12345`, `tmdb-tv:1396` or `tmdb-movie:603` (PLAN
-//! section 5.3). [`ProviderRef`] keeps the pair apart and serialises as that
+//! same way: `anilist:12345`, `tmdb-tv:1396` or `tmdb-movie:603`. [`ProviderRef`] keeps the pair apart and serialises as that
 //! text, so the override payload and the wire schema carry one consistent
 //! spelling.
 

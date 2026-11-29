@@ -2,7 +2,7 @@
 //!
 //! The sync stage reads the rows of one release, or the global rows owned by
 //! no release, diffs them against the desired tree, and writes the rows back
-//! as it creates, retargets or removes paths (PLAN section 5.7). One row per
+//! as it creates, retargets or removes paths. One row per
 //! path: writing a path that is already recorded replaces its kind, its target
 //! or hash and its owner, so an upsert is the only write the stage needs.
 

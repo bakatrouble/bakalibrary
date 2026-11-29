@@ -30,7 +30,7 @@ single-name form.
 hunch is asked for the movie, episode or extra hint only when anitomy has no
 episode number, and only when its `Type` element does not already give one. It
 is not used for titles or episode numbers: on the sample it merged years into
-titles and missed bare episode numbers (section 1 of the plan).
+titles and missed bare episode numbers.
 
 Two small anitomy gaps are filled locally:
 

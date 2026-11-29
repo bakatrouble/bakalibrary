@@ -1,4 +1,4 @@
-//! The TMDB client (PLAN sections 5.3 and 5.6).
+//! The TMDB client.
 //!
 //! * search: `search/movie` and `search/tv`, with the release year when there
 //!   is one, in Russian for a Cyrillic title and in the configured metadata

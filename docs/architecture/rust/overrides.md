@@ -6,8 +6,8 @@ Files: `src/overrides/mod.rs`, `review.rs`, `pin.rs`, `file.rs`, plus
 `bakalibrary review`, `pin` and `overrides export|import` are the scripting
 surface for the rules stored in the `override` table. The web UI is the main
 editor; these commands exist so a person can list the queue, pin a release
-from a script, and back the rules up to TOML. PLAN section 5.3 defines the
-fields and the data model table is in section 6.
+from a script, and back the rules up to TOML. The fields are listed
+below. The data model is described in store.md.
 
 `review` and `pin` need the configuration only for `state_dir`: they open
 `<state_dir>/bakalibrary.db` through `Store::connect` and otherwise contact no
@@ -83,7 +83,7 @@ and `FromStr`). `ignore`, `prefer` and `keep` are written only when true;
 omitted fields mean "not set", not `false`, so a rule is still a rule after a
 round trip.
 
-`prefer = true` is the per-release switch PLAN decision 3 puts on the Problems
+`prefer = true` is the per-release switch the Problems page puts on
 page: when another release claims the same episode or film, the duplicate
 ranking links this one instead of the release its quality would pick. The
 engine resolves the rule in the linking stage and marks every claim of the

@@ -42,7 +42,7 @@ pub struct CleanupRowView {
     /// Number of files.
     pub file_count: usize,
     /// File count by role (`video`, `subtitle`, `audio`, `font`, `extra`,
-    /// `image`, `ignored`), in the plan's role order; a role with no file is
+    /// `image`, `ignored`), in a fixed role order; a role with no file is
     /// omitted.
     pub roles: BTreeMap<String, usize>,
     /// The newest modification time among the folder and its files.

@@ -3,11 +3,10 @@
 //! The linking stage works on every matched release at once, so duplicate
 //! ranking and shared show documents see the whole library. The sync stage
 //! then diffs the desired entries against the manifest and writes the
-//! difference (PLAN sections 5.7 and 9.3).
+//! difference.
 //!
 //! Releases in `review`, `ignored` and `pending` are not planned: their
-//! manifest rows are kept until a person or a later run decides, as PLAN
-//! section 5.7 says. Only matched, empty and duplicate-losing releases are in
+//! manifest rows are kept until a person or a later run decides. Only matched, empty and duplicate-losing releases are in
 //! the planned set, so a pass in flight never disturbs a release awaiting a
 //! decision.
 
@@ -41,7 +40,7 @@ pub struct SyncReport {
 /// The linked library and the operations its reconcile would perform.
 ///
 /// The plan still downloads artwork, because an image hash decides between
-/// "unchanged" and "retarget" (PLAN section 5.7); nothing is written.
+/// "unchanged" and "retarget"; nothing is written.
 pub struct Preview {
     /// The linked releases, skipped releases and duplicate report.
     pub linked: LinkedLibrary,

@@ -69,7 +69,7 @@ connection and expose inherent methods. There is no `Store`-wide trait.
   one release's rows or the global rows (`release_id` is null), read one path,
   upsert one row or many in one statement, and delete paths or a release's
   rows. The sync stage writes a row after every successful write and deletes
-  it after a removal (PLAN section 5.7).
+  it after a removal.
 - `Store::sources` (`repos/source_root.rs`): list the configured source roots,
   read one by id or by path, and `ensure` the row for a configured path. The
   service registers every root at startup, so the watcher and the pipeline
@@ -134,7 +134,7 @@ keeps a `pin` visible in the review queue before the next rescan.
 ## Migrations
 
 One file per migration under `sql/migration/`; never edit one that has run.
-The initial migration creates the nine PLAN section 6 tables with the unique
+The initial migration creates the nine data model tables with the unique
 keys (`source_root.path`, `override.key`, `(root_id, rel_path)` on `release`,
 `(release_id, rel_path)` on `file`, `meta_record` by
 `(provider, provider_id, kind)`) and the cascade rules. Adding a value to a

@@ -188,7 +188,7 @@ fn direct(mut builder: ClientBuilder, provider: Provider) -> ClientBuilder {
 
 /// Retries server errors and connection failures, but not 429: AniList and
 /// the other clients read `Retry-After` or `X-RateLimit-Reset` themselves and
-/// back off for that exact time (PLAN section 5.10).
+/// back off for that exact time.
 struct TransientStatus;
 
 impl RetryableStrategy for TransientStatus {

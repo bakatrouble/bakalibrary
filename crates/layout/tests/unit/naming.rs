@@ -1,4 +1,4 @@
-//! Library, folder and file names (PLAN section 5.6).
+//! Library, folder and file names.
 
 use bakalibrary_layout::FolderTag;
 use bakalibrary_layout::Library;

@@ -1,7 +1,7 @@
 //! Language codes and text sniffing for sidecar names.
 //!
 //! The naming language is ISO 639-2/B (`rus`, `eng`, `jpn`), because that is
-//! what Jellyfin reads back from a sidecar name and what the plan records.
+//! what Jellyfin reads back from a sidecar name and what the sidecar name records.
 //! A token is accepted as a language when it is one of the languages the
 //! detector knows, in its 639-1, 639-2 or 639-3 form; the check is based on
 //! `whatlang`'s language set, so technical words such as `srt`, `ass` or `dub`

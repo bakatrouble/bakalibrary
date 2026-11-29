@@ -2,7 +2,7 @@
 //! `overrides import`.
 //!
 //! An override is the durable rule a person writes; it always beats automatic
-//! matching (PLAN section 5.3). The web UI is the main editor, and these
+//! matching. The web UI is the main editor, and these
 //! commands cover the scripting side: list the review queue, pin one release
 //! path to a provider ref, and copy every rule to or from TOML.
 //!

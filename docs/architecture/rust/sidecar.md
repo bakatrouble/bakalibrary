@@ -126,7 +126,7 @@ audio track without tags.
 releases and rebuilds the sample corpus from the scan crate's fixture. `rules.rs`
 covers the association rules, `names.rs` the descriptions for a shared stem,
 `tags.rs` the single-video and episode-key descriptions, and `language.rs` the
-sniffing. The corpus tests cover the plan's four cases (Your Forma audio,
+sniffing. The corpus tests cover four cases (Your Forma audio,
 Mentalist subtitles by episode key, all Tremors tracks on the film, Bishounen
 orphans) and assert that every link name starts with its video stem and is
 unique per video.

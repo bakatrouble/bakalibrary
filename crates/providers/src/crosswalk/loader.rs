@@ -1,14 +1,14 @@
 //! Download the Fribb `anime-lists` dataset and keep a revalidated copy.
 //!
-//! The dataset is rebuilt upstream daily (PLAN section 5.3), so every load
+//! The dataset is rebuilt upstream daily, so every load
 //! sends a conditional `GET` with the stored `ETag` in `If-None-Match`. A
 //! `304` reuses the copy on disk; a `200` replaces it. The copy and its ETag
-//! live in `<state_dir>/anime-lists/`; the plan reserves the configured state
+//! live in `<state_dir>/anime-lists/`; the configured state
 //! directory for the SQLite database, the HTTP cache and this copy.
 //!
 //! The request goes through [`HttpClientFactory::middleware_client`] for
 //! [`Provider::Animelists`], so the proxy, user agent, timeouts and retry
-//! policy from `[http]` apply (PLAN section 5.10). The client has no cache
+//! policy from `[http]` apply. The client has no cache
 //! table: the dataset is one file, and the ETag is the cache validator.
 //!
 //! A failed revalidation does not lose the working crosswalk. When a copy is

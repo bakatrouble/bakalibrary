@@ -2,7 +2,7 @@
 //!
 //! Both inputs are the normalised form from [`bakalibrary_parse::normalize`]:
 //! lowercased ASCII words separated by single spaces. The score of a title
-//! pair is the higher of the two measures (PLAN section 5.3):
+//! pair is the higher of the two measures:
 //!
 //! * token-set Jaro-Winkler compares the two token multisets in sorted order
 //!   after removing the words they share, so word order and an extra subtitle

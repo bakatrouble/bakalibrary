@@ -18,7 +18,7 @@ host paths.
 | `<SOURCE_ROOT>/.library` | `/data/media/.library` | `rw` | Output root, bind-mounted read-write on top of the read-only tree. |
 | `<STATE_DIR>` (any host folder or named volume) | `/var/lib/bakalibrary` | `rw` | SQLite database, HTTP cache, anime-lists copy. |
 
-Rules that follow from the plan (PLAN section 8):
+Rules that follow from the plan:
 
 - Keep the source tree as one mount. Cleanup moves folders into
   `.bakalibrary-trash` with a plain `rename`; a rename across two bind mounts
@@ -114,7 +114,7 @@ services:
 Notes on the file:
 
 - The port binds to `127.0.0.1` so only the reverse proxy on the same host
-  reaches the web UI. Forward auth at the proxy (PLAN section 5.10) is the only
+  reaches the web UI. Forward auth at the proxy is the only
   access control; do not publish 8790 on a public interface.
 - The source tree is `:ro`, the default while cleanup is off. Remove `:ro` on
   that one line only when cleanup is on.
@@ -183,8 +183,6 @@ docker compose ps        # health: starting, then healthy
 
 ## References
 
-- `PLAN.md` section 5.10 (HTTP proxy), section 5.11 (video-less folder
-  cleanup), section 8 (deployment).
 - `Dockerfile` and `.dockerignore` at the repository root.
 - `src/config/mod.rs` and `src/config/env.rs` for every key and environment
   name.

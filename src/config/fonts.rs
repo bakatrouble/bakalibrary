@@ -1,4 +1,4 @@
-//! The fallback-font folder settings (PLAN section 5.12).
+//! The fallback-font folder settings.
 
 use serde::{Deserialize, Serialize};
 

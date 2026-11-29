@@ -2,7 +2,7 @@
 //!
 //! The watcher marks a release dirty on every filesystem event it maps to it.
 //! A worker takes a release only once it has been quiet for the configured
-//! settle window (PLAN section 5.8), so a download that is still growing is
+//! settle window, so a download that is still growing is
 //! not scanned half-written. A new event during a run marks the release again
 //! with a fresh timestamp; the run in flight finishes, and the next tick sees
 //! it as dirty after another settle window.

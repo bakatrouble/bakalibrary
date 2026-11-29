@@ -1,7 +1,6 @@
 //! Reading a font's family and style, and the content hash in its link name.
 //!
-//! The fallback-folder entry is named `<family>-<style>-<hash8>.<ext>` (PLAN
-//! section 5.12). `ttf-parser` reads the `name` table; `blake3` hashes the
+//! The fallback-folder entry is named `<family>-<style>-<hash8>.<ext>`. `ttf-parser` reads the `name` table; `blake3` hashes the
 //! whole file, so two fonts that share a family name still get distinct
 //! entries and identical files from different releases can be deduplicated.
 //!

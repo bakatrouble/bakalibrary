@@ -2,7 +2,7 @@
 //!
 //! `cynic` builds the query and decodes the result; the request is sent with
 //! the factory's middleware client, so the proxy, user agent, timeouts and
-//! retry policy from `[http]` apply (PLAN section 5.10). The rate limiter and
+//! retry policy from `[http]` apply. The rate limiter and
 //! `429` handling live in [`super::rate_limit`], and `Media` answers are
 //! cached in `meta_record` with a `refresh_after` that depends on whether the
 //! entry is still airing.

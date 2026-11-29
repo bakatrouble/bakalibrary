@@ -1,7 +1,7 @@
 //! The score of a release against one provider candidate.
 //!
 //! The base is the best [`title_similarity`] over every pair of release and
-//! provider titles. These adjustments then move it (PLAN section 5.3):
+//! provider titles. These adjustments then move it:
 //!
 //! * year: up for an exact match, down for a disagreeing year — only where the
 //!   compared year means the same thing on both sides (see [`Adjustment`]);

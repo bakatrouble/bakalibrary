@@ -73,7 +73,7 @@ impl ApiState {
     /// The forward-auth user name, when the proxy passed one.
     ///
     /// The value is trimmed and capped. It is only recorded in the activity
-    /// log; nothing authorizes on it (PLAN section 9, decision 9).
+    /// log; nothing authorizes on it.
     #[must_use]
     pub fn actor(&self, headers: &HeaderMap) -> Option<String> {
         let value = headers.get(&self.actor_header)?;

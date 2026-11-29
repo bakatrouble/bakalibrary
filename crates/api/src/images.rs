@@ -4,7 +4,7 @@
 //! rate-limit budget and never sees the API key. The API validates the URL,
 //! caches the bytes under the state folder and serves them; the binary backs
 //! [`ImageFetch`] with the shared HTTP client from `providers::http`, so the
-//! proxy settings apply (PLAN sections 5.9 and 5.10).
+//! proxy settings apply.
 
 use async_trait::async_trait;
 

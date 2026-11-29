@@ -4,8 +4,7 @@
 //! [`Movie::desired`] and [`Show::desired`] take the scanned release (its
 //! videos and roles) and the sidecar association, plus the matcher's episode
 //! map for a show. Paths are relative to the output root; symlink targets are
-//! absolute paths into the source tree, as Jellyfin sees them (PLAN section
-//! 5.6). The sync stage owns writing and hashing (section 5.7).
+//! absolute paths into the source tree, as Jellyfin sees them. The sync stage owns writing and hashing.
 //!
 //! A show release links only the assignments that are not superseded and that
 //! point at this show. A video the episode map did not claim is not linked

@@ -3,7 +3,7 @@
 //! One dirty release goes through scan, parse, sidecar association and match;
 //! then the whole library is relinked and the desired tree reconciled, because
 //! duplicate ranking and shared `tvshow.nfo` files make the sync unit the
-//! library, not one release (PLAN sections 5.7 and 9.3). The stages are the
+//! library, not one release. The stages are the
 //! workspace crates' pure functions; this module owns the order, the store
 //! writes between them and the events.
 

@@ -1,6 +1,6 @@
 //! The NFO documents Jellyfin reads in an NFO-only library.
 //!
-//! PLAN section 5.6 and decision 4: bakalibrary writes every field, so no
+//! bakalibrary writes every field, so no
 //! remote fetcher and no NFO saver is enabled. The documents carry
 //!
 //! * `<title>`, `<originaltitle>` (the alternative title) and `<sorttitle>`;

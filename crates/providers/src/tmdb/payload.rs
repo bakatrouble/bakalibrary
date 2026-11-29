@@ -9,8 +9,7 @@
 //! bakalibrary downloads: posters at `Poster::w185`, backdrops at
 //! `Backdrop::original`, stills at `Still::w300`. A textless image is one
 //! without `iso_639_1`; [`Images::poster`] and [`Images::backdrop`] prefer one,
-//! because Jellyfin should not show a poster with foreign text (PLAN section
-//! 5.6).
+//! because Jellyfin should not show a poster with foreign text.
 
 use serde::{Deserialize, Serialize};
 use time::{Date, OffsetDateTime};
@@ -20,7 +19,7 @@ use crate::meta;
 /// A payload the TMDB client keeps in `meta_record`.
 ///
 /// Each one knows whether it is still airing, which decides the refresh
-/// window (PLAN section 5.6).
+/// window.
 pub trait CachedPayload: Serialize {
     /// When a record fetched at `now` should be fetched again.
     #[must_use]

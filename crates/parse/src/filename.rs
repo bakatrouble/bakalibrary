@@ -6,7 +6,7 @@
 //!
 //! hunch is asked only for the movie, episode or extra hint, and only when
 //! anitomy found no episode number: it is better at telling the three apart
-//! and worse at titles and episode numbers (section 1 of the plan).
+//! and worse at titles and episode numbers.
 
 use std::sync::LazyLock;
 

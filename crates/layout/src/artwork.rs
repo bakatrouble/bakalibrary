@@ -1,6 +1,6 @@
 //! Choosing the artwork for a library item.
 //!
-//! PLAN section 5.6: AniList's `coverImage.extraLarge` is the poster and its
+//! AniList's `coverImage.extraLarge` is the poster and its
 //! `bannerImage` the banner; TMDB supplies posters, backdrops, season posters
 //! and episode stills at the sizes its payload already holds (posters at
 //! `w185`, backdrops at `original`, stills at `w300`). A textless image is

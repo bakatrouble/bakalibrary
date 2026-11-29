@@ -5,7 +5,7 @@
 //! [`Engine::queue`], a worker calls [`Engine::run_due`] after the settle
 //! window, and the API subscribes to [`Engine::events`]. One pass scans,
 //! parses, associates sidecars and matches a release, then relinks the library
-//! and reconciles it against the manifest (PLAN sections 3, 5.7 and 5.8).
+//! and reconciles it against the manifest.
 //!
 //! The linking stage itself is [`link::link_library`]: it turns every matched
 //! release into the desired output entries, ranks duplicates and returns the

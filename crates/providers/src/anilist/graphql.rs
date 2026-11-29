@@ -7,7 +7,7 @@
 //!
 //! The fragments decode the provider response. They are not serialised back:
 //! the metadata cache keeps the raw `Media` JSON object, so a cached record
-//! is exactly what AniList returned (PLAN section 6).
+//! is exactly what AniList returned.
 
 pub mod schema {
     cynic::use_schema!("schema/anilist.graphql");

@@ -51,7 +51,7 @@ the proxy, using wiremock fixtures.
 
 ## Decision
 
-Adopt `cynic` 3.14 + `governor` 0.10.4 as the plan already says; the design
+Adopt `cynic` 3.14 + `governor` 0.10.4 as decided; the design
 does not change. Operational rules for the implementation:
 
 - the SDL lives at `crates/providers/schema/anilist.graphql` and is generated

@@ -1,4 +1,4 @@
-//! The fallback-font folder (PLAN section 5.12).
+//! The fallback-font folder.
 
 mod ass;
 mod face;

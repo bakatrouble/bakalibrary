@@ -1,4 +1,4 @@
-//! The command-line surface: subcommands are stubs until their PLAN phase.
+//! The command-line surface: subcommands are stubs until they are implemented.
 
 use std::path::PathBuf;
 
@@ -23,7 +23,7 @@ pub struct Cli {
 
 /// One work mode. `inspect`, `review`, `pin`, `overrides`, `plan`, `apply` and
 /// `serve` are implemented; `match` and `refresh` remain stubs until their
-/// PLAN phase, which [`Command::phase`] names.
+/// milestone, which [`Command::phase`] names.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Subcommand)]
 pub enum Command {
     /// Watch the sources and serve the web UI and API (default).
@@ -133,7 +133,7 @@ impl Command {
         }
     }
 
-    /// PLAN phase that implements the command.
+    /// milestone that implements the command.
     #[must_use]
     pub fn phase(&self) -> u8 {
         match self {

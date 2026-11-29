@@ -2,14 +2,14 @@
 //!
 //! Several releases can claim the same movie or the same episode of a show: a
 //! 1080p BDRip and a 720p WEB-DL of one episode, or two rips of one film. Only
-//! one of them is linked (PLAN decision 3); the others are duplicates, which
+//! one of them is linked; the others are duplicates, which
 //! the Problems page lists so a person can switch one in through an override.
 //!
 //! [`DuplicateReport::select`] groups [`ReleaseClaim`]s by their
 //! [`LibrarySlot`] and orders the claims with [`Ranking`]:
 //!
 //! 1. a release an override marks `preferred` wins, because an override always
-//!    beats automatic matching (PLAN section 5.3);
+//!    beats automatic matching;
 //! 2. the source's position in `naming.release_rank`, earlier is better. A
 //!    source outside the list ranks after every listed one, and a release with
 //!    no source token ranks after those;

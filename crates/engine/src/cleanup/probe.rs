@@ -4,7 +4,7 @@
 //! the same filesystem still refuse a rename with `EXDEV`. The only reliable
 //! check is to rename a scratch folder from the source root into the trash and
 //! back, which this module does for every root before the daemon enables
-//! cleanup (PLAN section 5.11).
+//! cleanup.
 
 use std::path::Path;
 

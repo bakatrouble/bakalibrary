@@ -5,7 +5,7 @@
 //! cleanup. Nothing is deleted: an accepted row is renamed into
 //! `cleanup.trash_dir`, which must be reachable from every source root by one
 //! `rename` (a startup probe proves it), and can be restored until the purge
-//! date (PLAN section 5.11).
+//! date.
 //!
 //! The list is advisory. Every action re-scans the path, compares the
 //! fingerprint the UI showed and checks the conditions again, so a folder that

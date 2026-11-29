@@ -2,8 +2,7 @@
 //!
 //! Jellyfin's web player draws ASS in the browser and uses the fonts attached
 //! to the video plus one server-wide fallback folder; a font folder next to
-//! the `.ass` file is not read. [`FontFolder`] is that global folder (PLAN
-//! section 5.12): every release contributes symlinks named
+//! the `.ass` file is not read. [`FontFolder`] is that global folder: every release contributes symlinks named
 //! `<family>-<style>-<hash8>.<ext>`, identical files collapse into one entry,
 //! and each entry counts the releases that still provide it so it survives
 //! until the last one disappears.

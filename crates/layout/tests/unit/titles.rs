@@ -1,4 +1,4 @@
-//! Title choices: display, alternative and the extra tag (PLAN decision 5).
+//! Title choices: display, alternative and the extra tag.
 
 use bakalibrary_layout::nfo::{Info, UniqueIds};
 use bakalibrary_layout::titles::{

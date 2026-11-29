@@ -68,7 +68,7 @@ whole library, builds the plan, applies it and publishes `release.linked`,
 `release.skipped` and `sync.applied`. The sync unit is the library, not one
 release, because duplicate ranking and shared show documents span releases.
 Releases in `review`, `ignored` and `pending` are not planned: their manifest
-rows stay until a person or a later run decides, as PLAN section 5.7 says.
+rows stay until a person or a later run decides,.
 Only matched releases, empty releases and duplicate losers are in the planned
 set.
 
@@ -119,7 +119,7 @@ from the pipeline's own events.
 
 ## Cleanup
 
-`cleanup/` is the video-less folder feature (PLAN section 5.11). The list is
+`cleanup/` is the video-less folder feature. The list is
 built even when cleanup is off: it is useful on its own and the page disables
 the actions.
 

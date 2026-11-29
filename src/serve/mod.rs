@@ -3,7 +3,7 @@
 //!
 //! The binary owns all configuration and all HTTP clients; the API crate only
 //! sees the engine, the store and the small seams it needs. That keeps the
-//! proxy settings and the provider clients in one place (PLAN section 5.10).
+//! proxy settings and the provider clients in one place.
 
 mod images;
 mod worker;
@@ -183,7 +183,7 @@ pub(crate) fn provider_catalog(
 /// source root turns the actions off: the list still works, but the daemon
 /// never proposes a move it cannot make. The probe is one folder renamed into
 /// the trash and back, because a matching `st_dev` does not prove it inside a
-/// container (PLAN section 5.11).
+/// container.
 fn cleanup_settings(config: &Config, roots: &[SourceRootRecord]) -> CleanupSettings {
     let Some(trash_dir) = absolute_trash(config) else {
         return CleanupSettings::disabled();

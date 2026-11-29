@@ -11,7 +11,7 @@ use globset::{GlobBuilder, GlobSet, GlobSetBuilder};
 
 use crate::error::ScanError;
 
-/// The default ignore globs from the plan. They are configurable: pass another
+/// The default ignore globs. They are configurable: pass another
 /// set to [`crate::Scanner::with_ignore`] to replace them.
 pub const DEFAULT_IGNORE_GLOBS: &[&str] = &[
     "**/.unwanted/**",

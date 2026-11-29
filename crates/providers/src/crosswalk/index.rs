@@ -1,7 +1,7 @@
 //! The in-memory index built from the Fribb `anime-lists` dataset.
 //!
 //! The dataset is a JSON array with one object per tracker entry. The loader
-//! keeps the fields the matcher and the layout need (PLAN section 5.3):
+//! keeps the fields the matcher and the layout need:
 //! `anilist_id`, the `themoviedb_id` object (`tv` or a `movie` list), the
 //! `season.tmdb` number, and the `tvdb_id`, `anidb_id`, `mal_id` and `imdb_id`
 //! values. Entries without an `anilist_id` cannot be looked up and are skipped;

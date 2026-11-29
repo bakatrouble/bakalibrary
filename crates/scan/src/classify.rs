@@ -2,7 +2,7 @@
 //!
 //! Everything here is pure: given a file path inside a release, the folder
 //! path and whether an `.idx` sibling exists, it names the role. The lists are
-//! the plan's lists; add to them when a real file needs a new role.
+//! the lists in this module; add to them when a real file needs a new role.
 
 use std::path::Path;
 

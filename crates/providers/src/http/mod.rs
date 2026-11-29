@@ -3,7 +3,7 @@
 //! Every request the service makes goes through a `reqwest::Client` built
 //! here from [`HttpSettings`]. No provider crate builds its own client, so the
 //! proxy, timeout, user-agent and retry settings from `[http]` apply
-//! everywhere (PLAN section 5.10).
+//! everywhere.
 //!
 //! [`HttpClientFactory::client`] returns a plain `reqwest::Client`, which is
 //! what `tmdb-rs` accepts. [`HttpClientFactory::middleware_client`] adds the

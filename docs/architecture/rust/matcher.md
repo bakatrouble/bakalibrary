@@ -8,8 +8,7 @@ Files: `crates/matcher/src/lib.rs`, `candidate.rs`, `similarity.rs`,
 The crate scores the candidates a provider search returned and decides whether
 one is good enough to link, resolves the season through the AniList relations
 and the crosswalk, maps a release's videos onto episodes, and picks one
-release when several claim the same episode or film (PLAN sections 5.3, 5.4 and
-decision 3). It is pure logic over provider *answers* and parsed releases: it
+release when several claim the same episode or film. It is pure logic over provider *answers* and parsed releases: it
 never builds a client. The season resolver reads entries through the
 `MediaSource` trait, which the engine implements over the AniList client; the
 episode mapper and the duplicate selection take their inputs as values.
@@ -44,7 +43,7 @@ hits leave it `None`, because a search hit has no relations.
 
 `Format` folds AniList's formats and TMDB's kinds into the distinctions the
 score uses. `episodic()` is `TV`, `TV_SHORT`, `ONA` and `OVA` — the formats
-PLAN section 5.3 lists for an episode release — and `film()` is `MOVIE`.
+AniList lists for an episode release — and `film()` is `MOVIE`.
 
 ## Similarity
 
@@ -171,8 +170,7 @@ maps provider errors into `MatcherError::source`.
   the engine can send the release to review.
 - The crosswalk group (`SeasonGroup`) names the library show and season. An
   entry with a TMDB tv id groups under `tmdb-tv:<id>` with the dataset's
-  season; without one it is its own AniList show (`anilist:<id>`) in season 1
-  (PLAN decision 1). `base` is the episode count of the same-show, same-season
+  season; without one it is its own AniList show (`anilist:<id>`) in season 1. `base` is the episode count of the same-show, same-season
   chain entries before the target and `capacity` the total of all of them, so
   a split-cour part (two AniList entries, one TMDB season) continues the
   numbering instead of starting at one again. Both are `None` when a
@@ -185,12 +183,12 @@ maps provider errors into `MatcherError::source`.
   is the release's own hint, and a placeholder there would reach the linking
   stage as a hint and pull the episodes onto the chain's first entry.
 
-The rule follows the plan's "walk the SEQUEL chain to the Nth season" and
+The rule walks the SEQUEL chain to the Nth season, and
 refines "N" with the crosswalk: for a show the dataset splits by TMDB season
 (Kaguya-sama, Attack on Titan), the season number is the dataset's, and a
 release matched on the franchise root lands on the right entry. Where the
 dataset has no usable season (Re:Zero's entries all map to TMDB season 1),
-the walk falls back to the Nth TV/ONA entry, which the plan already asks for.
+the walk falls back to the Nth TV/ONA entry.
 
 ## Episode mapping
 
@@ -213,11 +211,11 @@ without a number.
 | a second version of the same episode | superseded; only the higher version is linked |
 
 The overflow relation is the shortest `SIDE_STORY`, OVA or special entry that
-can hold the episode (`SPECIAL` in the plan is AniList's special *format*; the
+can hold the episode (`SPECIAL` is AniList's special *format*; the
 relation type is `SIDE_STORY`). A relation whose crosswalk keeps it in the
 release's show is linked in that show's season (usually the specials season,
 0); any other related entry is its own show, as a shared TMDB show is what
-makes seasons of one show. This is the plan's Wolf's Rain case: episodes 27 to
+makes seasons of one show. This is the Wolf's Rain case: episodes 27 to
 30 belong to the OVA entry, which the dataset does not map into the TV show,
 so they are linked under the OVA's own AniList show.
 
@@ -230,15 +228,14 @@ their mapped key matches, or, for specials, when their names match after the
 `v2`-style token is removed; the higher `release_version` wins and the other
 assignment is kept with `superseded = true` so the UI can show it.
 
-`episode::map_show(release, show)` is the TMDB show rule from PLAN section
-5.4's first bullet: the parsed (season, episode) is the key, a file without a
+`episode::map_show(release, show)` is the TMDB show rule: the parsed (season, episode) is the key, a file without a
 season takes the release folder's, and versions collapse the same way.
 
 ## Duplicate releases
 
 `duplicates::DuplicateReport::select(claims, &ranking)` groups
 `duplicates::ReleaseClaim` values by their `duplicates::LibrarySlot` and keeps
-one release per slot (PLAN decision 3). A slot is one film keyed by its
+one release per slot. A slot is one film keyed by its
 `ProviderRef`, or one episode keyed by its show and `EpisodeKey`, so the same
 episode number in two shows is never a duplicate. A release normally claims
 several slots (one per episode); the quality is the same for all of them.

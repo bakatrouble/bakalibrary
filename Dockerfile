@@ -61,7 +61,7 @@ LABEL org.opencontainers.image.source="https://github.com/bakatrouble/bakalibrar
       org.opencontainers.image.description="Builds a Jellyfin library of symlinks from torrent folders, matched to AniList and TMDB" \
       org.opencontainers.image.licenses="MIT"
 # ca-certificates: rustls-native-certs reads the system store for the AniList
-# and TMDB HTTPS calls (PLAN section 9: proxy-aware HTTP clients, no OpenSSL).
+# and TMDB HTTPS calls.
 RUN apk add --no-cache ca-certificates
 COPY --from=rust-build /tmp/bakalibrary /usr/local/bin/bakalibrary
 RUN mkdir -p /var/lib/bakalibrary

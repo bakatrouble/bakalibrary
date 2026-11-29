@@ -3,7 +3,7 @@
 Files: `crates/watch/src/lib.rs`, `daemon.rs`, `router.rs`, `mapping.rs`,
 `rescan.rs`, `carry.rs`, `error.rs`.
 
-The crate is the filesystem watcher behind the daemon (PLAN section 5.8). It
+The crate is the filesystem watcher behind the daemon. It
 owns no pipeline stage and no SQL: it turns notify events into release keys,
 writes them to the engine's dirty queue, and asks for full rescans when the
 event stream cannot be trusted.

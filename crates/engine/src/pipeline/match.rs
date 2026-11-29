@@ -4,13 +4,13 @@
 //! from the parsed titles, asks the [`Catalog`] for candidates, annotates
 //! anime candidates with their sequel-chain season, applies the thresholds,
 //! resolves the season the release names, and returns the `match` row and the
-//! release state to store (PLAN section 5.3).
+//! release state to store.
 //!
 //! A release whose search finds nothing becomes a review without a row; a
 //! scored list below the thresholds keeps its candidates as a suggestion; a
 //! hint neither the chain nor the crosswalk reaches is a review even when the
 //! title matched, because linking it would put the episodes in the wrong
-//! season (PLAN section 5.4).
+//! season.
 
 use async_trait::async_trait;
 use bakalibrary_matcher::MatcherError;
@@ -43,7 +43,7 @@ pub(crate) enum Route {
 /// Route one release from its source root's kind hint and the parser.
 ///
 /// An `anime` root always uses AniList. An `auto` root is a series when the
-/// release has episode numbers and a film otherwise (PLAN section 5.2).
+/// release has episode numbers and a film otherwise.
 pub(crate) fn route(kind_hint: &str, parsed: &ParsedRelease) -> Route {
     if kind_hint.eq_ignore_ascii_case("anime") {
         return Route::Anime;

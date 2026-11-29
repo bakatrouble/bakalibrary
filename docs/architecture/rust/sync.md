@@ -3,7 +3,7 @@
 Files: `crates/sync/src/lib.rs`, `plan/mod.rs`, `plan/diff.rs`, `apply.rs`,
 `entry.rs`, `error.rs`.
 
-The crate is the reconcile stage (PLAN section 5.7). It takes the desired
+The crate is the reconcile stage. It takes the desired
 entries the linking stage produced, diffs their union against the `manifest`
 table and the disk, and writes the difference. It reads the store only through
 `ManifestRepo`, so no SQL lives here; it is not a pure stage because it owns

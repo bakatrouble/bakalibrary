@@ -2,7 +2,7 @@
 //!
 //! The trash folder is a plain sibling of the source roots on the same mount,
 //! not the freedesktop trash: the service runs in a container under a service
-//! uid, so that user's desktop trash would never show it (PLAN section 5.11).
+//! uid, so that user's desktop trash would never show it.
 //! Every move is one `rename`; nothing here follows a symlink.
 
 use std::ffi::OsStr;

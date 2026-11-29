@@ -6,7 +6,7 @@
 //!
 //! A search runs in Russian when the release title is Cyrillic, because the
 //! Russian TMDB entry carries the title a Russian release is named after, and
-//! in the configured language otherwise (PLAN section 5.3). Detail calls use
+//! in the configured language otherwise. Detail calls use
 //! the configured language, since they already carry an id.
 
 use tmdb_rs::Language;

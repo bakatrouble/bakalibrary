@@ -1,6 +1,6 @@
 //! Association rules: link each sidecar to at most one video.
 //!
-//! The rules run in the plan's order and the first one that names exactly one
+//! The rules run in a fixed order and the first one that names exactly one
 //! video wins: stem prefix, the same stem with a known suffix taken off,
 //! episode key, and finally the release's single main video. Everything left
 //! is an orphan, listed for the UI and never linked.

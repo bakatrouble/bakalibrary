@@ -2,8 +2,7 @@
 //!
 //! The layout stage returns [`DesiredEntry`](bakalibrary_schema::DesiredEntry)
 //! values for each release; this crate diffs the union of them against the
-//! `manifest` table and the files on disk and writes the difference (PLAN
-//! section 5.7):
+//! `manifest` table and the files on disk and writes the difference:
 //!
 //! * [`Plan::build`] turns the desired entries into create, retarget and
 //!   remove operations. A path the manifest does not record is never

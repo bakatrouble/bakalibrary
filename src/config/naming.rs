@@ -10,7 +10,7 @@ use super::ConfigError;
 /// config is where a person reads them.
 pub use bakalibrary_layout::{AnimeAltTitle, AnimeTitle, TmdbTitle};
 
-/// Naming settings; see PLAN section 5.6.
+/// Naming settings.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(default)]
 pub struct NamingConfig {

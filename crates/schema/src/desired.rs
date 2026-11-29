@@ -2,8 +2,7 @@
 //!
 //! The layout stage builds a list of [`DesiredEntry`] values: the folders it
 //! owns, the symlinks to the source files, the NFO documents and the artwork
-//! downloads. The sync stage diffs that list against the manifest (PLAN
-//! section 5.7). Nothing here touches the disk, and a path is always relative
+//! downloads. The sync stage diffs that list against the manifest. Nothing here touches the disk, and a path is always relative
 //! to the output root with `/` separators, so a tree can be compared and
 //! stored without resolving it.
 

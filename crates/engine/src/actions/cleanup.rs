@@ -3,7 +3,7 @@
 //! The list is only a proposal: every trash action re-checks its path. A
 //! folder that gained a video, a torrent that is still writing, or a path that
 //! stopped being a direct child of its root is refused, and the other rows
-//! still go ahead (PLAN section 5.11).
+//! still go ahead.
 
 use std::path::{Path, PathBuf};
 

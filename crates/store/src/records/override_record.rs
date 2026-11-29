@@ -74,11 +74,11 @@ pub struct OverridePayload {
     #[serde(default, skip_serializing_if = "is_false")]
     pub ignore: bool,
     /// Link this release instead of the one the duplicate ranking picks
-    /// (PLAN decision 3). It only matters when another release claims the
+    ///. It only matters when another release claims the
     /// same episode or film.
     #[serde(default, skip_serializing_if = "is_false")]
     pub prefer: bool,
-    /// Never offer the folder for cleanup (PLAN section 5.11).
+    /// Never offer the folder for cleanup.
     #[serde(default, skip_serializing_if = "is_false")]
     pub keep: bool,
 }

@@ -2,15 +2,14 @@
 //!
 //! Every request goes through the shared plain client from [`crate::http`] via
 //! `tmdb-rs`' `with_http_client`, so the proxy, timeout and user agent from
-//! `[http]` apply (PLAN section 5.10). `tmdb-rs` takes a plain `reqwest` client
+//! `[http]` apply. `tmdb-rs` takes a plain `reqwest` client
 //! and not the middleware chain, so this module applies the factory's retry
 //! policy to transport errors itself. A `429` is not retried here: the crate
 //! already retries it once inside `send()` after sleeping for `Retry-After`
 //! (spike: tmdb-client).
 //!
 //! * [`TmdbClient::search_movies`] and [`TmdbClient::search_tv`] take the year
-//!   when it is known and pick the search language from the title (PLAN
-//!   section 5.3). Search answers are not cached: TMDB cannot use the disk
+//!   when it is known and pick the search language from the title. Search answers are not cached: TMDB cannot use the disk
 //!   cache, and the matcher keeps the candidate list in `match`.
 //! * [`TmdbClient::movie`], [`TmdbClient::tv`], [`TmdbClient::season`] and
 //!   [`TmdbClient::episode`] fetch the details the layout needs and keep them

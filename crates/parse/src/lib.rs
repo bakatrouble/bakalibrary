@@ -5,7 +5,7 @@
 //! folder with `parse_together` (sibling context) and on the release folder
 //! name. hunch only supplies the movie, episode or extra hint when anitomy
 //! finds no episode number; it tells the three apart better and parses titles
-//! worse (section 1 of the plan).
+//! worse.
 //!
 //! The stage is pure: it takes release paths and names, and returns
 //! [`ParsedRelease`]. It reads no files.
