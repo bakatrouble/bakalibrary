@@ -19,9 +19,9 @@ docker build \
 Log in to the registry with a token, then push:
 
 ```sh
-printf '%s' "$REGISTRY_TOKEN" | docker login registry.example.com -u <user> --password-stdin
+printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io -u <user> --password-stdin
 docker push ghcr.io/bakatrouble/bakalibrary:<tag>
-docker logout registry.example.com
+docker logout ghcr.io
 ```
 
 Rebuilds reuse the BuildKit cache mounts (cargo registry, git, target and the
