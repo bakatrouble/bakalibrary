@@ -30,6 +30,7 @@ pub fn router() -> Router<ApiState> {
 /// @query-param limit: i64 optional "Page size, 50 by default and 500 at most"
 /// @query-param release_id: i64 optional "Only events of one release"
 /// @query-param kind: String optional "Comma-separated kinds to keep"
+/// @query-param before: i64 optional "Only events with an id below this one"
 /// @return 200: Vec<$EventView> "Events, newest first"
 async fn activity(
     State(state): State<ApiState>,
@@ -47,7 +48,7 @@ async fn activity(
     let events = state
         .store
         .events
-        .filtered(limit, query.release_id, &kinds)
+        .filtered(limit, query.release_id, &kinds, query.before)
         .await?
         .iter()
         .map(views::event)

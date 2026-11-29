@@ -114,3 +114,43 @@ async fn prune_before_removes_only_old_rows() {
             .all(|event| event.at >= test_helpers::instant(5))
     );
 }
+
+#[tokio::test]
+async fn a_cursor_pages_back_through_the_filtered_events() {
+    let scratch = scratch().await;
+    for index in 1..=5 {
+        let kind = if index % 2 == 0 {
+            "sync.applied"
+        } else {
+            "release.scanned"
+        };
+        scratch
+            .store
+            .events
+            .append(test_helpers::instant(index), kind, None, &json!({}))
+            .await
+            .unwrap();
+    }
+
+    let first = scratch
+        .store
+        .events
+        .filtered(2, None, &["release.scanned"], None)
+        .await
+        .unwrap();
+    assert_eq!(
+        first.iter().map(|event| event.id).collect::<Vec<_>>(),
+        vec![5, 3]
+    );
+
+    let next = scratch
+        .store
+        .events
+        .filtered(2, None, &["release.scanned"], Some(3))
+        .await
+        .unwrap();
+    assert_eq!(
+        next.iter().map(|event| event.id).collect::<Vec<_>>(),
+        vec![1]
+    );
+}

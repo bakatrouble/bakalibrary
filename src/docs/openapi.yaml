@@ -36,6 +36,13 @@ paths:
         description: Comma-separated kinds to keep
         schema:
           type: string
+      - name: before
+        in: query
+        required: false
+        description: Only events with an id below this one
+        schema:
+          type: integer
+          format: int64
       responses:
         "200":
           description: Events, newest first

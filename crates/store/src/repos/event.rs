@@ -88,10 +88,14 @@ impl EventRepo {
         limit: u64,
         release_id: Option<i64>,
         kinds: &[&str],
+        before: Option<i64>,
     ) -> Result<Vec<EventRecord>, StoreError> {
         let mut query = Entity::find();
         if let Some(release_id) = release_id {
             query = query.filter(Column::ReleaseId.eq(release_id));
+        }
+        if let Some(before) = before {
+            query = query.filter(Column::Id.lt(before));
         }
         if !kinds.is_empty() {
             query = query.filter(Column::Kind.is_in(kinds.iter().map(|kind| (*kind).to_owned())));

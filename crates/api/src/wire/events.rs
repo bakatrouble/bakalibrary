@@ -35,4 +35,7 @@ pub struct ActivityQuery {
     /// Only events of these kinds, comma separated.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub kind: Option<String>,
+    /// Only events with an id below this one: the cursor of the next page.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub before: Option<i64>,
 }
