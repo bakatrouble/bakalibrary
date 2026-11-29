@@ -3,6 +3,7 @@ import {
     candidateFacts,
     candidateSynonyms,
     candidateTitle,
+    matchedTitle,
     providerUrl,
     scoreBreakdown,
     scoredCandidates,
@@ -151,5 +152,18 @@ describe('scoreBreakdown total', () => {
 
         const total = scoreBreakdown(first).find((part) => part.label === 'Total');
         expect(total?.value).toBeCloseTo(1.11, 9);
+    });
+});
+
+describe('matchedTitle', () => {
+    it('reads the title of the candidate the match names', () => {
+        expect(matchedTitle({ provider_id: '16498', candidates: stored() })).toBe(
+            candidateTitle(scoredCandidates(stored())[0].candidate),
+        );
+    });
+
+    it('is undefined when no candidate has the matched id', () => {
+        expect(matchedTitle({ provider_id: '999', candidates: stored() })).toBeUndefined();
+        expect(matchedTitle(undefined)).toBeUndefined();
     });
 });

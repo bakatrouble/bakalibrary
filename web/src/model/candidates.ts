@@ -202,3 +202,20 @@ export function providerUrl(
     }
     return undefined;
 }
+
+/**
+ * The title a release's stored match resolves to: the candidate whose id is
+ * the matched provider id, read the way the candidate card reads it. `undefined`
+ * when the match carries no such candidate (a manual pin, for example).
+ */
+export function matchedTitle(
+    match: { provider_id: string; candidates: unknown } | undefined | null,
+): string | undefined {
+    if (!match) {
+        return undefined;
+    }
+    const found = scoredCandidates(match.candidates).find(
+        (scored) => scored.candidate.provider_id === match.provider_id,
+    );
+    return found ? candidateTitle(found.candidate) : undefined;
+}
