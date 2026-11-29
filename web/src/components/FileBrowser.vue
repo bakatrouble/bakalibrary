@@ -5,6 +5,7 @@
     import UInput from '@nuxt/ui/components/Input.vue';
     import { computed, ref } from 'vue';
     import type { FileView } from '@/api/generated';
+    import { typeColor } from '@/model/badges';
     import { fileTree, sidecarRows } from '@/model/files';
     import type { OverrideDraft } from '@/model/overrides';
     import { parsedName } from '@/model/parsed';
@@ -146,7 +147,11 @@
                 >
                     <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                         <span class="min-w-0 flex-1 break-all">{{ row.name }}</span>
-                        <u-badge variant="subtle" color="neutral" :label="row.file.role" />
+                        <u-badge
+                            variant="subtle"
+                            :color="typeColor(row.file.role)"
+                            :label="row.file.role"
+                        />
                         <span v-if="parsedLabel(row.file)" class="text-xs text-muted">
                             {{ parsedLabel(row.file) }}
                         </span>

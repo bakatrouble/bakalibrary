@@ -8,6 +8,7 @@
     import { computed, ref } from 'vue';
     import { planQuery } from '@/api/queries';
     import ApplyPanel from '@/components/ApplyPanel.vue';
+    import { typeColor } from '@/model/badges';
     import {
         filterOperations,
         OPERATION_ACTIONS,
@@ -129,7 +130,11 @@
                             class="flex flex-col gap-1 px-4 py-2 text-sm"
                         >
                             <div class="flex flex-wrap items-center gap-2">
-                                <u-badge color="neutral" variant="subtle" :label="operation.kind" />
+                                <u-badge
+                                    :color="typeColor(operation.kind)"
+                                    variant="subtle"
+                                    :label="operation.kind"
+                                />
                                 <span class="min-w-0 break-all">{{ operation.path }}</span>
                                 <u-link
                                     v-if="operation.owner !== undefined"

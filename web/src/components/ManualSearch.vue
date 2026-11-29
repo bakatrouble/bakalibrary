@@ -14,6 +14,7 @@
         searchProvider,
     } from '@/api/actions';
     import type { SearchHitView } from '@/api/generated';
+    import { typeColor } from '@/model/badges';
     import { reportUiError } from '@/telemetry/ui-error';
 
     const props = defineProps<{
@@ -140,7 +141,11 @@
                         </ul>
                     </div>
                     <div class="flex items-center gap-2">
-                        <u-badge variant="subtle" color="neutral" :label="hit.reference" />
+                        <u-badge
+                            variant="subtle"
+                            :color="typeColor(hit.reference.split(':')[0])"
+                            :label="hit.reference"
+                        />
                         <u-button
                             color="neutral"
                             variant="outline"

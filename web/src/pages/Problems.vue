@@ -8,6 +8,7 @@
     import { computed, ref } from 'vue';
     import { switchInRelease } from '@/api/actions';
     import { problemsQuery, releaseListOptions } from '@/api/queries';
+    import { typeColor } from '@/model/badges';
     import {
         type DuplicateRow,
         duplicateRows,
@@ -169,7 +170,7 @@
                             </p>
                         </div>
                         <u-badge
-                            color="neutral"
+                            :color="typeColor(row.reason)"
                             variant="subtle"
                             :label="reasonLabel(row.reason)"
                         />

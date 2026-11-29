@@ -18,6 +18,7 @@
         kindLabel,
         prettyPayload,
     } from '@/model/activity';
+    import { typeColor } from '@/model/badges';
     import { EVENT_KINDS } from '@/realtime/invalidation';
     import { formatInstant } from '@/utils/instant';
 
@@ -125,7 +126,11 @@
                     <u-collapsible class="px-4 py-2 text-sm">
                         <div class="flex cursor-pointer flex-wrap items-baseline gap-x-3 gap-y-1">
                             <span class="text-xs text-muted">{{ formatInstant(event.at) }}</span>
-                            <u-badge color="neutral" variant="subtle" :label="event.kind" />
+                            <u-badge
+                                :color="typeColor(event.kind.split('.')[0])"
+                                variant="subtle"
+                                :label="event.kind"
+                            />
                             <u-link
                                 v-if="event.release_id !== undefined"
                                 :to="`/releases/${event.release_id}`"

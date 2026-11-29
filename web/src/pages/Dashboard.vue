@@ -6,6 +6,7 @@
     import { useQuery } from '@tanstack/vue-query';
     import { computed } from 'vue';
     import { statsQuery } from '@/api/queries';
+    import { typeColor } from '@/model/badges';
     import { formatInstant } from '@/utils/instant';
 
     const { data, error, isPending } = useQuery(statsQuery);
@@ -152,7 +153,11 @@
                         class="flex flex-wrap items-baseline justify-between gap-2"
                     >
                         <span class="flex min-w-0 items-baseline gap-2">
-                            <u-badge color="neutral" variant="subtle" :label="event.kind" />
+                            <u-badge
+                                :color="typeColor(event.kind.split('.')[0])"
+                                variant="subtle"
+                                :label="event.kind"
+                            />
                             <u-link
                                 v-if="event.release_id !== undefined"
                                 :to="`/releases/${event.release_id}`"

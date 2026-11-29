@@ -2,6 +2,7 @@
     import UBadge from '@nuxt/ui/components/Badge.vue';
     import UButton from '@nuxt/ui/components/Button.vue';
     import { computed } from 'vue';
+    import { typeColor } from '@/model/badges';
     import {
         candidateFacts,
         candidateSynonyms,
@@ -78,10 +79,10 @@
                 rel="noopener noreferrer"
                 class="underline-offset-2 hover:underline"
             >
-                <u-badge variant="subtle" color="neutral" :label="provider" />
+                <u-badge variant="subtle" :color="typeColor(provider)" :label="provider" />
                 <span class="sr-only">Open {{ provider }} page</span>
             </a>
-            <u-badge v-else variant="subtle" color="neutral" :label="provider" />
+            <u-badge v-else variant="subtle" :color="typeColor(provider)" :label="provider" />
             <u-button
                 color="neutral"
                 variant="solid"

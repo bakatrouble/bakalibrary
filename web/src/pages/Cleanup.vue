@@ -9,6 +9,7 @@
     import { purgeTrashItem, restoreTrashItem, trashPaths } from '@/api/actions';
     import { cleanupQuery, trashQuery } from '@/api/queries';
     import CleanupRow from '@/components/CleanupRow.vue';
+    import { typeColor } from '@/model/badges';
     import { canTrash, reasonLabel, rowKey, selectedRows, selectionSummary } from '@/model/cleanup';
     import { formatBytes } from '@/model/plan';
     import { reportUiError } from '@/telemetry/ui-error';
@@ -295,7 +296,7 @@
                                 </p>
                             </div>
                             <u-badge
-                                color="neutral"
+                                :color="typeColor(item.reason)"
                                 variant="subtle"
                                 :label="reasonLabel(item.reason)"
                             />

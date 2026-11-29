@@ -3,6 +3,7 @@
     import UButton from '@nuxt/ui/components/Button.vue';
     import UCheckbox from '@nuxt/ui/components/Checkbox.vue';
     import type { CleanupRowView } from '@/api/generated';
+    import { typeColor } from '@/model/badges';
     import { reasonLabel, roleSummary } from '@/model/cleanup';
     import { formatBytes } from '@/model/plan';
     import { formatInstant } from '@/utils/instant';
@@ -43,8 +44,12 @@
                     <span class="font-mono">{{ props.row.fingerprint }}</span>
                 </p>
             </div>
-            <u-badge color="neutral" variant="subtle" :label="reasonLabel(props.row.reason)" />
-            <u-badge color="neutral" variant="outline" :label="props.row.kind" />
+            <u-badge
+                :color="typeColor(props.row.reason)"
+                variant="subtle"
+                :label="reasonLabel(props.row.reason)"
+            />
+            <u-badge :color="typeColor(props.row.kind)" variant="outline" :label="props.row.kind" />
             <u-button
                 color="neutral"
                 variant="ghost"
