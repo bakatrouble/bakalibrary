@@ -51,7 +51,7 @@
                         {{ synonym }}
                     </li>
                 </ul>
-                <ul class="flex flex-wrap gap-x-4 gap-y-1 text-muted">
+                <ul class="flex flex-col gap-0.5 text-muted">
                     <li v-for="fact in facts" :key="fact">{{ fact }}</li>
                 </ul>
             </div>

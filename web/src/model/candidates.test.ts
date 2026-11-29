@@ -93,11 +93,11 @@ describe('candidate facts', () => {
         expect(candidateTitle(first.candidate)).toBe('Shingeki no Kyojin');
         expect(candidateSynonyms(first.candidate)).toEqual(['Attack on Titan']);
         expect(candidateFacts(first.candidate)).toEqual([
-            'anime',
-            'tv',
-            '2013',
-            '25 episodes',
-            'season 1',
+            'Kind: anime',
+            'Format: tv',
+            'Year: 2013',
+            'Episodes: 25',
+            'Season: 1',
         ]);
     });
 
@@ -105,7 +105,11 @@ describe('candidate facts', () => {
         const [, second] = scoredCandidates(stored());
 
         expect(candidateTitle(second.candidate)).toBe('anilist:1');
-        expect(candidateFacts(second.candidate)).toEqual(['anime', 'movie', 'airing']);
+        expect(candidateFacts(second.candidate)).toEqual([
+            'Kind: anime',
+            'Format: movie',
+            'Airing: yes',
+        ]);
     });
 });
 

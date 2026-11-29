@@ -157,18 +157,18 @@ export function candidateSynonyms(candidate: Candidate): string[] {
 
 /** A one-line description of the candidate's facts. */
 export function candidateFacts(candidate: Candidate): string[] {
-    const facts = [candidate.kind, candidate.format];
+    const facts = [`Kind: ${candidate.kind}`, `Format: ${candidate.format}`];
     if (candidate.year !== undefined) {
-        facts.push(String(candidate.year));
+        facts.push(`Year: ${candidate.year}`);
     }
     if (candidate.episodes !== undefined) {
-        facts.push(`${candidate.episodes} episodes`);
+        facts.push(`Episodes: ${candidate.episodes}`);
     }
     if (candidate.season !== undefined) {
-        facts.push(`season ${candidate.season}`);
+        facts.push(`Season: ${candidate.season}`);
     }
     if (candidate.airing) {
-        facts.push('airing');
+        facts.push('Airing: yes');
     }
     return facts;
 }
