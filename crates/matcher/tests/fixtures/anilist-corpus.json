@@ -1682,7 +1682,7 @@
    "expected": {
     "outcome": "accepted",
     "provider_id": "125368",
-    "score": 0.9427777777777778,
+    "score": 0.9127777777777778,
     "top_is_wrong": false
    },
    "hits": [

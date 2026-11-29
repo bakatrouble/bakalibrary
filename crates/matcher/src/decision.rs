@@ -150,13 +150,13 @@ impl Decision {
     }
 }
 
-/// Sort by score descending, then by provider id so equal scores stay in one
-/// order across runs.
+/// Sort by the unclamped score descending, then by provider id so equal
+/// scores stay in one order across runs.
 fn sort(candidates: &mut [ScoredCandidate]) {
     candidates.sort_by(|left, right| {
         right
-            .score
-            .partial_cmp(&left.score)
+            .raw
+            .partial_cmp(&left.raw)
             .unwrap_or(Ordering::Equal)
             .then_with(|| left.candidate.provider_id.cmp(&right.candidate.provider_id))
     });
@@ -167,13 +167,13 @@ fn outcome(candidates: &[ScoredCandidate], thresholds: Thresholds) -> Outcome {
     let Some(winner) = candidates.first() else {
         return Outcome::Review;
     };
-    if winner.score < thresholds.auto {
+    if winner.raw < thresholds.auto {
         return Outcome::Review;
     }
     let Some(runner_up) = candidates.get(1) else {
         return Outcome::Accepted;
     };
-    if winner.score - runner_up.score < thresholds.margin {
+    if winner.raw - runner_up.raw < thresholds.margin {
         Outcome::Review
     } else {
         Outcome::Accepted

@@ -43,9 +43,22 @@ pub fn strip_brackets(text: &str) -> String {
 /// `Мир Дикого Запада` becomes `mir dikogo zapada`.
 #[must_use]
 pub fn normalize(text: &str) -> String {
-    let composed = nfkc(text);
-    let bare = strip_brackets(&composed);
-    let ascii = deunicode::deunicode(&bare);
+    words(&strip_brackets(&nfkc(text)))
+}
+
+/// [`normalize`] without the bracket removal: a parenthesised subtitle such
+/// as `(Squaddies Story)` stays in the words.
+///
+/// Provider titles are scored with this form, so a title that adds a subtitle
+/// does not read as the bare title it extends.
+#[must_use]
+pub fn normalize_keeping_brackets(text: &str) -> String {
+    words(&nfkc(text))
+}
+
+/// ASCII, lowercase, alphanumeric words separated by single spaces.
+fn words(text: &str) -> String {
+    let ascii = deunicode::deunicode(text);
     let mut words = String::with_capacity(ascii.len());
     for character in ascii.chars() {
         if character.is_alphanumeric() {

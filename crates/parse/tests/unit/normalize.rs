@@ -55,3 +55,15 @@ fn titles_split_at_their_first_dash() {
     assert_eq!(split_base("Steins;Gate"), None);
     assert_eq!(split_base(" - "), None);
 }
+
+#[test]
+fn a_bracketed_subtitle_is_kept_by_the_matching_form() {
+    assert_eq!(
+        bakalibrary_parse::normalize_keeping_brackets("28 Weeks Later (Squaddies Story)"),
+        "28 weeks later squaddies story"
+    );
+    assert_eq!(
+        bakalibrary_parse::normalize("28 Weeks Later (Squaddies Story)"),
+        "28 weeks later"
+    );
+}

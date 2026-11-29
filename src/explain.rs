@@ -332,20 +332,21 @@ pub fn render(explanation: &Explanation, limit: usize) -> String {
     let _ = writeln!(out, "candidates: {total} scored, showing {shown}");
     let _ = writeln!(
         out,
-        "  score   similar  year    format  season  episodes  provider  id          kind    eps   year  title"
+        "  score   similar  year    format  season  subtitle  episodes  provider  id          kind    eps   year  title"
     );
     for scored in explanation.ranked.iter().take(limit) {
         let c = &scored.candidate;
         let a = &scored.adjustment;
         let _ = writeln!(
             out,
-            "  {:.3}   {:.3}    {:+.2}   {:+.2}   {:+.2}   {:+.2}   {:<8}  {:<10}  {:<6}  {:>4}  {:>5}  {}",
+            "  {:.3}   {:.3}    {:+.2}   {:+.2}   {:+.2}   {:+.2}   {:+.2}   {:<8}  {:<10}  {:<6}  {:>4}  {:>5}  {}",
             scored.score,
             scored.similarity,
             a.year,
             a.format,
             a.episodes,
             a.season,
+            a.subtitle,
             c.provider.as_str(),
             c.provider_id,
             format!("{:?}", c.format).to_lowercase(),

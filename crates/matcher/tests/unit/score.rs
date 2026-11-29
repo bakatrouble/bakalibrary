@@ -2,8 +2,8 @@
 
 use bakalibrary_matcher::candidate::{Candidate, Format, Provider};
 use bakalibrary_matcher::score::{
-    EPISODE_OVERFLOW, FORMAT_FIT, FORMAT_MISMATCH, ReleaseSignals, SEASON_MATCH, YEAR_MATCH,
-    YEAR_MISMATCH, score,
+    EPISODE_OVERFLOW, FORMAT_FIT, FORMAT_MISMATCH, ReleaseSignals, SEASON_MATCH, SUBTITLE_EXTRA,
+    YEAR_MATCH, YEAR_MISMATCH, score,
 };
 use bakalibrary_parse::{EpisodeNumber, KindHint, ParsedRelease, TitleCandidate, TitleSource};
 use bakalibrary_schema::MediaKind;
@@ -191,4 +191,86 @@ fn signals_come_from_the_parsed_release() {
     assert_eq!(signals.season, Some(1));
     assert_eq!(signals.last_episode, Some(EpisodeNumber::new(28)));
     assert_eq!(signals.kind, Some(KindHint::Episode));
+}
+
+/// A 2007 film entry with the given primary title.
+fn film(title: &str) -> Candidate {
+    Candidate {
+        provider: Provider::Tmdb,
+        provider_id: title.len().to_string(),
+        kind: MediaKind::Movie,
+        format: Format::Movie,
+        titles: vec![title.to_owned()],
+        episodes: None,
+        year: Some(2007),
+        airing: false,
+        season: None,
+    }
+}
+
+#[test]
+fn a_subtitle_the_release_does_not_name_costs_the_subtitle_penalty() {
+    let signals = signals("28 weeks later");
+    let bare = score(&signals, &film("28 Weeks Later"));
+    let rage = score(&signals, &film("28 Weeks Later: Rage"));
+    let squaddies = score(&signals, &film("28 Weeks Later (Squaddies Story)"));
+
+    assert_eq!(bare.adjustment.subtitle, 0.0);
+    assert!((rage.adjustment.subtitle + SUBTITLE_EXTRA).abs() < 1e-12);
+    assert!((squaddies.adjustment.subtitle + SUBTITLE_EXTRA).abs() < 1e-12);
+    assert!(squaddies.similarity < 1.0, "the bracketed subtitle is kept");
+}
+
+#[test]
+fn a_season_or_cour_marker_is_not_a_different_work() {
+    let signals = signals("nier automata ver 1 1a");
+    let mut part = candidate("NieR:Automata Ver1.1a Cour 2");
+    part.format = Format::Tv;
+    let scored = score(&signals, &part);
+    assert_eq!(scored.adjustment.subtitle, 0.0, "{scored:?}");
+}
+
+#[test]
+fn the_unclamped_score_orders_candidates_that_clamp_to_one() {
+    let release = bakalibrary_parse::parse_release(
+        "28.Weeks.Later.2007.1080p.BluRay.2xRus.Ukr.Eng.HDCLUB-SbR.mkv",
+        &[],
+    );
+    let signals = ReleaseSignals::from_parsed(&release);
+    let bare = score(&signals, &film("28 Weeks Later"));
+    let rage = score(&signals, &film("28 Weeks Later: Rage"));
+
+    assert_eq!(bare.score, 1.0);
+    assert!(bare.raw > 1.0, "the bare title sums past one: {}", bare.raw);
+    assert!(
+        rage.score < 1.0,
+        "the subtitle keeps it below one: {}",
+        rage.score
+    );
+    assert!(bare.raw - rage.raw > 0.05, "{} vs {}", bare.raw, rage.raw);
+}
+
+#[test]
+fn the_bare_title_wins_the_28_weeks_later_search() {
+    use bakalibrary_matcher::decision::{Decision, Outcome, Thresholds};
+
+    let release = bakalibrary_parse::parse_release(
+        "28.Weeks.Later.2007.1080p.BluRay.2xRus.Ukr.Eng.HDCLUB-SbR.mkv",
+        &[],
+    );
+    let signals = ReleaseSignals::from_parsed(&release);
+    let candidates = vec![
+        film("28 Weeks Later: Rage"),
+        film("28 Weeks Later"),
+        film("28 Weeks Later (Squaddies Story)"),
+    ];
+    let decision = Decision::decide(&signals, &candidates, Thresholds::default());
+
+    assert_eq!(decision.outcome, Outcome::Accepted, "{decision:?}");
+    assert_eq!(
+        decision
+            .winner()
+            .map(|winner| winner.candidate.titles[0].as_str()),
+        Some("28 Weeks Later")
+    );
 }

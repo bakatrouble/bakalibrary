@@ -77,9 +77,20 @@ episode penalty is skipped while the entry is airing. A `Special`, `Music` or
 unknown format gets no format adjustment, and `Extra` or missing kind hints get
 none either.
 
-The final score is `(similarity + adjustments).clamp(0, 1)`.
-`ScoredCandidate` keeps the similarity, the four adjustment parts and the
-final score, so a review page can say why a candidate placed where it did.
+The final score is `(similarity + adjustments).clamp(0, 1)`: what is stored and
+shown. `ScoredCandidate::raw` is the same sum before the clamp, and the
+decision sorts and applies the margin on it. Without that, every candidate at
+or above one would tie, and a subtitle that lowers a title from 1.02 to 0.98
+could never separate it from its neighbour.
+
+Provider titles are compared with `normalize_keeping_brackets`, which keeps
+parenthesised text: `28 Weeks Later (Squaddies Story)` no longer reads as the
+bare `28 Weeks Later`. The release side keeps the bracket-stripping form.
+
+The subtitle adjustment (`-SUBTITLE_EXTRA`) applies when the best-matching
+provider title adds a subtitle after `:`, ` - ` or `(` that the release does
+not name, spaces aside. A season or part marker alone (`Cour 2`, `Season 3`,
+`II`, `Final`) is not a different work and costs nothing.
 
 ## Decision
 
@@ -252,8 +263,8 @@ and the ranking would fall back to the source order underneath them.
 `crates/matcher/tests/unit/` holds the tests:
 
 - `similarity.rs` pins the measures and their edge cases;
-- `score.rs` pins every adjustment, the ordering of the best pair and the
-  clamping;
+- `score.rs` pins every adjustment, the ordering of the best pair, the
+  clamping, the unclamped order and the subtitle penalty;
 - `decision.rs` pins the thresholds, the tie-breaking, the state mapping, the
   two stored row shapes and the retargeted winner;
 - `candidate.rs` maps the recorded AniList and TMDB search answers;

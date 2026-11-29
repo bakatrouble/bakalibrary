@@ -26,7 +26,7 @@ pub mod season;
 pub mod types;
 
 pub use filename::{parse_name, parse_names};
-pub use normalize::{normalize, split_base, strip_brackets};
+pub use normalize::{normalize, normalize_keeping_brackets, split_base, strip_brackets};
 pub use release::parse_release;
 pub use season::{SeasonHint, SeasonSource};
 pub use types::{
