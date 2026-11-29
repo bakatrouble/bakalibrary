@@ -81,6 +81,13 @@
                                 Library
                             </router-link>
                             <router-link
+                                to="/grid"
+                                class="text-muted transition-colors hover:text-highlighted"
+                                active-class="text-highlighted"
+                            >
+                                Grid
+                            </router-link>
+                            <router-link
                                 to="/plan"
                                 class="text-muted transition-colors hover:text-highlighted"
                                 active-class="text-highlighted"

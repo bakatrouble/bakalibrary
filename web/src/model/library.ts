@@ -180,3 +180,67 @@ export function libraryTotals(tree: LibraryNode[]): LibraryCounts {
     }
     return totals;
 }
+
+/** One title folder in the cover grid: a show or a movie. */
+export interface CoverTitle {
+    name: string;
+    path: string;
+    episodes: number;
+    /** The manifest path of its poster, when the title folder holds one. */
+    cover?: string;
+}
+
+/** One library folder and its titles, for the cover grid. */
+export interface CoverLibrary {
+    name: string;
+    path: string;
+    titles: CoverTitle[];
+}
+
+/** Every image path under a node, in tree order. */
+function imagePaths(node: LibraryNode): string[] {
+    const found: string[] = [];
+    for (const child of node.children) {
+        if (child.kind === 'image') {
+            found.push(child.path);
+        }
+        found.push(...imagePaths(child));
+    }
+    return found;
+}
+
+/**
+ * The poster a title folder shows: its `poster`, `folder` or `cover` image when
+ * it has one, else its first image.
+ */
+function coverOf(node: LibraryNode): string | undefined {
+    const images = imagePaths(node);
+    const preferred = images.find((path) => /(?:^|\/)(?:poster|folder|cover)\.[a-z]+$/i.test(path));
+    return preferred ?? images[0];
+}
+
+/**
+ * The cover grid's two levels: each library folder with its title folders.
+ * Deeper folders (seasons, files) do not appear.
+ */
+export function coverLibraries(tree: LibraryNode[]): CoverLibrary[] {
+    return tree
+        .filter((library) => library.folder)
+        .map((library) => ({
+            name: library.name,
+            path: library.path,
+            titles: library.children
+                .filter((title) => title.folder)
+                .map((title) => ({
+                    name: title.name,
+                    path: title.path,
+                    episodes: title.counts.episodes,
+                    cover: coverOf(title),
+                })),
+        }));
+}
+
+/** The URL that serves one manifest image through the API. */
+export function coverUrl(path: string): string {
+    return `/api/library/image?path=${encodeURIComponent(path)}`;
+}

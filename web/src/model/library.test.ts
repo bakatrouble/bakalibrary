@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { LibraryEntryView } from '@/api/generated';
 import {
     buildLibraryTree,
+    coverLibraries,
+    coverUrl,
     type LibraryNode,
     libraryTotals,
     nodeSummary,
@@ -127,5 +129,50 @@ describe('sortRoots', () => {
             { name: 'Anime' },
         ] as unknown as LibraryNode[];
         expect(sortRoots(roots).map((node) => node.name)).toEqual(['Anime', 'Shows', '.fonts']);
+    });
+});
+
+describe('coverLibraries', () => {
+    const entries: LibraryEntryView[] = [
+        { path: 'Shows', kind: 'dir' },
+        { path: 'Shows/Westworld', kind: 'dir' },
+        { path: 'Shows/Westworld/Season 01', kind: 'dir' },
+        {
+            path: 'Shows/Westworld/Season 01/Westworld - 01.mkv',
+            kind: 'symlink',
+            target_or_hash: '/x',
+        },
+        { path: 'Shows/Westworld/Season 01/Westworld - 01.nfo', kind: 'nfo', target_or_hash: 'h1' },
+        { path: 'Shows/Westworld/fanart.jpg', kind: 'image', target_or_hash: 'h2' },
+        { path: 'Shows/Westworld/poster.jpg', kind: 'image', target_or_hash: 'h3' },
+        { path: 'Movies', kind: 'dir' },
+        { path: 'Movies/Tremors (1990) [tmdbid-9362]', kind: 'dir' },
+        {
+            path: 'Movies/Tremors (1990) [tmdbid-9362]/Tremors (1990).mkv',
+            kind: 'symlink',
+            target_or_hash: '/y',
+        },
+        {
+            path: 'Movies/Tremors (1990) [tmdbid-9362]/backdrop.png',
+            kind: 'image',
+            target_or_hash: 'h4',
+        },
+    ];
+
+    it('lists the library folders and their title folders, with the poster first', () => {
+        const libraries = coverLibraries(buildLibraryTree(entries));
+        const shows = libraries.find((library) => library.name === 'Shows');
+        expect(shows?.titles.map((title) => title.name)).toEqual(['Westworld']);
+        expect(shows?.titles[0].cover).toBe('Shows/Westworld/poster.jpg');
+        expect(shows?.titles[0].episodes).toBe(1);
+
+        const movies = libraries.find((library) => library.name === 'Movies');
+        expect(movies?.titles[0].cover).toBe('Movies/Tremors (1990) [tmdbid-9362]/backdrop.png');
+    });
+
+    it('builds an API URL that encodes the manifest path', () => {
+        expect(coverUrl('Movies/Tremors (1990) [tmdbid-9362]/poster.png')).toBe(
+            '/api/library/image?path=Movies%2FTremors%20(1990)%20%5Btmdbid-9362%5D%2Fposter.png',
+        );
     });
 });

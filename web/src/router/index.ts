@@ -11,6 +11,7 @@ export const routes: RouteRecordRaw[] = [
         props: (route) => ({ id: Number(route.params.id) }),
     },
     { path: '/library', name: 'library', component: () => import('../pages/Library.vue') },
+    { path: '/grid', name: 'grid', component: () => import('../pages/Grid.vue') },
     { path: '/plan', name: 'plan', component: () => import('../pages/Plan.vue') },
     { path: '/problems', name: 'problems', component: () => import('../pages/Problems.vue') },
     { path: '/cleanup', name: 'cleanup', component: () => import('../pages/Cleanup.vue') },
