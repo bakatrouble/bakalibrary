@@ -93,6 +93,12 @@ The stored payload keeps `files` as `EpisodeKey` values, whose JSON shape is
 input after the detail refetch and travels back in the next sidecar or field
 save.
 
+Clearing a match: the release page's "Clear and match again" button and the
+Releases list's selection bar call `rematchReleases` (`api/actions.ts`), which
+posts the ids to `POST /api/releases/rematch` and refreshes the release caches.
+The list keeps the selection until a pass finishes; a refused id (unknown
+release) shows the server's message and changes nothing.
+
 ## Dashboard, Output preview and Library
 
 `pages/Dashboard.vue` reads `/api/stats` through the shared key: the state

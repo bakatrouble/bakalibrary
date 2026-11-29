@@ -216,6 +216,14 @@ pub struct OverrideRequest {
     pub keep: Option<bool>,
 }
 
+/// The release ids to clear and match again.
+/// @openapi
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct RematchRequest {
+    /// Store ids of the releases; an unknown id refuses the whole request.
+    pub ids: Vec<i64>,
+}
+
 /// Whether the override rule for one release's path was removed.
 /// @openapi
 #[derive(Clone, Debug, PartialEq, Serialize)]

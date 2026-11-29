@@ -23,7 +23,9 @@ import {
     type OverrideView,
     purge as purgeRequest,
     type ReleaseDetail,
+    type RescanResponse,
     detail as releaseDetail,
+    rematch,
     restore as restoreRequest,
     type SearchView,
     search,
@@ -145,6 +147,24 @@ export async function searchProvider(
         await search({ path: { provider }, query: { q: title, year } }),
         `Searching ${provider}`,
     );
+}
+
+/**
+ * Clear each named release's stored match and match it again.
+ *
+ * A pinned override still wins on the pass. The caller shows the per-release
+ * states the server answers with.
+ */
+export async function rematchReleases(
+    client: QueryClient,
+    ids: readonly number[],
+): Promise<RescanResponse> {
+    const report = await unwrap(
+        await rematch({ body: { ids: [...ids] } }),
+        'Clearing and matching again',
+    );
+    await refreshReleaseCaches(client);
+    return report;
 }
 
 /** Re-plan the library and apply the plan, then refresh what it changed. */

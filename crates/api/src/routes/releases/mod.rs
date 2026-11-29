@@ -19,7 +19,7 @@ use crate::state::ApiState;
 use crate::views;
 use crate::wire::{
     MatchRequest, MatchView, OverrideClearedView, OverrideRequest, OverrideView, ReleaseDetail,
-    ReleaseRunView, ReleaseSummary, RescanResponse, RunFailureView,
+    ReleaseRunView, ReleaseSummary, RematchRequest, RescanResponse, RunFailureView,
 };
 
 use parse::{candidate_pick, override_payload, parse_media_kind, parse_state};
@@ -51,6 +51,7 @@ pub fn router() -> Router<ApiState> {
                 .delete(clear_override),
         )
         .route("/releases/{id}/rescan", post(rescan))
+        .route("/releases/rematch", post(rematch))
 }
 
 /// List releases, ordered by path.
@@ -276,7 +277,35 @@ async fn rescan(
         .engine
         .rescan_by_id(id, actor.as_deref(), time::OffsetDateTime::now_utc())
         .await?;
-    Ok(Json(RescanResponse {
+    Ok(Json(run_view(&report)))
+}
+
+/// Clear the stored match of each named release and match it again.
+///
+/// A pinned override still wins on this pass. An unknown id refuses the whole
+/// request and changes nothing.
+/// @route POST /api/releases/rematch
+/// @tag Releases
+/// @scope http
+/// @body $RematchRequest "The release ids to match again"
+/// @return 200: $RescanResponse "What the pass did"
+/// @return 404: $ProblemBody application/problem+json "A release id is unknown"
+async fn rematch(
+    State(state): State<ApiState>,
+    headers: HeaderMap,
+    Json(body): Json<RematchRequest>,
+) -> Result<Json<RescanResponse>, ApiError> {
+    let actor = state.actor(&headers);
+    let report = state
+        .engine
+        .rematch_releases(&body.ids, actor.as_deref(), time::OffsetDateTime::now_utc())
+        .await?;
+    Ok(Json(run_view(&report)))
+}
+
+/// The wire view of one pipeline run.
+fn run_view(report: &bakalibrary_engine::RunReport) -> RescanResponse {
+    RescanResponse {
         releases: report
             .releases
             .iter()
@@ -296,7 +325,7 @@ async fn rescan(
             })
             .collect(),
         sync: report.sync.as_ref().map(crate::routes::plan::sync_view),
-    }))
+    }
 }
 
 /// Load one release or fail with 404.

@@ -15,5 +15,6 @@ mod offset;
 mod pipeline_helpers;
 mod prefer;
 mod queue;
+mod rematch;
 mod send;
 mod support;

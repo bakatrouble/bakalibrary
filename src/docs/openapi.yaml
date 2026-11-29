@@ -646,6 +646,35 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ProblemBody"
+  /api/releases/rematch:
+    post:
+      summary: Clear the stored match of each named release and match it again.
+      description: |-
+        A pinned override still wins on this pass. An unknown id refuses the whole
+        request and changes nothing.
+      operationId: rematch
+      tags:
+      - Releases
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RematchRequest"
+        required: true
+        description: The release ids to match again
+      responses:
+        "200":
+          description: What the pass did
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RescanResponse"
+        "404":
+          description: A release id is unknown
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemBody"
   /api/review:
     get:
       summary: Every release in the review state, with its suggestion and effective rule.
@@ -1574,6 +1603,18 @@ components:
       - parsed
       - last_scan_at
       description: One release row as the lists show it.
+    RematchRequest:
+      type: object
+      properties:
+        ids:
+          type: array
+          items:
+            type: integer
+            format: int64
+          description: Store ids of the releases; an unknown id refuses the whole request.
+      required:
+      - ids
+      description: The release ids to clear and match again.
     RescanResponse:
       type: object
       properties:

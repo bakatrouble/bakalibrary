@@ -749,6 +749,16 @@ export type ReleaseSummary = {
 };
 
 /**
+ * The release ids to clear and match again.
+ */
+export type RematchRequest = {
+    /**
+     * Store ids of the releases; an unknown id refuses the whole request.
+     */
+    ids: Array<number>;
+};
+
+/**
  * The result of an explicit rescan.
  */
 export type RescanResponse = {
@@ -1687,6 +1697,34 @@ export type RescanResponses = {
 };
 
 export type RescanResponse2 = RescanResponses[keyof RescanResponses];
+
+export type RematchData = {
+    /**
+     * The release ids to match again
+     */
+    body: RematchRequest;
+    path?: never;
+    query?: never;
+    url: '/api/releases/rematch';
+};
+
+export type RematchErrors = {
+    /**
+     * A release id is unknown
+     */
+    404: ProblemBody;
+};
+
+export type RematchError = RematchErrors[keyof RematchErrors];
+
+export type RematchResponses = {
+    /**
+     * What the pass did
+     */
+    200: RescanResponse;
+};
+
+export type RematchResponse = RematchResponses[keyof RematchResponses];
 
 export type QueueData = {
     body?: never;

@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, ServerSentEventsResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AcceptMatchData, AcceptMatchErrors, AcceptMatchResponses, ActivityData, ActivityResponses, ApplyData, ApplyErrors, ApplyResponses, CleanupData, CleanupErrors, CleanupResponses, ClearOverrideData, ClearOverrideErrors, ClearOverrideResponses, ConfigData, ConfigResponses, DetailData, DetailErrors, DetailResponses, EventsData, EventsResponse, EventsResponses, ExportOverridesData, ExportOverridesResponses, ImageData, ImageErrors, ImageResponses, ImportOverridesData, ImportOverridesErrors, ImportOverridesResponses, LibraryData, LibraryResponses, ListData, ListErrors, ListResponses, ListSourcesData, ListSourcesResponses, ListTrashData, ListTrashErrors, ListTrashResponses, PreviewData, PreviewErrors, PreviewResponses, ProblemsData, ProblemsErrors, ProblemsResponses, PurgeData, PurgeErrors, PurgeResponses, QueueData, QueueResponses, ReadOverrideData, ReadOverrideErrors, ReadOverrideResponses, RescanData, RescanErrors, RescanResponses, RestoreData, RestoreErrors, RestoreResponses, SearchData, SearchErrors, SearchResponses, StatsData, StatsErrors, StatsResponses, TrashData, TrashErrors, TrashResponses, WriteOverrideData, WriteOverrideErrors, WriteOverrideResponses } from './types.gen';
+import type { AcceptMatchData, AcceptMatchErrors, AcceptMatchResponses, ActivityData, ActivityResponses, ApplyData, ApplyErrors, ApplyResponses, CleanupData, CleanupErrors, CleanupResponses, ClearOverrideData, ClearOverrideErrors, ClearOverrideResponses, ConfigData, ConfigResponses, DetailData, DetailErrors, DetailResponses, EventsData, EventsResponse, EventsResponses, ExportOverridesData, ExportOverridesResponses, ImageData, ImageErrors, ImageResponses, ImportOverridesData, ImportOverridesErrors, ImportOverridesResponses, LibraryData, LibraryResponses, ListData, ListErrors, ListResponses, ListSourcesData, ListSourcesResponses, ListTrashData, ListTrashErrors, ListTrashResponses, PreviewData, PreviewErrors, PreviewResponses, ProblemsData, ProblemsErrors, ProblemsResponses, PurgeData, PurgeErrors, PurgeResponses, QueueData, QueueResponses, ReadOverrideData, ReadOverrideErrors, ReadOverrideResponses, RematchData, RematchErrors, RematchResponses, RescanData, RescanErrors, RescanResponses, RestoreData, RestoreErrors, RestoreResponses, SearchData, SearchErrors, SearchResponses, StatsData, StatsErrors, StatsResponses, TrashData, TrashErrors, TrashResponses, WriteOverrideData, WriteOverrideErrors, WriteOverrideResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -228,6 +228,21 @@ export const writeOverride = <ThrowOnError extends boolean = false>(options: Opt
  * not consumed, so a pending filesystem event still fires later.
  */
 export const rescan = <ThrowOnError extends boolean = false>(options: Options<RescanData, ThrowOnError>): RequestResult<RescanResponses, RescanErrors, ThrowOnError> => (options.client ?? client).post<RescanResponses, RescanErrors, ThrowOnError>({ url: '/api/releases/{id}/rescan', ...options });
+
+/**
+ * Clear the stored match of each named release and match it again.
+ *
+ * A pinned override still wins on this pass. An unknown id refuses the whole
+ * request and changes nothing.
+ */
+export const rematch = <ThrowOnError extends boolean = false>(options: Options<RematchData, ThrowOnError>): RequestResult<RematchResponses, RematchErrors, ThrowOnError> => (options.client ?? client).post<RematchResponses, RematchErrors, ThrowOnError>({
+    url: '/api/releases/rematch',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * Every release in the review state, with its suggestion and effective rule.

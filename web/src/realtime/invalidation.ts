@@ -18,6 +18,7 @@ export const EVENT_KINDS = [
     'sync.applied',
     'watch.rescan',
     'release.rescan',
+    'release.rematch',
     'override.written',
     'cleanup.trashed',
     'cleanup.restored',

@@ -9,6 +9,7 @@ import {
     purge,
     type ReleaseDetail,
     detail as releaseDetail,
+    rematch,
     restore,
     type SearchView,
     search,
@@ -23,6 +24,7 @@ import {
     importOverrideRules,
     pinReference,
     purgeTrashItem,
+    rematchReleases,
     removeOverrides,
     restoreTrashItem,
     saveOverrides,
@@ -37,6 +39,7 @@ vi.mock('@/api/generated', () => ({
     apply: vi.fn(),
     clearOverride: vi.fn(),
     cleanup: vi.fn(),
+    rematch: vi.fn(),
     config: vi.fn(),
     detail: vi.fn(),
     exportOverrides: vi.fn(),
@@ -150,6 +153,24 @@ describe('saveOverrides', () => {
 
         expect(result).toEqual(stored);
         expect(writeOverride).toHaveBeenCalledWith({ path: { id: 10 }, body: { ignore: true } });
+    });
+});
+
+describe('rematchReleases', () => {
+    it('posts the ids, refreshes the release caches and returns the run', async () => {
+        const report = {
+            releases: [{ release_id: 10, state: 'matched', files: 1, videos: 1 }],
+            failures: [],
+        };
+        vi.mocked(rematch).mockResolvedValue({ data: report } as never);
+        const client = newClient();
+
+        const result = await rematchReleases(client, [10]);
+
+        expect(result).toEqual(report);
+        expect(rematch).toHaveBeenCalledWith({ body: { ids: [10] } });
+        expect(client.invalidateQueries).toHaveBeenCalledWith({ queryKey: ['releases'] });
+        expect(client.invalidateQueries).toHaveBeenCalledWith({ queryKey: ['problems'] });
     });
 });
 

@@ -31,8 +31,8 @@ pub use plan::{
 };
 pub use releases::{
     FileView, ManifestView, MatchRequest, MatchView, OverrideClearedView, OverrideRequest,
-    OverrideView, ReleaseDetail, ReleaseRunView, ReleaseSummary, RescanResponse, ReviewItemView,
-    ReviewView, RunFailureView,
+    OverrideView, ReleaseDetail, ReleaseRunView, ReleaseSummary, RematchRequest, RescanResponse,
+    ReviewItemView, ReviewView, RunFailureView,
 };
 pub use search::{SearchHitView, SearchQuery, SearchView};
 pub use sources::SourceRootView;

@@ -281,6 +281,96 @@ async fn a_rescan_runs_the_pipeline_and_records_the_actor() {
 }
 
 #[tokio::test]
+async fn a_rematch_clears_the_stored_match_and_records_the_actor() {
+    let scratch = scratch_with(
+        Answers {
+            anilist: vec![crate::support::anime_candidate()],
+            ..Answers::default()
+        },
+        Ok(bakalibrary_api::FetchedImage {
+            bytes: b"\x89PNG\r\n\x1a\nimage".to_vec(),
+            content_type: Some("image/png".to_owned()),
+        }),
+    )
+    .await;
+    source_file(
+        &scratch.torrents,
+        "Attack on Titan/Attack on Titan - 01.mkv",
+    );
+    release(&scratch.store, 10, "Attack on Titan", ReleaseState::Matched).await;
+    matched(
+        &scratch.store,
+        10,
+        "anilist",
+        "999",
+        MediaKind::Anime,
+        MatchMethod::Auto,
+    )
+    .await;
+
+    let (status, _, body) = send(
+        scratch.router.clone(),
+        json_request(
+            "POST",
+            "/api/releases/rematch",
+            Some("carol"),
+            json!({"ids": [10]}),
+        ),
+    )
+    .await;
+    assert_eq!(status, 200);
+    let report = body_json(&body);
+    assert_eq!(report["releases"][0]["release_id"], 10);
+    assert_eq!(report["releases"][0]["state"], "matched");
+    let events = events_of(&scratch.store, "release.rematch").await;
+    assert_eq!(events[0].payload["actor"], "carol");
+    let row = scratch
+        .store
+        .matches
+        .get(10)
+        .await
+        .expect("read")
+        .expect("row");
+    assert_eq!(row.provider_id, "16498", "the search answer replaces 999");
+}
+
+#[tokio::test]
+async fn a_rematch_with_an_unknown_id_is_refused_and_changes_nothing() {
+    let scratch = scratch().await;
+    release(&scratch.store, 10, "Attack on Titan", ReleaseState::Matched).await;
+    matched(
+        &scratch.store,
+        10,
+        "anilist",
+        "999",
+        MediaKind::Anime,
+        MatchMethod::Auto,
+    )
+    .await;
+
+    let (status, _, body) = send(
+        scratch.router.clone(),
+        json_request(
+            "POST",
+            "/api/releases/rematch",
+            Some("carol"),
+            json!({"ids": [10, 77]}),
+        ),
+    )
+    .await;
+    assert_eq!(status, 404);
+    assert_eq!(body_json(&body)["error"], "not_found");
+    let row = scratch
+        .store
+        .matches
+        .get(10)
+        .await
+        .expect("read")
+        .expect("row");
+    assert_eq!(row.provider_id, "999");
+}
+
+#[tokio::test]
 async fn manual_search_returns_provider_hits() {
     let scratch = scratch_with(
         Answers {

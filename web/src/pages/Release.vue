@@ -1,7 +1,7 @@
 <script setup lang="ts">
     import { useQuery, useQueryClient } from '@tanstack/vue-query';
     import { computed, ref, watch } from 'vue';
-    import { saveOverrides } from '@/api/actions';
+    import { rematchReleases, saveOverrides } from '@/api/actions';
     import { releaseQuery } from '@/api/queries';
     import EpisodeMapView from '@/components/EpisodeMapView.vue';
     import FileBrowser from '@/components/FileBrowser.vue';
@@ -36,6 +36,7 @@
     const seasonInput = ref('');
     const offsetInput = ref('');
     const busy = ref(false);
+    const rematching = ref(false);
     const error = ref<string | undefined>();
     const notice = ref<string | undefined>();
 
@@ -131,6 +132,31 @@
         void persist(withSidecar(draft.value, sidecarPath, videoPath));
     }
 
+    async function rematchThis(): Promise<void> {
+        rematching.value = true;
+        error.value = undefined;
+        notice.value = undefined;
+        try {
+            const report = await rematchReleases(client, [props.id]);
+            const failure = report.failures[0];
+            if (failure !== undefined) {
+                fail(failure.reason);
+            } else {
+                const state = report.releases[0]?.state;
+                notice.value =
+                    state === undefined
+                        ? 'Matched again.'
+                        : `Matched again: the release is now ${state}.`;
+            }
+        } catch (cause) {
+            fail(
+                cause instanceof Error ? cause.message : 'The release could not be matched again.',
+            );
+        } finally {
+            rematching.value = false;
+        }
+    }
+
     function reference(): string | undefined {
         const match = release.value?.match;
         if (match === undefined) {
@@ -209,6 +235,22 @@
                         {{ release.match.episode_offset }}
                     </li>
                 </ul>
+            </section>
+
+            <section class="rounded-lg border border-default bg-elevated p-4">
+                <h2 class="text-sm font-medium">Match</h2>
+                <p class="mt-1 text-xs text-muted">
+                    Clears the stored match and runs the matcher again. An override on this release
+                    still wins.
+                </p>
+                <button
+                    type="button"
+                    class="mt-3 rounded-md border border-default px-3 py-1.5 text-xs font-medium disabled:opacity-50"
+                    :disabled="rematching || busy"
+                    @click="rematchThis"
+                >
+                    {{ rematching ? 'Matching…' : 'Clear and match again' }}
+                </button>
             </section>
 
             <section class="rounded-lg border border-default bg-elevated p-4">

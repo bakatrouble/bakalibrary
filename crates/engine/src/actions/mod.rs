@@ -14,6 +14,7 @@
 
 mod cleanup;
 mod overrides;
+mod rematch;
 mod trash;
 
 use bakalibrary_schema::MediaKind;

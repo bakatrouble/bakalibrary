@@ -31,6 +31,7 @@ actor header name, the image cache folder and the `ImageFetch` seam.
 | `POST /api/releases/{id}/match` | `Engine::pin_release` from a candidate index or a `ref` |
 | `GET/PUT/DELETE /api/releases/{id}/overrides` | read the effective rule; `Engine::write_override`; `Engine::clear_override` |
 | `POST /api/releases/{id}/rescan` | `Engine::rescan_by_id` |
+| `POST /api/releases/rematch` | `Engine::rematch_releases`: clears each named release's match and runs it again |
 | `GET /api/review` | `MatchRepo::review_queue` plus each release's effective override |
 | `GET /api/search/{provider}` | `Catalog::search_*` through `Engine::catalog` |
 | `GET /api/plan` | `Engine::preview` |
@@ -81,6 +82,11 @@ resolve to a stored rule plus match rows the same way.
   returns them to `pending`. The event is `override.written` with
   `"removed"` instead of a payload.
 - `rescan_by_id` publishes `release.rescan` and runs the normal pipeline.
+- `rematch_releases(ids, actor, now)` checks every id first (an unknown one
+  refuses the whole batch), then clears each stored match, sets the release to
+  `pending` and runs the batch. A matched release otherwise keeps its match on
+  every pass, so this is the only way to replace a wrong one. Each release
+  publishes `release.rematch` with the actor. A pinned override still wins.
 - `preview()` links the library and diffs it against the manifest without
   writing; it still downloads artwork because the hash decides retargeting.
 - `apply_now(actor, now)` runs the same linking and plan, applies it, and

@@ -141,19 +141,20 @@ pub async fn cache(
     kind: MediaKind,
     payload: Value,
 ) {
-    test_helpers::seed_meta_record(
-        store,
-        &MetaRecord {
+    // The store's own upsert, as the providers write it: a second warm of the
+    // same entry replaces the row instead of violating the key.
+    store
+        .meta
+        .put(&MetaRecord {
             provider: provider.to_owned(),
             provider_id: provider_id.to_owned(),
             kind,
             payload,
             fetched_at: test_helpers::instant(2),
             refresh_after: test_helpers::instant(2 + 30 * 24 * 3600),
-        },
-    )
-    .await
-    .unwrap();
+        })
+        .await
+        .unwrap();
 }
 
 /// A TMDB film payload with no artwork.

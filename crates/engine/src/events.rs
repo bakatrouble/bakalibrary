@@ -55,6 +55,9 @@ pub enum EventKind {
     /// A person asked for one release to be scanned again.
     #[serde(rename = "release.rescan")]
     ReleaseRescan,
+    /// A person cleared a release's stored match to match it again.
+    #[serde(rename = "release.rematch")]
+    ReleaseRematch,
     /// A person wrote an override rule (the web UI's actions).
     #[serde(rename = "override.written")]
     OverrideWritten,
@@ -85,6 +88,7 @@ impl EventKind {
             Self::SyncApplied => "sync.applied",
             Self::WatchRescan => "watch.rescan",
             Self::ReleaseRescan => "release.rescan",
+            Self::ReleaseRematch => "release.rematch",
             Self::OverrideWritten => "override.written",
             Self::CleanupTrashed => "cleanup.trashed",
             Self::CleanupRestored => "cleanup.restored",
@@ -108,6 +112,7 @@ impl EventKind {
             "sync.applied" => Self::SyncApplied,
             "watch.rescan" => Self::WatchRescan,
             "release.rescan" => Self::ReleaseRescan,
+            "release.rematch" => Self::ReleaseRematch,
             "override.written" => Self::OverrideWritten,
             "cleanup.trashed" => Self::CleanupTrashed,
             "cleanup.restored" => Self::CleanupRestored,

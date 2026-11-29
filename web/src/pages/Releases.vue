@@ -1,8 +1,10 @@
 <script setup lang="ts">
-    import { useQuery } from '@tanstack/vue-query';
+    import { useQuery, useQueryClient } from '@tanstack/vue-query';
     import { computed, ref, watch } from 'vue';
     import { useRoute } from 'vue-router';
+    import { rematchReleases } from '@/api/actions';
     import { type ReleaseFilters, releaseListOptions, sourcesQuery } from '@/api/queries';
+    import { reportUiError } from '@/telemetry/ui-error';
 
     const STATES = ['pending', 'matched', 'review', 'ignored', 'empty'] as const;
     const KINDS = ['anime', 'movie', 'show'] as const;
@@ -49,6 +51,44 @@
             ? releases.error.value.message
             : 'The releases could not be loaded.',
     );
+
+    const client = useQueryClient();
+    const selected = ref<number[]>([]);
+    const rematching = ref(false);
+    const actionError = ref<string | undefined>();
+    const actionNotice = ref<string | undefined>();
+
+    function toggle(id: number): void {
+        selected.value = selected.value.includes(id)
+            ? selected.value.filter((value) => value !== id)
+            : [...selected.value, id];
+    }
+
+    async function rematchSelected(): Promise<void> {
+        const ids = [...selected.value];
+        if (ids.length === 0) {
+            return;
+        }
+        rematching.value = true;
+        actionError.value = undefined;
+        actionNotice.value = undefined;
+        try {
+            const report = await rematchReleases(client, ids);
+            const failures = report.failures.length;
+            actionNotice.value =
+                failures === 0
+                    ? `Matched ${report.releases.length} ${report.releases.length === 1 ? 'release' : 'releases'} again.`
+                    : `Matched ${report.releases.length} again; ${failures} failed: ${report.failures[0]?.reason ?? ''}`;
+            selected.value = [];
+        } catch (cause) {
+            const message =
+                cause instanceof Error ? cause.message : 'The releases could not be matched again.';
+            actionError.value = message;
+            reportUiError('releases re-match', message);
+        } finally {
+            rematching.value = false;
+        }
+    }
 
     function rootLabel(path: string): string {
         const segments = path.replace(/\/+$/, '').split('/');
@@ -169,7 +209,33 @@
         </div>
 
         <template v-else>
+            <p v-if="actionError" class="text-xs text-error" role="alert">{{ actionError }}</p>
+            <p v-else-if="actionNotice" class="text-xs text-muted">{{ actionNotice }}</p>
             <p class="text-sm text-muted">{{ items.length }} releases</p>
+            <div
+                v-if="selected.length > 0"
+                class="flex flex-wrap items-center gap-3 rounded-lg border border-default bg-elevated p-3"
+            >
+                <p class="text-sm">{{ selected.length }} selected</p>
+                <button
+                    type="button"
+                    class="rounded-md border border-default px-3 py-1.5 text-xs font-medium disabled:opacity-50"
+                    :disabled="rematching"
+                    @click="rematchSelected"
+                >
+                    {{ rematching ? 'Matching…' : 'Clear and match again' }}
+                </button>
+                <button
+                    type="button"
+                    class="rounded-md px-3 py-1.5 text-xs text-muted"
+                    @click="selected = []"
+                >
+                    Clear selection
+                </button>
+                <p class="text-xs text-muted">
+                    The stored matches are cleared; an override still wins.
+                </p>
+            </div>
             <p
                 v-if="items.length === 0"
                 class="rounded-lg border border-default bg-elevated p-4 text-sm text-muted"
@@ -180,10 +246,17 @@
                 v-else
                 class="flex flex-col divide-y divide-default rounded-lg border border-default bg-elevated"
             >
-                <li v-for="entry in items" :key="entry.id">
+                <li v-for="entry in items" :key="entry.id" class="flex items-center gap-3 pr-4">
+                    <input
+                        type="checkbox"
+                        class="ml-4 size-4 shrink-0"
+                        :checked="selected.includes(entry.id)"
+                        :aria-label="`Select release ${entry.id}`"
+                        @change="toggle(entry.id)"
+                    >
                     <router-link
                         :to="`/releases/${entry.id}`"
-                        class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 transition-colors hover:bg-default"
+                        class="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2 py-3 transition-colors hover:bg-default"
                     >
                         <span class="min-w-0 text-sm font-medium break-all">{{
                             entry.rel_path
