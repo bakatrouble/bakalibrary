@@ -1,12 +1,18 @@
 <script setup lang="ts">
     import UApp from '@nuxt/ui/components/App.vue';
     import UBadge from '@nuxt/ui/components/Badge.vue';
+    import { useQuery } from '@tanstack/vue-query';
     import { computed } from 'vue';
+    import { reviewQuery } from '@/api/queries';
     import { useEngineEvents } from './realtime/useEngineEvents';
 
     // One stream for the lifetime of the app; every page shares it through the
     // query cache, so a page never opens its own subscription.
     const { status } = useEngineEvents();
+
+    // Releases waiting for a decision; the nav link shows the count when any.
+    const review = useQuery(reviewQuery);
+    const pendingReview = computed(() => review.data.value?.items.length ?? 0);
 
     const statusColor = computed(() => {
         switch (status.value) {
@@ -46,10 +52,19 @@
                         <nav aria-label="Main" class="flex flex-wrap items-center gap-x-3 gap-y-1">
                             <router-link
                                 to="/review"
-                                class="text-muted transition-colors hover:text-highlighted"
+                                class="inline-flex items-center gap-1.5 transition-colors hover:text-highlighted"
+                                :class="
+                                    pendingReview > 0 ? 'font-medium text-warning' : 'text-muted'
+                                "
                                 active-class="text-highlighted"
                             >
                                 Review
+                                <u-badge
+                                    v-if="pendingReview > 0"
+                                    color="warning"
+                                    variant="solid"
+                                    :label="String(pendingReview)"
+                                />
                             </router-link>
                             <router-link
                                 to="/releases"

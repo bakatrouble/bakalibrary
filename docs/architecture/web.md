@@ -190,7 +190,10 @@ by key.
 `/settings` to their pages, and sends unknown paths back to `/`; the Rust SPA
 router already serves `index.html` for non-`/api` paths. `App.vue` is the
 `UApp` shell with the product header, the page links, the stream badge and the
-API document link. `src/utils/instant.ts` formats the RFC 3339 values the pages
+API document link. The Review link carries a badge with the count of the
+review queue and turns the link's text to the warning colour while the count is
+above zero; the queue query is the shared `reviewQuery`, which the realtime
+layer already refreshes on release events. `src/utils/instant.ts` formats the RFC 3339 values the pages
 show.
 
 ## Checks

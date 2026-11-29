@@ -23,7 +23,7 @@ function stored() {
                 season: 1,
             },
             similarity: 0.92,
-            adjustment: { year: 0.04, format: 0.03, episodes: 0, season: 0.05 },
+            adjustment: { year: 0.04, format: 0.03, episodes: 0, season: 0.05, subtitle: -0.03 },
             score: 1,
         },
         {
@@ -36,7 +36,7 @@ function stored() {
                 airing: true,
             },
             similarity: 0.5,
-            adjustment: { year: 0, format: -0.05, episodes: 0, season: 0 },
+            adjustment: { year: 0, format: -0.05, episodes: 0, season: 0, subtitle: 0 },
             score: 0.45,
         },
     ];
@@ -73,6 +73,7 @@ describe('scoreBreakdown', () => {
             { label: 'Format', value: 0.03 },
             { label: 'Episodes', value: 0 },
             { label: 'Season', value: 0.05 },
+            { label: 'Subtitle', value: -0.03 },
             { label: 'Total', value: 1 },
         ]);
     });

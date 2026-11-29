@@ -10,6 +10,7 @@ export interface ScoreAdjustment {
     format: number;
     episodes: number;
     season: number;
+    subtitle: number;
 }
 
 /** One provider entry the matcher scored. */
@@ -95,6 +96,7 @@ function readAdjustment(value: unknown): ScoreAdjustment {
         format: number(record.format) ?? 0,
         episodes: number(record.episodes) ?? 0,
         season: number(record.season) ?? 0,
+        subtitle: number(record.subtitle) ?? 0,
     };
 }
 
@@ -130,6 +132,7 @@ export function scoreBreakdown(scored: ScoredCandidate): ScorePart[] {
         { label: 'Format', value: scored.adjustment.format },
         { label: 'Episodes', value: scored.adjustment.episodes },
         { label: 'Season', value: scored.adjustment.season },
+        { label: 'Subtitle', value: scored.adjustment.subtitle },
         { label: 'Total', value: scored.score },
     ];
 }
