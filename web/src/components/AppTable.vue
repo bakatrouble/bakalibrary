@@ -34,7 +34,11 @@
             <u-table
                 :data="data"
                 :columns="columns"
-                :ui="{ thead: barActive ? 'hidden' : 'sticky top-0 z-10 bg-elevated' }"
+                :ui="{
+                    // The table's own root scrolls by default; the frame above does it instead.
+                    root: 'overflow-visible',
+                    thead: barActive ? 'hidden' : 'sticky top-0 z-10 bg-elevated',
+                }"
             >
                 <template v-for="(_, name) in $slots" :key="name" #[name]="slotProps">
                     <slot v-if="name !== 'bar'" :name="name" v-bind="slotProps" />
