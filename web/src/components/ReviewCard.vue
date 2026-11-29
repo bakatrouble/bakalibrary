@@ -145,12 +145,14 @@
 
 <template>
     <article class="rounded-lg border border-default bg-elevated p-4">
-        <header class="flex flex-wrap items-start justify-between gap-2">
-            <div class="min-w-0">
+        <header class="flex items-start justify-between gap-2">
+            <div class="min-w-0 flex-1">
                 <h2 class="font-semibold break-all">{{ release.rel_path }}</h2>
                 <p class="mt-1 text-xs text-muted">Release #{{ release.id }}</p>
             </div>
-            <state-badge :state="release.state" />
+            <div class="shrink-0">
+                <state-badge :state="release.state" />
+            </div>
         </header>
 
         <div class="mt-4 flex flex-col gap-6">

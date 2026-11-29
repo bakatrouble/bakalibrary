@@ -180,8 +180,8 @@
 
 <template>
     <div class="flex flex-col gap-6">
-        <div class="flex flex-wrap items-start justify-between gap-2">
-            <div class="min-w-0">
+        <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0 flex-1">
                 <h1 class="text-2xl font-semibold tracking-tight break-all">
                     {{ release?.rel_path ?? `Release #${props.id}` }}
                 </h1>
@@ -189,7 +189,9 @@
                     Release #{{ release.id }} · root {{ release.root_id }}
                 </p>
             </div>
-            <state-badge v-if="release" :state="release.state" />
+            <div class="shrink-0">
+                <state-badge v-if="release" :state="release.state" />
+            </div>
         </div>
 
         <p v-if="detail.isPending.value" class="text-sm text-muted" role="status">
