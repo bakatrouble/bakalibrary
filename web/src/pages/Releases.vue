@@ -102,8 +102,7 @@
 
     const columns = [
         { id: 'select', header: '' },
-        { accessorKey: 'rel_path', header: 'Release' },
-        { accessorKey: 'title', header: 'Matched title' },
+        { accessorKey: 'rel_path', header: 'Release / matched title' },
         { accessorKey: 'state', header: 'State' },
         { accessorKey: 'kind', header: 'Kind' },
         { accessorKey: 'season', header: 'Season' },
@@ -325,6 +324,7 @@
                     >
                         {{ row.original.rel_path }}
                     </u-link>
+                    <p class="text-xs break-all text-muted">{{ row.original.title }}</p>
                 </template>
                 <template #state-cell="{ row }">
                     <state-badge :state="row.original.state" />
