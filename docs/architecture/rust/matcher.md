@@ -152,8 +152,11 @@ maps provider errors into `MatcherError::source`.
   contributing entry has no episode count.
 - `prequel_episodes` totals the episode counts of every same-show chain entry
   before the target, for shifting absolute numbering. `ResolvedSeason::candidate`
-  is the target as a `Candidate` with the library season set, ready for
-  `Decision::retarget_winner`.
+  is the target as a `Candidate` ready for `Decision::retarget_winner`. Its
+  season is set only for a TMDB group. An AniList-own show's season 1 is a
+  placeholder, so the candidate's season stays `None`: the stored match season
+  is the release's own hint, and a placeholder there would reach the linking
+  stage as a hint and pull the episodes onto the chain's first entry.
 
 The rule follows the plan's "walk the SEQUEL chain to the Nth season" and
 refines "N" with the crosswalk: for a show the dataset splits by TMDB season

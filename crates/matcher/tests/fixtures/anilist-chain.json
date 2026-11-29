@@ -386,5 +386,120 @@
     "genres": null,
     "averageScore": null,
     "studios": null
+  },
+  {
+    "averageScore": 89,
+    "bannerImage": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/125367-hGPJLSNfprO3.jpg",
+    "coverImage": {
+      "color": "#d6f1a1",
+      "extraLarge": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx125367-1yuq9NFcQuLI.png",
+      "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx125367-1yuq9NFcQuLI.png"
+    },
+    "description": "The elite members of Shuchiin Academy's student council continue their competitive day-to-day antics. Council president Miyuki Shirogane clashes daily against vice-president Kaguya Shinomiya, each fighting tooth and nail to trick the other into confessing their romantic love. Kaguya struggles within the strict confines of her wealthy, uptight family, rebelling against her cold default demeanor as she warms to Shirogane and the rest of her friends.<br>\n<br>\nMeanwhile, council treasurer Yuu Ishigami suffers under the weight of his hopeless crush on Tsubame Koyasu, a popular upperclassman who helps to instill a new confidence in him. Miko Iino, the newest student council member, grows closer to the rule-breaking Ishigami while striving to overcome her own authoritarian moral code.<br>\n<br>\nAs love further blooms at Shuchiin Academy, the student council officers drag their outsider friends into increasingly comedic conflicts.<br>\n<br>\n(Source: MAL Rewrite)<br>\n<br>\n<i>Note: The first episode had an advanced screening on April 2, in both New York & Los Angeles.<br>",
+    "episodes": 13,
+    "format": "TV",
+    "genres": [
+      "Comedy",
+      "Psychological",
+      "Romance",
+      "Slice of Life"
+    ],
+    "id": 125367,
+    "idMal": 43608,
+    "relations": {
+      "edges": [
+        {
+          "node": {
+            "episodes": null,
+            "format": "MANGA",
+            "id": 86635,
+            "seasonYear": null,
+            "status": "FINISHED",
+            "title": {
+              "english": "Kaguya-sama: Love is War",
+              "native": "かぐや様は告らせたい～天才たちの恋愛頭脳戦～",
+              "romaji": "Kaguya-sama wa Kokurasetai: Tensaitachi no Renai Zunousen"
+            }
+          },
+          "relationType": "ADAPTATION"
+        },
+        {
+          "node": {
+            "episodes": 12,
+            "format": "TV",
+            "id": 112641,
+            "seasonYear": 2020,
+            "status": "FINISHED",
+            "title": {
+              "english": "Kaguya-sama: Love is War?",
+              "native": "かぐや様は告らせたい？～天才たちの恋愛頭脳戦～",
+              "romaji": "Kaguya-sama wa Kokurasetai?: Tensaitachi no Renai Zunousen"
+            }
+          },
+          "relationType": "PREQUEL"
+        },
+        {
+          "node": {
+            "episodes": 4,
+            "format": "TV",
+            "id": 151384,
+            "seasonYear": 2023,
+            "status": "FINISHED",
+            "title": {
+              "english": "Kaguya-sama: Love is War -The First Kiss That Never Ends-",
+              "native": "かぐや様は告らせたい -ファーストキッスは終わらない-",
+              "romaji": "Kaguya-sama wa Kokurasetai: First Kiss wa Owaranai"
+            }
+          },
+          "relationType": "SEQUEL"
+        },
+        {
+          "node": {
+            "episodes": 1,
+            "format": "ONA",
+            "id": 165557,
+            "seasonYear": 2021,
+            "status": "FINISHED",
+            "title": {
+              "english": "Kaguya-sama: Love is War -Ultra Romantic- \"Yu Ishigami Wants to Chat\"",
+              "native": "第３期『かぐや様は告らせたい-ウルトラロマンティック-』 ／ ティザーPV 「石上優は語りたい」",
+              "romaji": "Kaguya-sama wa Kokurasetai: Ultra Romantic 3rd Season Teaser PV - Ishigami Yuu wa Kataritai"
+            }
+          },
+          "relationType": "SIDE_STORY"
+        }
+      ]
+    },
+    "seasonYear": 2022,
+    "startDate": {
+      "day": 9,
+      "month": 4,
+      "year": 2022
+    },
+    "status": "FINISHED",
+    "studios": {
+      "nodes": [
+        {
+          "name": "A-1 Pictures"
+        }
+      ]
+    },
+    "synonyms": [
+      "Kaguya-sama: Love is War Season 3",
+      "辉夜大小姐想让我告白～天才们的恋爱头脑战～ 3",
+      "辉夜大小姐想让我告白～天才们的恋爱头脑战～ 第三季",
+      "Kaguya-sama wa Kokurasetai: Tensai-tachi no Renai Zunousen 3",
+      "สารภาพรักกับคุณคางุยะซะดี ๆ ~สงครามประสาทความรักของเหล่าอัจฉริยะ~ ภาค 3",
+      "สารภาพรักกับคุณคางุยะ ซะดี ๆ -อุลตร้า โรแมนติก-",
+      "Kaguya-sama wa Kokurasetai 3rd Season",
+      "Kaguya-sama: Cuộc Chiến Tỏ Tình - Ultra Romantic",
+      "Госпожа Кагуя: в любви как на войне. Ультраромантика",
+      "Nona Kaguya Ingin Ditembak: Ultra Romantic"
+    ],
+    "title": {
+      "english": "Kaguya-sama: Love is War -Ultra Romantic-",
+      "native": "かぐや様は告らせたい-ウルトラロマンティック-",
+      "romaji": "Kaguya-sama wa Kokurasetai: Ultra Romantic"
+    }
   }
 ]

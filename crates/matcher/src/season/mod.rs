@@ -26,7 +26,7 @@ use std::collections::HashSet;
 use async_trait::async_trait;
 use bakalibrary_providers::anilist::{Media, MediaRelation};
 use bakalibrary_providers::crosswalk::Crosswalk;
-use bakalibrary_schema::ProviderRef;
+use bakalibrary_schema::{ProviderKind, ProviderRef};
 
 use crate::MatcherError;
 use crate::candidate::{Candidate, Format, Provider};
@@ -83,9 +83,16 @@ pub struct ResolvedSeason {
 
 impl ResolvedSeason {
     /// The target as a candidate, with its library season set.
+    ///
+    /// The season is set only when the group is a TMDB season. An AniList
+    /// entry without a crosswalk show is its own show, and its season 1 is a
+    /// placeholder: stored as the match's season, it would come back as the
+    /// release's season hint and pull the episodes onto the chain's first entry.
     #[must_use]
     pub fn candidate(&self) -> Candidate {
-        Candidate::anilist_entry(&self.media).with_season(Some(self.group.season))
+        let season =
+            (self.group.show.provider == ProviderKind::TmdbTv).then_some(self.group.season);
+        Candidate::anilist_entry(&self.media).with_season(season)
     }
 }
 

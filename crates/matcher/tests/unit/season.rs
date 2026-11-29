@@ -277,6 +277,34 @@ async fn the_recorded_kaguya_chain_resolves_season_two() {
     assert_eq!(season.prequel_episodes, Some(12));
 }
 
+/// Regression: an AniList entry with no crosswalk show is its own show, and its
+/// season 1 is a placeholder. The resolved candidate must not carry it, or the
+/// stored season comes back as the release's hint and the episodes move to the
+/// chain's first entry (Kaguya-sama Ultra Romantic was linked to Season 1).
+#[tokio::test]
+async fn an_entry_without_a_crosswalk_show_carries_no_library_season() {
+    let source = crate::season_support::recorded();
+    let season = resolved(&source, 125_367, None, None).await;
+
+    assert_eq!(season.media.id, 125_367, "no hint keeps the matched entry");
+    assert_eq!(
+        season.group.show,
+        ProviderRef::new(ProviderKind::Anilist, 125_367)
+    );
+    assert_eq!(season.candidate().season, None);
+}
+
+/// A crosswalk season is a real library season and stays on the candidate.
+#[tokio::test]
+async fn a_crosswalk_season_stays_on_the_candidate() {
+    let source = crate::season_support::recorded();
+    let data = crosswalk(&[(125_367, 83_121, Some(3))]);
+    let season = resolved(&source, 125_367, None, Some(&data)).await;
+
+    assert_eq!(season.group.show, tmdb(83_121));
+    assert_eq!(season.candidate().season, Some(3));
+}
+
 fn tmdb(id: i64) -> ProviderRef {
     ProviderRef::new(ProviderKind::TmdbTv, id)
 }
