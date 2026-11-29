@@ -57,6 +57,7 @@
             <template v-else>
                 <span class="text-xs text-muted">{{ question }}</span>
                 <u-button
+                    :loading="busy"
                     color="neutral"
                     variant="solid"
                     size="sm"

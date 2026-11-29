@@ -167,6 +167,7 @@
                                 />
                             </div>
                             <u-button
+                                :loading="props.busy"
                                 color="neutral"
                                 variant="outline"
                                 size="sm"

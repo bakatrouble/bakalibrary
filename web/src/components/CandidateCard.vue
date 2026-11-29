@@ -84,6 +84,7 @@
             </a>
             <u-badge v-else variant="subtle" :color="typeColor(provider)" :label="provider" />
             <u-button
+                :loading="props.busy"
                 color="neutral"
                 variant="solid"
                 size="sm"

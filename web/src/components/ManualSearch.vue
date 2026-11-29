@@ -117,7 +117,14 @@
                         class="w-full"
                     />
                 </u-form-field>
-                <u-button color="neutral" variant="solid" size="sm" type="submit" :disabled="busy">
+                <u-button
+                    color="neutral"
+                    variant="solid"
+                    size="sm"
+                    type="submit"
+                    :disabled="busy"
+                    :loading="busy"
+                >
                     Search
                 </u-button>
             </form>
@@ -148,6 +155,7 @@
                             :label="hit.reference"
                         />
                         <u-button
+                            :loading="busy"
                             color="neutral"
                             variant="outline"
                             size="sm"

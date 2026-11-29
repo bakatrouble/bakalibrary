@@ -10,6 +10,7 @@
     import { exportOverrideRules, importOverrideRules } from '@/api/actions';
     import { configQuery } from '@/api/queries';
     import AppTable from '@/components/AppTable.vue';
+    import PageLoader from '@/components/PageLoader.vue';
     import {
         configEmpty,
         flattenConfig,
@@ -100,9 +101,7 @@
             </p>
         </div>
 
-        <p v-if="query.isPending.value" class="text-sm text-muted" role="status">
-            Loading the configuration…
-        </p>
+        <page-loader v-if="query.isPending.value" label="Loading the configuration…" />
 
         <u-alert
             color="error"
@@ -125,6 +124,7 @@
                 </p>
                 <div class="mt-3 flex flex-wrap items-center gap-3">
                     <u-button
+                        :loading="busy"
                         color="neutral"
                         variant="outline"
                         size="sm"

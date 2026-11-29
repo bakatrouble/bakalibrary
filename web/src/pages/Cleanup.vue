@@ -12,6 +12,7 @@
     import type { CleanupRowView, TrashItemView } from '@/api/generated';
     import { cleanupQuery, trashQuery } from '@/api/queries';
     import AppTable from '@/components/AppTable.vue';
+    import PageLoader from '@/components/PageLoader.vue';
     import { typeColor } from '@/model/badges';
     import {
         canTrash,
@@ -272,9 +273,7 @@
             </p>
         </div>
 
-        <p v-if="cleanup.isPending.value" class="text-sm text-muted" role="status">
-            Scanning the source roots…
-        </p>
+        <page-loader v-if="cleanup.isPending.value" label="Scanning the source roots…" />
 
         <u-alert
             v-else-if="cleanup.error.value"
@@ -325,7 +324,7 @@
                                 </u-button>
                                 <u-button
                                     color="neutral"
-                                    variant="ghost"
+                                    variant="outline"
                                     size="sm"
                                     type="button"
                                     :disabled="busy !== undefined"
@@ -458,9 +457,7 @@
             </template>
 
             <template v-else>
-                <p v-if="trash.isPending.value" class="text-sm text-muted" role="status">
-                    Loading the trash…
-                </p>
+                <page-loader v-if="trash.isPending.value" label="Loading the trash…" />
                 <u-empty v-else-if="trashItems.length === 0" description="The trash is empty." />
                 <template v-else>
                     <app-table
@@ -471,6 +468,7 @@
                         <template #actions-header>
                             <div class="flex flex-wrap justify-end gap-2">
                                 <u-button
+                                    :loading="busy === 'batch'"
                                     color="neutral"
                                     variant="solid"
                                     size="sm"
@@ -481,6 +479,7 @@
                                     Restore all
                                 </u-button>
                                 <u-button
+                                    :loading="busy === 'batch'"
                                     color="error"
                                     variant="solid"
                                     size="sm"
@@ -510,6 +509,7 @@
                             <span class="text-sm">{{ selectedTrash.length }} selected</span>
                             <div class="ml-auto flex items-center gap-2">
                                 <u-button
+                                    :loading="busy === 'batch'"
                                     color="neutral"
                                     variant="outline"
                                     size="sm"
@@ -520,6 +520,7 @@
                                     Restore selected
                                 </u-button>
                                 <u-button
+                                    :loading="busy === 'batch'"
                                     color="error"
                                     variant="outline"
                                     size="sm"
@@ -535,7 +536,7 @@
                                 </u-button>
                                 <u-button
                                     color="neutral"
-                                    variant="ghost"
+                                    variant="outline"
                                     size="sm"
                                     type="button"
                                     @click="clearTrash"

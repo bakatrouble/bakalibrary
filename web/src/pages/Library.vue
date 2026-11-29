@@ -7,6 +7,7 @@
     import { libraryQuery } from '@/api/queries';
     import ApplyPanel from '@/components/ApplyPanel.vue';
     import LibraryNode from '@/components/LibraryNode.vue';
+    import PageLoader from '@/components/PageLoader.vue';
     import { buildLibraryTree, libraryTotals, nodeSummary, releasePaths } from '@/model/library';
 
     const query = useQuery(libraryQuery);
@@ -41,9 +42,7 @@
             </p>
         </div>
 
-        <p v-if="query.isPending.value" class="text-sm text-muted" role="status">
-            Loading the library…
-        </p>
+        <page-loader v-if="query.isPending.value" label="Loading the library…" />
 
         <u-alert
             color="error"

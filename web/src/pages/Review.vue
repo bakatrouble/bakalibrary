@@ -5,6 +5,7 @@
     import { useQuery } from '@tanstack/vue-query';
     import { computed, ref } from 'vue';
     import { reviewQuery } from '@/api/queries';
+    import PageLoader from '@/components/PageLoader.vue';
     import ReviewCard from '@/components/ReviewCard.vue';
 
     const { data, error, isPending } = useQuery(reviewQuery);
@@ -35,7 +36,7 @@
             </p>
         </div>
 
-        <p v-if="isPending" class="text-sm text-muted" role="status">Loading the queue…</p>
+        <page-loader v-if="isPending" label="Loading the queue…" />
 
         <u-alert color="error" variant="subtle" v-else-if="error" :description="errorMessage" />
 

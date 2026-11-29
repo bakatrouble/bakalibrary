@@ -64,6 +64,8 @@
     const seasonInput = ref(season === undefined ? '' : String(season));
     const offsetInput = ref(String(existing.value.offset ?? match.value?.episode_offset ?? 0));
     const busy = ref(false);
+    // The label of the action that is running, so only its button shows a spinner.
+    const pending = ref<string | undefined>();
     // The episode map renders only once its section is opened.
     const mapOpen = ref(false);
     const error = ref<string | undefined>();
@@ -109,6 +111,7 @@
 
     async function run(action: string, task: () => Promise<unknown>): Promise<void> {
         busy.value = true;
+        pending.value = action;
         error.value = undefined;
         try {
             await task();
@@ -117,6 +120,7 @@
             fail(cause instanceof Error ? cause.message : `${action} failed.`);
         } finally {
             busy.value = false;
+            pending.value = undefined;
         }
     }
 
@@ -242,7 +246,7 @@
                             <candidate-card
                                 :scored="scored"
                                 :index="index"
-                                :busy="busy"
+                                :busy="pending === 'The match'"
                                 @accept="accept"
                             />
                         </li>
@@ -273,6 +277,7 @@
 
                 <div class="flex flex-wrap gap-2">
                     <u-button
+                        :loading="pending === 'The override'"
                         color="neutral"
                         variant="outline"
                         size="sm"
@@ -283,6 +288,7 @@
                         Save kind, season and offset
                     </u-button>
                     <u-button
+                        :loading="pending === 'The ignore rule'"
                         color="error"
                         variant="outline"
                         size="sm"

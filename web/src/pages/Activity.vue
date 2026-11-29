@@ -12,6 +12,7 @@
     import type { EventView } from '@/api/generated';
     import { activityOptions, releaseListOptions } from '@/api/queries';
     import AppTable from '@/components/AppTable.vue';
+    import PageLoader from '@/components/PageLoader.vue';
     import {
         ACTIVITY_LIMITS,
         eventActor,
@@ -129,9 +130,7 @@
             </u-button>
         </div>
 
-        <p v-if="query.isPending.value" class="text-sm text-muted" role="status">
-            Loading the activity…
-        </p>
+        <page-loader v-if="query.isPending.value" label="Loading the activity…" />
 
         <u-alert
             v-else-if="query.error.value"

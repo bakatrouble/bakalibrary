@@ -5,6 +5,7 @@
     import { computed } from 'vue';
     import { RouterLink } from 'vue-router';
     import { libraryQuery } from '@/api/queries';
+    import PageLoader from '@/components/PageLoader.vue';
     import { buildLibraryTree, coverLibraries, coverUrl } from '@/model/library';
 
     const query = useQuery(libraryQuery);
@@ -32,9 +33,7 @@
             </p>
         </div>
 
-        <p v-if="query.isPending.value" class="text-sm text-muted" role="status">
-            Loading the library…
-        </p>
+        <page-loader v-if="query.isPending.value" label="Loading the library…" />
 
         <u-alert
             color="error"

@@ -179,6 +179,7 @@
                     </template>
                     <template #action-cell="{ row }">
                         <u-button
+                            :loading="switching === row.original.duplicateId"
                             color="neutral"
                             variant="outline"
                             size="sm"

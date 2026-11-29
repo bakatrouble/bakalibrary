@@ -12,6 +12,7 @@
     import { releaseQuery } from '@/api/queries';
     import EpisodeMapView from '@/components/EpisodeMapView.vue';
     import FileBrowser from '@/components/FileBrowser.vue';
+    import PageLoader from '@/components/PageLoader.vue';
     import StateBadge from '@/components/StateBadge.vue';
     import { providerUrl } from '@/model/candidates';
     import {
@@ -214,9 +215,7 @@
             </div>
         </div>
 
-        <p v-if="detail.isPending.value" class="text-sm text-muted" role="status">
-            Loading the release…
-        </p>
+        <page-loader v-if="detail.isPending.value" label="Loading the release…" />
 
         <u-alert
             color="error"
@@ -285,6 +284,7 @@
                     still wins.
                 </p>
                 <u-button
+                    :loading="rematching"
                     color="neutral"
                     variant="outline"
                     size="sm"
@@ -321,6 +321,7 @@
                     </u-form-field>
                 </div>
                 <u-button
+                    :loading="busy"
                     color="neutral"
                     variant="solid"
                     size="sm"

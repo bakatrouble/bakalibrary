@@ -6,6 +6,7 @@
     import { useQuery } from '@tanstack/vue-query';
     import { computed } from 'vue';
     import { statsQuery } from '@/api/queries';
+    import PageLoader from '@/components/PageLoader.vue';
     import { typeColor } from '@/model/badges';
     import { formatInstant } from '@/utils/instant';
 
@@ -63,7 +64,7 @@
             </p>
         </div>
 
-        <p v-if="isPending" class="text-sm text-muted" role="status">Loading the dashboard…</p>
+        <page-loader v-if="isPending" label="Loading the dashboard…" />
 
         <u-alert color="error" variant="subtle" v-else-if="error" :description="errorMessage" />
 

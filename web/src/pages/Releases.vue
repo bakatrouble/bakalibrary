@@ -15,6 +15,7 @@
     import { rematchReleases } from '@/api/actions';
     import { type ReleaseFilters, releaseListOptions, sourcesQuery } from '@/api/queries';
     import AppTable from '@/components/AppTable.vue';
+    import PageLoader from '@/components/PageLoader.vue';
     import StateBadge from '@/components/StateBadge.vue';
     import { typeColor } from '@/model/badges';
     import { matchedTitle } from '@/model/candidates';
@@ -263,9 +264,7 @@
             </div>
         </form>
 
-        <p v-if="releases.isPending.value" class="text-sm text-muted" role="status">
-            Loading releases…
-        </p>
+        <page-loader v-if="releases.isPending.value" label="Loading releases…" />
 
         <u-alert
             v-else-if="releases.error.value"
@@ -303,7 +302,7 @@
                         </u-button>
                         <u-button
                             color="neutral"
-                            variant="ghost"
+                            variant="outline"
                             size="sm"
                             type="button"
                             @click="selected = []"
