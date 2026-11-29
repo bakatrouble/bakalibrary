@@ -165,6 +165,7 @@ describe('coverLibraries', () => {
         expect(shows?.titles.map((title) => title.name)).toEqual(['Westworld']);
         expect(shows?.titles[0].cover).toBe('Shows/Westworld/poster.jpg');
         expect(shows?.titles[0].episodes).toBe(1);
+        expect(shows?.titles[0].releaseId).toBeUndefined();
 
         const movies = libraries.find((library) => library.name === 'Movies');
         expect(movies?.titles[0].cover).toBe('Movies/Tremors (1990) [tmdbid-9362]/backdrop.png');
@@ -174,5 +175,24 @@ describe('coverLibraries', () => {
         expect(coverUrl('Movies/Tremors (1990) [tmdbid-9362]/poster.png')).toBe(
             '/api/library/image?path=Movies%2FTremors%20(1990)%20%5Btmdbid-9362%5D%2Fposter.png',
         );
+    });
+});
+
+describe('coverLibraries release link', () => {
+    it('takes the release that owns the first path under the title folder', () => {
+        const entries: LibraryEntryView[] = [
+            { path: 'Movies', kind: 'dir' },
+            { path: 'Movies/Film (2001)', kind: 'dir' },
+            {
+                path: 'Movies/Film (2001)/Film (2001).mkv',
+                kind: 'symlink',
+                target_or_hash: '/f',
+                release_id: 42,
+            },
+        ];
+        const movies = coverLibraries(buildLibraryTree(entries)).find(
+            (library) => library.name === 'Movies',
+        );
+        expect(movies?.titles[0].releaseId).toBe(42);
     });
 });

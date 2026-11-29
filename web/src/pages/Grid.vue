@@ -1,6 +1,7 @@
 <script setup lang="ts">
     import { useQuery } from '@tanstack/vue-query';
     import { computed } from 'vue';
+    import { RouterLink } from 'vue-router';
     import { libraryQuery } from '@/api/queries';
     import { buildLibraryTree, coverLibraries, coverUrl } from '@/model/library';
 
@@ -65,34 +66,49 @@
                         :key="title.path"
                         class="flex min-w-0 flex-col gap-2"
                     >
-                        <div
-                            class="relative aspect-2/3 overflow-hidden rounded-md border border-default bg-elevated"
+                        <component
+                            :is="title.releaseId === undefined ? 'div' : RouterLink"
+                            :to="
+                                title.releaseId === undefined
+                                    ? undefined
+                                    : `/releases/${title.releaseId}`
+                            "
+                            :title="
+                                title.releaseId === undefined
+                                    ? undefined
+                                    : `Open the release for ${title.name}`
+                            "
+                            class="flex min-w-0 flex-col gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-primary"
                         >
-                            <img
-                                v-if="title.cover"
-                                :src="coverUrl(title.cover)"
-                                :alt="title.name"
-                                loading="lazy"
-                                class="size-full object-cover"
-                            >
                             <div
-                                v-else
-                                class="flex size-full items-center justify-center text-3xl font-semibold text-muted"
-                                role="img"
-                                :aria-label="`${title.name}, no poster`"
+                                class="relative aspect-2/3 overflow-hidden rounded-md border border-default bg-elevated"
                             >
-                                {{ initial(title.name) }}
+                                <img
+                                    v-if="title.cover"
+                                    :src="coverUrl(title.cover)"
+                                    :alt="title.name"
+                                    loading="lazy"
+                                    class="size-full object-cover"
+                                >
+                                <div
+                                    v-else
+                                    class="flex size-full items-center justify-center text-3xl font-semibold text-muted"
+                                    role="img"
+                                    :aria-label="`${title.name}, no poster`"
+                                >
+                                    {{ initial(title.name) }}
+                                </div>
                             </div>
-                        </div>
-                        <div class="min-w-0">
-                            <p class="truncate text-sm font-medium" :title="title.name">
-                                {{ title.name }}
-                            </p>
-                            <p v-if="title.episodes > 0" class="text-xs text-muted">
-                                {{ title.episodes }}
-                                {{ title.episodes === 1 ? 'episode' : 'episodes' }}
-                            </p>
-                        </div>
+                            <div class="min-w-0">
+                                <p class="truncate text-sm font-medium" :title="title.name">
+                                    {{ title.name }}
+                                </p>
+                                <p v-if="title.episodes > 0" class="text-xs text-muted">
+                                    {{ title.episodes }}
+                                    {{ title.episodes === 1 ? 'episode' : 'episodes' }}
+                                </p>
+                            </div>
+                        </component>
                     </li>
                 </ul>
             </section>

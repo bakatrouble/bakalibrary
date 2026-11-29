@@ -188,6 +188,8 @@ export interface CoverTitle {
     episodes: number;
     /** The manifest path of its poster, when the title folder holds one. */
     cover?: string;
+    /** The release that owns the title folder's paths, when one does. */
+    releaseId?: number;
 }
 
 /** One library folder and its titles, for the cover grid. */
@@ -219,6 +221,20 @@ function coverOf(node: LibraryNode): string | undefined {
     return preferred ?? images[0];
 }
 
+/** The first release id a node or any of its descendants names. */
+function releaseOf(node: LibraryNode): number | undefined {
+    if (node.releaseId !== undefined) {
+        return node.releaseId;
+    }
+    for (const child of node.children) {
+        const found = releaseOf(child);
+        if (found !== undefined) {
+            return found;
+        }
+    }
+    return undefined;
+}
+
 /**
  * The cover grid's two levels: each library folder with its title folders.
  * Deeper folders (seasons, files) do not appear.
@@ -236,6 +252,7 @@ export function coverLibraries(tree: LibraryNode[]): CoverLibrary[] {
                     path: title.path,
                     episodes: title.counts.episodes,
                     cover: coverOf(title),
+                    releaseId: releaseOf(title),
                 })),
         }));
 }
