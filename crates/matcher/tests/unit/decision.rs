@@ -2,7 +2,7 @@
 
 use bakalibrary_matcher::candidate::{Candidate, Format, Provider};
 use bakalibrary_matcher::decision::{Decision, Outcome, Thresholds};
-use bakalibrary_matcher::score::ReleaseSignals;
+use bakalibrary_matcher::score::{PREFIX_START, ReleaseSignals, SEASON_MISMATCH};
 use bakalibrary_schema::MediaKind;
 use bakalibrary_store::records::{MatchMethod, ReleaseState};
 use time::OffsetDateTime;
@@ -284,7 +284,8 @@ fn a_retargeted_winner_is_the_entry_the_record_names() {
     assert_eq!(record.provider_id, "108632");
     assert_eq!(record.season, Some(2));
     assert!(
-        (record.score.unwrap() - 1.0).abs() < 1e-12,
-        "the search hit's score stays"
+        (record.score.unwrap() - (1.0 - SEASON_MISMATCH + PREFIX_START)).abs() < 1e-12,
+        "the search hit score stays, less its season mismatch: {:?}",
+        record.score
     );
 }

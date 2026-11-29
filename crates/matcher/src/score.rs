@@ -29,11 +29,14 @@ pub const YEAR_MISMATCH: f64 = 0.10;
 /// Added when the release's kind fits the entry's format.
 pub const FORMAT_FIT: f64 = 0.03;
 /// Subtracted when a film release meets an episodic entry or the reverse.
-pub const FORMAT_MISMATCH: f64 = 0.05;
+pub const FORMAT_MISMATCH: f64 = 0.07;
 /// Subtracted when the release has episodes the finished entry cannot hold.
 pub const EPISODE_OVERFLOW: f64 = 0.10;
 /// Added when the release's season hint matches the entry's season.
 pub const SEASON_MATCH: f64 = 0.05;
+/// Subtracted when the release's season hint names a different season from
+/// the entry's. Only applied when both seasons are known.
+pub const SEASON_MISMATCH: f64 = 0.05;
 /// Subtracted when the best-matching provider title adds a subtitle the
 /// release does not name (`28 Weeks Later: Rage` for `28 Weeks Later`).
 pub const SUBTITLE_EXTRA: f64 = 0.03;
@@ -140,7 +143,12 @@ pub fn score(signals: &ReleaseSignals, candidate: &Candidate) -> ScoredCandidate
         year: year_adjustment(signals, candidate),
         format: format_adjustment(signals.kind, candidate),
         episodes: episode_adjustment(signals.last_episode, candidate),
-        season: season_adjustment(signals.season, candidate.season),
+        season: season_adjustment(
+            signals.season,
+            candidate
+                .season
+                .or_else(|| best_title.as_deref().and_then(title_season)),
+        ),
         subtitle: subtitle_adjustment(&signals.titles, best_title.as_deref()),
         prefix: prefix_adjustment(&signals.titles, best_title.as_deref()),
     };
@@ -164,7 +172,7 @@ fn best_pair(release_titles: &[String], provider_titles: &[String]) -> (f64, Opt
     let mut best = (0.0_f64, None);
     for release_title in release_titles {
         for provider_title in provider_titles {
-            let normalized = bakalibrary_parse::normalize_keeping_brackets(provider_title);
+            let normalized = comparison_title(provider_title);
             let similarity = title_similarity(release_title, &normalized);
             if similarity > best.0 {
                 best = (similarity, Some(provider_title.clone()));
@@ -172,6 +180,57 @@ fn best_pair(release_titles: &[String], provider_titles: &[String]) -> (f64, Opt
         }
     }
     best
+}
+
+/// The provider title as the scorer compares it: normalised, with trailing
+/// season, part, cour and movie markers removed, so `Sousou no Frieren 3rd
+/// Season` compares as `sousou no frieren`. Only the comparison uses this form;
+/// the candidate keeps its own titles for display. A title that is only
+/// markers keeps its normalised form.
+#[must_use]
+pub fn comparison_title(provider_title: &str) -> String {
+    let normalized = bakalibrary_parse::normalize_keeping_brackets(provider_title);
+    let mut words: Vec<&str> = normalized
+        .split(' ')
+        .filter(|word| !word.is_empty())
+        .collect();
+    loop {
+        let len = words.len();
+        if len >= 1 && words[len - 1] == "movie" {
+            words.pop();
+            if words.last() == Some(&"the") {
+                words.pop();
+            }
+        } else if len >= 2 && is_marker_pair(words[len - 2], words[len - 1]) {
+            words.truncate(len - 2);
+        } else {
+            break;
+        }
+    }
+    if words.is_empty() {
+        normalized
+    } else {
+        words.join(" ")
+    }
+}
+
+/// `3rd season`, `season 2`, `part 1`, `cour 2`, `2nd movie`: a count word
+/// next to a marker word, in either order.
+fn is_marker_pair(left: &str, right: &str) -> bool {
+    const MARKERS: [&str; 3] = ["season", "part", "cour"];
+    (is_count(left) && (MARKERS.contains(&right) || right == "movie"))
+        || (MARKERS.contains(&left) && is_count(right))
+}
+
+/// A whole number, plain or ordinal (`3`, `3rd`).
+fn is_count(word: &str) -> bool {
+    let digits = word
+        .strip_suffix("st")
+        .or_else(|| word.strip_suffix("nd"))
+        .or_else(|| word.strip_suffix("rd"))
+        .or_else(|| word.strip_suffix("th"))
+        .unwrap_or(word);
+    !digits.is_empty() && digits.bytes().all(|byte| byte.is_ascii_digit())
 }
 
 /// True for a word that marks a season or a part of the same work
@@ -235,7 +294,7 @@ fn prefix_adjustment(release_titles: &[String], provider_title: Option<&str>) ->
     let Some(provider_title) = provider_title else {
         return 0.0;
     };
-    let normalized = bakalibrary_parse::normalize_keeping_brackets(provider_title);
+    let normalized = comparison_title(provider_title);
     let equal = release_titles
         .iter()
         .any(|title| !title.is_empty() && normalized == *title);
@@ -286,10 +345,49 @@ fn episode_adjustment(last_episode: Option<EpisodeNumber>, candidate: &Candidate
 }
 
 /// The bonus for a season hint equal to the entry's season.
-fn season_adjustment(hint: Option<u32>, position: Option<u32>) -> f64 {
-    if hint.is_some() && hint == position {
-        SEASON_MATCH
-    } else {
-        0.0
+fn season_adjustment(hint: Option<u32>, entry: Option<u32>) -> f64 {
+    match (hint, entry) {
+        (Some(hint), Some(entry)) if hint == entry => SEASON_MATCH,
+        (Some(_), Some(_)) => -SEASON_MISMATCH,
+        _ => 0.0,
     }
+}
+
+/// The season a provider title names: the number beside a `season` word, as in
+/// `3rd Season`, `Season 2` or `4th Season Part 3` (season 4). `None` when the
+/// title names no season. Read from the normalised title, so the markers that
+/// [`comparison_title`] drops are still there.
+#[must_use]
+pub fn title_season(provider_title: &str) -> Option<u32> {
+    let normalized = bakalibrary_parse::normalize_keeping_brackets(provider_title);
+    let words: Vec<&str> = normalized
+        .split(' ')
+        .filter(|word| !word.is_empty())
+        .collect();
+    for (index, word) in words.iter().enumerate() {
+        if *word != "season" {
+            continue;
+        }
+        if let Some(after) = words.get(index + 1).and_then(|next| count_of(next)) {
+            return Some(after);
+        }
+        if let Some(before) = index.checked_sub(1).and_then(|prev| count_of(words[prev])) {
+            return Some(before);
+        }
+    }
+    None
+}
+
+/// The number in a plain or ordinal count word (`2`, `3rd`).
+fn count_of(word: &str) -> Option<u32> {
+    let digits = word
+        .strip_suffix("st")
+        .or_else(|| word.strip_suffix("nd"))
+        .or_else(|| word.strip_suffix("rd"))
+        .or_else(|| word.strip_suffix("th"))
+        .unwrap_or(word);
+    if digits.is_empty() || !digits.bytes().all(|byte| byte.is_ascii_digit()) {
+        return None;
+    }
+    digits.parse().ok()
 }

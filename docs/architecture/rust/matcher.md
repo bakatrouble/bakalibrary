@@ -73,9 +73,18 @@ title is normalised with `parse::normalize` first. Four adjustments follow:
 | year | exact match | +0.04 |
 | year | both known and different | -0.10 |
 | format | film with film, or episode with an episodic format | +0.03 |
-| format | film with an episodic format, or episode with a film | -0.05 |
+| format | film with an episodic format, or episode with a film | -0.07 |
 | episodes | highest release episode above a finished entry's count | -0.10 |
-| season | season hint equals the entry's season (crosswalk TMDB season or chain position) | +0.05 |
+| season | season hint equals the entry's season | +0.05 |
+| season | season hint and the entry's season both known and different | -0.05 |
+| subtitle | entry adds a subtitle the release does not name | -0.03 |
+| prefix | best provider title equals a release title | +0.03 |
+
+The entry's season is its crosswalk TMDB season or chain position when the
+resolver set one; otherwise the season its own title names (`3rd Season`,
+`Season 2`, `4th Season Part 3` is season 4). Provider titles are compared
+without trailing season, part, cour and movie markers (`comparison_title`), so
+those markers do not lower a match; the candidate keeps its titles for display.
 
 The year is compared only when both sides mean the same thing: a film's
 release year against a film entry, or an AniList entry's own season year. A

@@ -1882,9 +1882,9 @@
   },
   {
    "expected": {
-    "outcome": "review",
+    "outcome": "accepted",
     "provider_id": "125367",
-    "score": 0.9705405405405406,
+    "score": 1.0,
     "top_is_wrong": false
    },
    "hits": [

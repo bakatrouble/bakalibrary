@@ -3,7 +3,7 @@
 use bakalibrary_matcher::candidate::{Candidate, Format, Provider};
 use bakalibrary_matcher::score::{
     EPISODE_OVERFLOW, FORMAT_FIT, FORMAT_MISMATCH, PREFIX_START, ReleaseSignals, SEASON_MATCH,
-    SUBTITLE_EXTRA, YEAR_MATCH, YEAR_MISMATCH, score,
+    SEASON_MISMATCH, SUBTITLE_EXTRA, YEAR_MATCH, YEAR_MISMATCH, score,
 };
 use bakalibrary_parse::{EpisodeNumber, KindHint, ParsedRelease, TitleCandidate, TitleSource};
 use bakalibrary_schema::MediaKind;
@@ -143,7 +143,7 @@ fn a_matching_season_chain_position_adds() {
     assert!((score(&release, &value).adjustment.season - SEASON_MATCH).abs() < 1e-12);
 
     value.season = Some(1);
-    assert!((score(&release, &value).adjustment.season).abs() < 1e-12);
+    assert!((score(&release, &value).adjustment.season + SEASON_MISMATCH).abs() < 1e-12);
     value.season = None;
     assert!((score(&release, &value).adjustment.season).abs() < 1e-12);
     release.season = None;
@@ -302,5 +302,86 @@ fn a_title_that_starts_with_the_release_title_clears_the_margin() {
             .winner()
             .map(|winner| winner.candidate.titles[0].as_str()),
         Some("Black Mirror")
+    );
+}
+
+#[test]
+fn season_and_movie_markers_are_dropped_for_the_comparison_only() {
+    use bakalibrary_matcher::score::comparison_title;
+
+    assert_eq!(
+        comparison_title("Sousou no Frieren 3rd Season"),
+        "sousou no frieren"
+    );
+    assert_eq!(
+        comparison_title("Sousou no Frieren Season 2"),
+        "sousou no frieren"
+    );
+    assert_eq!(comparison_title("Blame! (Movie)"), "blame");
+    assert_eq!(
+        comparison_title("Attack on Titan Part 2"),
+        "attack on titan"
+    );
+    assert_eq!(
+        comparison_title("Kaguya-sama: Love Is War"),
+        "kaguya sama love is war"
+    );
+    assert_eq!(
+        comparison_title("Movie"),
+        "movie",
+        "a title that is only a marker is kept"
+    );
+    assert_eq!(
+        comparison_title("Sousou no Frieren II"),
+        "sousou no frieren ii",
+        "roman sequels stay"
+    );
+
+    let release = signals("sousou no frieren");
+    let mut value = candidate("Sousou no Frieren 3rd Season");
+    value.titles = vec!["Sousou no Frieren 3rd Season".to_owned()];
+    let scored = score(&release, &value);
+    assert!(
+        (scored.similarity - 1.0).abs() < 1e-12,
+        "{}",
+        scored.similarity
+    );
+    assert_eq!(
+        value.titles,
+        vec!["Sousou no Frieren 3rd Season".to_owned()],
+        "display titles are untouched"
+    );
+}
+
+#[test]
+fn the_season_named_in_the_title_is_scored() {
+    use bakalibrary_matcher::score::{SEASON_MATCH, SEASON_MISMATCH, title_season};
+
+    assert_eq!(
+        title_season("Tensei Shitara Slime Datta Ken 3rd Season"),
+        Some(3)
+    );
+    assert_eq!(
+        title_season("Tensei Shitara Slime Datta Ken 4th Season Part 3"),
+        Some(4)
+    );
+    assert_eq!(title_season("Sousou no Frieren Season 2"), Some(2));
+    assert_eq!(title_season("Sousou no Frieren II"), None);
+
+    let mut release = signals("tensei shitara slime datta ken");
+    release.season = Some(3);
+    let mut third = candidate("Tensei Shitara Slime Datta Ken 3rd Season");
+    third.season = None;
+    let mut fourth = candidate("Tensei Shitara Slime Datta Ken 4th Season Part 3");
+    fourth.season = None;
+    let third_score = score(&release, &third);
+    let fourth_score = score(&release, &fourth);
+    assert!((third_score.adjustment.season - SEASON_MATCH).abs() < 1e-12);
+    assert!((fourth_score.adjustment.season + SEASON_MISMATCH).abs() < 1e-12);
+    assert!(
+        third_score.raw - fourth_score.raw > 0.09,
+        "{} vs {}",
+        third_score.raw,
+        fourth_score.raw
     );
 }

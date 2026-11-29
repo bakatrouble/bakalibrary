@@ -67,7 +67,7 @@ fn every_release_gets_the_tuned_decision() {
             );
         }
     }
-    assert_eq!(accepted, 21, "the tuned defaults accept 21 of the 37");
+    assert_eq!(accepted, 22, "the tuned defaults accept 22 of the 37");
 }
 
 #[test]
