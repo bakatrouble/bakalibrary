@@ -35,7 +35,7 @@ implemented, but interfaces may still change.
 
 - Rust 2024 edition (stable toolchain)
 - Bun, for the web UI (`web/`)
-- Docker, optional, for the container image
+- Docker, for deployment (the main method)
 - Python 3 and `mise`, optional, for the repository checks
 
 ## Build
@@ -88,7 +88,58 @@ Video-less folder cleanup is opt-in (`cleanup.enabled`). Trashed folders go to
 `cleanup.trash_dir`, which must be on the same mount as every source root so
 that a plain `rename` works.
 
-## Run
+## Deploy with Docker
+
+Docker is the main way to run bakalibrary. The image holds the web UI and the
+binary. It listens on port 8790 and keeps its database in
+`/var/lib/bakalibrary`.
+
+Build the image and push it to your registry:
+
+```sh
+docker build --build-arg GIT_SHA="$(git rev-parse --short=12 HEAD)" \
+  -t registry.example.com/owner/bakalibrary:<tag> .
+docker push registry.example.com/owner/bakalibrary:<tag>
+```
+
+A minimal `compose.yaml`. Keep the secrets in a `.env` file next to it:
+
+```yaml
+services:
+  bakalibrary:
+    image: registry.example.com/owner/bakalibrary:<tag>
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8790:8790"
+    environment:
+      BAKALIBRARY__TMDB_TOKEN: ${BAKALIBRARY__TMDB_TOKEN}
+    volumes:
+      - <SOURCE_ROOT>:/data/media:ro
+      - <SOURCE_ROOT>/.library:/data/media/.library
+      - <STATE_DIR>:/var/lib/bakalibrary
+      - ./config.toml:/app/config.toml:ro
+```
+
+Then start it and check the health endpoint:
+
+```sh
+docker compose up -d
+curl -s http://127.0.0.1:8790/api/stats | grep -o '"store_healthy":true'
+```
+
+- The source tree is mounted read-only until video-less folder cleanup is
+  turned on. Make it writable only then, and keep the trash folder inside the
+  same mount.
+- The port binds to localhost. The service has no login of its own, so put it
+  behind a reverse proxy that handles authentication. Do not publish port 8790
+  on a public interface.
+
+`docs/deploy.md` has the full guide: mounts, the first start, upgrades,
+rollback and troubleshooting.
+
+## Run from source
+
+For development, or a host without Docker:
 
 ```sh
 export BAKALIBRARY__TMDB_TOKEN=...
@@ -109,24 +160,6 @@ Other subcommands work offline on a source root:
 - `plan` and `apply` build and write the output tree outside the web UI.
 
 Run `bakalibrary --help` for the full list.
-
-## Docker
-
-`Dockerfile` builds one image: the web UI is built on a Bun image, then embedded
-into a Rust binary that runs on Alpine. The image listens on port 8790
-and keeps its database in `/var/lib/bakalibrary`.
-
-`docs/deploy.md` covers the mounts, the Compose file and the first start. The
-service has no login of its own. Put it behind a reverse proxy that handles
-authentication, and do not publish its port on a public interface.
-
-To build and push the image to your own registry:
-
-```sh
-docker build --build-arg GIT_SHA="$(git rev-parse --short=12 HEAD)" \
-  -t registry.example.com/owner/bakalibrary:<tag> .
-docker push registry.example.com/owner/bakalibrary:<tag>
-```
 
 ## Development
 
