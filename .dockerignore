@@ -1,0 +1,12 @@
+.git
+/target
+/PLAN.md
+.env
+config.toml
+/.playwright-mcp
+/data
+web/node_modules
+web/dist
+.idea
+.vscode
+*.profraw
