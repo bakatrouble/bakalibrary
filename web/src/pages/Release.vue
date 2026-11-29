@@ -5,6 +5,7 @@
     import UFormField from '@nuxt/ui/components/FormField.vue';
     import UInput from '@nuxt/ui/components/Input.vue';
     import USelect from '@nuxt/ui/components/Select.vue';
+    import { useToast } from '@nuxt/ui/composables/useToast';
     import { useQuery, useQueryClient } from '@tanstack/vue-query';
     import { computed, ref, watch } from 'vue';
     import { rematchReleases, saveOverrides } from '@/api/actions';
@@ -29,6 +30,7 @@
     const props = defineProps<{ id: number }>();
 
     const client = useQueryClient();
+    const toast = useToast();
     const detail = useQuery(() => releaseQuery(props.id));
 
     const release = computed(() => detail.data.value?.release);
@@ -57,7 +59,6 @@
     const busy = ref(false);
     const rematching = ref(false);
     const error = ref<string | undefined>();
-    const notice = ref<string | undefined>();
 
     watch(
         detail.data,
@@ -106,11 +107,10 @@
         }
         busy.value = true;
         error.value = undefined;
-        notice.value = undefined;
         try {
             await saveOverrides(client, props.id, request);
             draft.value = next;
-            notice.value = 'Override saved.';
+            toast.add({ title: 'Override saved.', color: 'success' });
         } catch (cause) {
             fail(cause instanceof Error ? cause.message : 'The override was refused.');
         } finally {
@@ -154,7 +154,6 @@
     async function rematchThis(): Promise<void> {
         rematching.value = true;
         error.value = undefined;
-        notice.value = undefined;
         try {
             const report = await rematchReleases(client, [props.id]);
             const failure = report.failures[0];
@@ -162,10 +161,13 @@
                 fail(failure.reason);
             } else {
                 const state = report.releases[0]?.state;
-                notice.value =
-                    state === undefined
-                        ? 'Matched again.'
-                        : `Matched again: the release is now ${state}.`;
+                toast.add({
+                    title:
+                        state === undefined
+                            ? 'Matched again.'
+                            : `Matched again: the release is now ${state}.`,
+                    color: 'success',
+                });
             }
         } catch (cause) {
             fail(
@@ -225,7 +227,6 @@
 
         <template v-else-if="release">
             <p v-if="error" class="text-xs text-error" role="alert">{{ error }}</p>
-            <p v-else-if="notice" class="text-xs text-muted">{{ notice }}</p>
 
             <u-card>
                 <h2 class="text-sm font-medium">Parsed release</h2>

@@ -4,6 +4,7 @@
     import UButton from '@nuxt/ui/components/Button.vue';
     import UEmpty from '@nuxt/ui/components/Empty.vue';
     import ULink from '@nuxt/ui/components/Link.vue';
+    import { useToast } from '@nuxt/ui/composables/useToast';
     import { useQuery, useQueryClient } from '@tanstack/vue-query';
     import { computed, ref } from 'vue';
     import { switchInRelease } from '@/api/actions';
@@ -23,12 +24,12 @@
     import { formatInstant } from '@/utils/instant';
 
     const client = useQueryClient();
+    const toast = useToast();
     const problems = useQuery(problemsQuery);
     const releases = useQuery(releaseListOptions({}));
 
     const switching = ref<number | undefined>();
     const error = ref<string | undefined>();
-    const notice = ref<string | undefined>();
 
     const counts = computed(() =>
         problems.data.value === undefined
@@ -63,10 +64,12 @@
         }
         switching.value = row.duplicateId;
         error.value = undefined;
-        notice.value = undefined;
         try {
             await switchInRelease(client, row.duplicateId, row.winnerId);
-            notice.value = `“${row.duplicate}” now wins this slot; apply the plan to relink it.`;
+            toast.add({
+                title: `“${row.duplicate}” now wins this slot; apply the plan to relink it.`,
+                color: 'success',
+            });
         } catch (cause) {
             const message = cause instanceof Error ? cause.message : 'The switch failed.';
             error.value = message;
@@ -102,9 +105,6 @@
         <template v-else-if="problems.data.value">
             <p v-if="error" class="rounded-lg border border-error/40 bg-error/10 p-3 text-sm">
                 {{ error }}
-            </p>
-            <p v-else-if="notice" class="rounded-lg border border-default bg-elevated p-3 text-sm">
-                {{ notice }}
             </p>
 
             <u-empty v-if="empty" description="Nothing needs attention." />

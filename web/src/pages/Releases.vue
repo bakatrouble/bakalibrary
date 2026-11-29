@@ -8,6 +8,7 @@
     import UInput from '@nuxt/ui/components/Input.vue';
     import ULink from '@nuxt/ui/components/Link.vue';
     import USelect from '@nuxt/ui/components/Select.vue';
+    import { useToast } from '@nuxt/ui/composables/useToast';
     import { useQuery, useQueryClient } from '@tanstack/vue-query';
     import { computed, ref, watch } from 'vue';
     import { useRoute } from 'vue-router';
@@ -111,10 +112,10 @@
     ];
 
     const client = useQueryClient();
+    const toast = useToast();
     const selected = ref<number[]>([]);
     const rematching = ref(false);
     const actionError = ref<string | undefined>();
-    const actionNotice = ref<string | undefined>();
 
     function toggle(id: number): void {
         selected.value = selected.value.includes(id)
@@ -148,14 +149,16 @@
         }
         rematching.value = true;
         actionError.value = undefined;
-        actionNotice.value = undefined;
         try {
             const report = await rematchReleases(client, ids);
             const failures = report.failures.length;
-            actionNotice.value =
-                failures === 0
-                    ? `Matched ${report.releases.length} ${report.releases.length === 1 ? 'release' : 'releases'} again.`
-                    : `Matched ${report.releases.length} again; ${failures} failed: ${report.failures[0]?.reason ?? ''}`;
+            toast.add({
+                title:
+                    failures === 0
+                        ? `Matched ${report.releases.length} ${report.releases.length === 1 ? 'release' : 'releases'} again.`
+                        : `Matched ${report.releases.length} again; ${failures} failed: ${report.failures[0]?.reason ?? ''}`,
+                color: 'success',
+            });
             selected.value = [];
         } catch (cause) {
             const message =
@@ -273,7 +276,6 @@
 
         <template v-else>
             <u-alert v-if="actionError" color="error" variant="subtle" :description="actionError" />
-            <p v-else-if="actionNotice" class="text-xs text-muted">{{ actionNotice }}</p>
             <p class="text-sm text-muted">{{ items.length }} of {{ loaded.length }} releases</p>
             <u-empty v-if="items.length === 0" description="No release matches these filters." />
             <app-table :data="tableRows" :columns="columns" :bar-active="selected.length > 0">

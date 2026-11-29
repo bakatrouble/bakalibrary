@@ -2,6 +2,7 @@
     import UApp from '@nuxt/ui/components/App.vue';
     import UBadge from '@nuxt/ui/components/Badge.vue';
     import ULink from '@nuxt/ui/components/Link.vue';
+    import UToaster from '@nuxt/ui/components/Toaster.vue';
     import { useQuery } from '@tanstack/vue-query';
     import { computed } from 'vue';
     import { reviewQuery } from '@/api/queries';
@@ -140,5 +141,6 @@
                 <router-view />
             </main>
         </div>
+        <u-toaster />
     </u-app>
 </template>

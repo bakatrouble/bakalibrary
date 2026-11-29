@@ -5,6 +5,7 @@
     import UFormField from '@nuxt/ui/components/FormField.vue';
     import UInput from '@nuxt/ui/components/Input.vue';
     import USelect from '@nuxt/ui/components/Select.vue';
+    import { useToast } from '@nuxt/ui/composables/useToast';
     import { useQueryClient } from '@tanstack/vue-query';
     import { ref } from 'vue';
     import {
@@ -26,13 +27,13 @@
     }>();
 
     const client = useQueryClient();
+    const toast = useToast();
     const provider = ref<SearchProvider>('anilist');
     const providerItems = SEARCH_PROVIDERS.map((value) => ({ label: value, value }));
     const query = ref(props.title);
     const hits = ref<SearchHitView[]>([]);
     const busy = ref(false);
     const error = ref<string | undefined>();
-    const notice = ref<string | undefined>();
 
     function fail(message: string): void {
         error.value = message;
@@ -47,12 +48,14 @@
         }
         busy.value = true;
         error.value = undefined;
-        notice.value = undefined;
         try {
             const result = await searchProvider(provider.value, title, props.year);
             hits.value = result.hits;
             if (hits.value.length === 0) {
-                notice.value = `No ${provider.value} entry matched “${title}”.`;
+                toast.add({
+                    title: `No ${provider.value} entry matched “${title}”.`,
+                    color: 'success',
+                });
             }
         } catch (cause) {
             fail(cause instanceof Error ? cause.message : 'The search failed.');
@@ -64,14 +67,13 @@
     async function pin(hit: SearchHitView): Promise<void> {
         busy.value = true;
         error.value = undefined;
-        notice.value = undefined;
         try {
             await pinReference(client, props.releaseId, hit.reference, {
                 kind: hit.kind,
                 season: hit.season ?? props.season,
                 offset: props.offset,
             });
-            notice.value = `Pinned ${hit.reference}.`;
+            toast.add({ title: `Pinned ${hit.reference}.`, color: 'success' });
         } catch (cause) {
             fail(cause instanceof Error ? cause.message : 'The reference was refused.');
         } finally {
@@ -121,7 +123,6 @@
             </form>
 
             <p v-if="error" class="mt-2 text-xs text-error" role="alert">{{ error }}</p>
-            <p v-else-if="notice" class="mt-2 text-xs text-muted">{{ notice }}</p>
 
             <ul v-if="hits.length > 0" class="mt-3 flex flex-col gap-2">
                 <li

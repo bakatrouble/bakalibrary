@@ -4,6 +4,7 @@
     import UCard from '@nuxt/ui/components/Card.vue';
     import UEmpty from '@nuxt/ui/components/Empty.vue';
     import UFileUpload from '@nuxt/ui/components/FileUpload.vue';
+    import { useToast } from '@nuxt/ui/composables/useToast';
     import { useQuery, useQueryClient } from '@tanstack/vue-query';
     import { computed, ref } from 'vue';
     import { exportOverrideRules, importOverrideRules } from '@/api/actions';
@@ -18,10 +19,10 @@
     import { reportUiError } from '@/telemetry/ui-error';
 
     const client = useQueryClient();
+    const toast = useToast();
     const query = useQuery(configQuery);
     const busy = ref(false);
     const error = ref<string | undefined>();
-    const notice = ref<string | undefined>();
 
     const configColumns = [
         { accessorKey: 'path', header: 'Key' },
@@ -39,14 +40,12 @@
 
     function fail(message: string): void {
         error.value = message;
-        notice.value = undefined;
         reportUiError('settings', message);
     }
 
     async function exportRules(): Promise<void> {
         busy.value = true;
         error.value = undefined;
-        notice.value = undefined;
         try {
             const rules = await exportOverrideRules();
             const blob = new Blob([JSON.stringify(rules, null, 2)], {
@@ -58,7 +57,7 @@
             anchor.download = OVERRIDES_FILE_NAME;
             anchor.click();
             URL.revokeObjectURL(url);
-            notice.value = `Exported ${rules.length} override rule(s).`;
+            toast.add({ title: `Exported ${rules.length} override rule(s).`, color: 'success' });
         } catch (cause) {
             fail(cause instanceof Error ? cause.message : 'The export failed.');
         } finally {
@@ -77,11 +76,10 @@
         const file = chosen;
         busy.value = true;
         error.value = undefined;
-        notice.value = undefined;
         try {
             const rules = parseOverrideRules(await file.text());
             const imported = await importOverrideRules(client, rules);
-            notice.value = `Imported ${imported} override rule(s).`;
+            toast.add({ title: `Imported ${imported} override rule(s).`, color: 'success' });
         } catch (cause) {
             fail(cause instanceof Error ? cause.message : 'The import failed.');
         } finally {
@@ -147,7 +145,6 @@
                     />
                 </div>
                 <p v-if="error" class="mt-2 text-xs text-error" role="alert">{{ error }}</p>
-                <p v-else-if="notice" class="mt-2 text-xs text-muted">{{ notice }}</p>
             </u-card>
         </template>
     </div>

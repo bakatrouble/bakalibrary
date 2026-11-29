@@ -4,6 +4,7 @@
     import UFormField from '@nuxt/ui/components/FormField.vue';
     import UInput from '@nuxt/ui/components/Input.vue';
     import USelect from '@nuxt/ui/components/Select.vue';
+    import { useToast } from '@nuxt/ui/composables/useToast';
     import { useQuery, useQueryClient } from '@tanstack/vue-query';
     import { computed, ref } from 'vue';
     import { acceptCandidate, saveOverrides } from '@/api/actions';
@@ -27,6 +28,7 @@
     const props = defineProps<{ item: ReviewItemView }>();
 
     const client = useQueryClient();
+    const toast = useToast();
     const release = computed(() => props.item.release);
     // The queue carries no files; the episode list is the release's own detail.
     const detail = useQuery(() => releaseQuery(release.value.id));
@@ -65,7 +67,6 @@
     // The episode map renders only once its section is opened.
     const mapOpen = ref(false);
     const error = ref<string | undefined>();
-    const notice = ref<string | undefined>();
 
     const manualSeason = computed(() => readInteger(seasonInput.value) ?? parsed.value.season);
     const manualOffset = computed(
@@ -109,10 +110,9 @@
     async function run(action: string, task: () => Promise<unknown>): Promise<void> {
         busy.value = true;
         error.value = undefined;
-        notice.value = undefined;
         try {
             await task();
-            notice.value = `${action} saved.`;
+            toast.add({ title: `${action} saved.`, color: 'success' });
         } catch (cause) {
             fail(cause instanceof Error ? cause.message : `${action} failed.`);
         } finally {
@@ -295,7 +295,6 @@
                 </div>
 
                 <p v-if="error" class="text-xs text-error" role="alert">{{ error }}</p>
-                <p v-else-if="notice" class="text-xs text-muted">{{ notice }}</p>
 
                 <manual-search
                     :release-id="release.id"

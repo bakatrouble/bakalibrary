@@ -5,6 +5,7 @@
     import UCheckbox from '@nuxt/ui/components/Checkbox.vue';
     import UEmpty from '@nuxt/ui/components/Empty.vue';
     import UTabs from '@nuxt/ui/components/Tabs.vue';
+    import { useToast } from '@nuxt/ui/composables/useToast';
     import { useQuery, useQueryClient } from '@tanstack/vue-query';
     import { computed, ref } from 'vue';
     import { purgeTrashItem, restoreTrashItem, trashPaths } from '@/api/actions';
@@ -25,6 +26,7 @@
     import { formatInstant } from '@/utils/instant';
 
     const client = useQueryClient();
+    const toast = useToast();
     const cleanup = useQuery(cleanupQuery);
     const trash = useQuery(trashQuery);
 
@@ -44,7 +46,6 @@
     const confirmDelete = ref<'selected' | 'all' | undefined>();
     const trashSelected = ref<Set<number>>(new Set());
     const error = ref<string | undefined>();
-    const notice = ref<string | undefined>();
 
     const enabled = computed(() => cleanup.data.value?.enabled ?? false);
     const chosen = computed(() => selectedRows(rows.value, selected.value));
@@ -152,7 +153,6 @@
     async function runTrash(): Promise<void> {
         busy.value = 'trash';
         error.value = undefined;
-        notice.value = undefined;
         try {
             const result = await trashPaths(
                 client,
@@ -166,9 +166,12 @@
             const refused = result.refused
                 .map((entry) => `${entry.rel_path}: ${entry.reason}`)
                 .join('; ');
-            notice.value =
-                `Moved ${moved} path${moved === 1 ? '' : 's'} to the trash.` +
-                (refused.length > 0 ? ` Refused ${refused}` : '');
+            toast.add({
+                title:
+                    `Moved ${moved} path${moved === 1 ? '' : 's'} to the trash.` +
+                    (refused.length > 0 ? ` Refused ${refused}` : ''),
+                color: 'success',
+            });
             selected.value = new Set();
             confirming.value = false;
         } catch (cause) {
@@ -181,10 +184,12 @@
     async function restore(id: number): Promise<void> {
         busy.value = `restore-${id}`;
         error.value = undefined;
-        notice.value = undefined;
         try {
             const item = await restoreTrashItem(client, id);
-            notice.value = `Restored “${item.original_rel_path}” to its source root.`;
+            toast.add({
+                title: `Restored “${item.original_rel_path}” to its source root.`,
+                color: 'success',
+            });
             deleting.value = undefined;
         } catch (cause) {
             report(cause, 'restore');
@@ -200,10 +205,9 @@
         }
         busy.value = `purge-${id}`;
         error.value = undefined;
-        notice.value = undefined;
         try {
             const item = await purgeTrashItem(client, id);
-            notice.value = `Deleted “${item.original_rel_path}” for good.`;
+            toast.add({ title: `Deleted “${item.original_rel_path}” for good.`, color: 'success' });
             deleting.value = undefined;
         } catch (cause) {
             report(cause, 'delete');
@@ -222,7 +226,6 @@
         }
         busy.value = 'batch';
         error.value = undefined;
-        notice.value = undefined;
         let done = 0;
         const failed: string[] = [];
         for (const item of items) {
@@ -239,7 +242,7 @@
             }
         }
         const verb = action === 'restore' ? 'Restored' : 'Deleted';
-        notice.value = `${verb} ${done} of ${items.length}.`;
+        toast.add({ title: `${verb} ${done} of ${items.length}.`, color: 'success' });
         if (failed.length > 0) {
             error.value = failed.join('; ');
             reportUiError(`cleanup batch ${action}`, error.value);
@@ -285,9 +288,6 @@
             <u-tabs v-model="tab" :items="tabItems" :content="false" aria-label="Cleanup" />
 
             <u-alert v-if="error" color="error" variant="subtle" :description="error" />
-            <p v-else-if="notice" class="rounded-lg border border-default bg-elevated p-3 text-sm">
-                {{ notice }}
-            </p>
 
             <u-alert
                 v-if="!enabled"
