@@ -234,7 +234,7 @@ impl Show {
         );
         let title = info.titles.title.clone();
         let nfo = nfo::show(info, ids)?;
-        let seasons = build_seasons(&title, seasons)?;
+        let seasons = build_seasons(seasons)?;
         Ok(Self {
             reference,
             library,
@@ -271,10 +271,7 @@ pub struct Episode {
     pub still: Option<String>,
 }
 
-fn build_seasons(
-    show_title: &str,
-    payloads: &[SeasonPayload],
-) -> Result<BTreeMap<u32, Season>, LayoutError> {
+fn build_seasons(payloads: &[SeasonPayload]) -> Result<BTreeMap<u32, Season>, LayoutError> {
     let mut seasons = BTreeMap::new();
     for payload in payloads {
         let number = payload.season_number;
@@ -287,7 +284,6 @@ fn build_seasons(
         let mut episodes = BTreeMap::new();
         for payload in &payload.episodes {
             let key = EpisodeKey::new(payload.season_number, payload.episode_number);
-            let stem = naming::episode_stem(show_title, key);
             let still = artwork::episode(payload);
             let info = EpisodeInfo {
                 title: Some(payload.name.trim().to_owned()).filter(|name| !name.is_empty()),
@@ -295,7 +291,6 @@ fn build_seasons(
                 aired: payload.air_date,
                 season: key.season,
                 episode: key.episode,
-                thumb: still.as_ref().map(|_| format!("{stem}-thumb.jpg")),
             };
             let described = info.title.is_some() || info.plot.is_some() || info.aired.is_some();
             let nfo = described.then(|| nfo::episode(&info)).transpose()?;

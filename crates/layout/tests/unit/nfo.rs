@@ -135,14 +135,13 @@ fn a_season_nfo_carries_the_number_and_the_name() {
 }
 
 #[test]
-fn an_episode_nfo_carries_aired_numbers_and_the_thumbnail() {
+fn an_episode_nfo_carries_aired_numbers_and_no_thumbnail() {
     let xml = nfo::episode(&EpisodeInfo {
         title: Some("Apéritif".to_owned()),
         plot: Some("The first meeting.".to_owned()),
         aired: Some(date(2013, Month::April, 4)),
         season: 1,
         episode: 1,
-        thumb: Some("Hannibal S01E01-thumb.jpg".to_owned()),
     })
     .expect("episode nfo");
     assert!(xml.contains("<episodedetails>"));
@@ -150,5 +149,5 @@ fn an_episode_nfo_carries_aired_numbers_and_the_thumbnail() {
     assert!(!xml.contains("<premiered"), "episodes use aired");
     assert!(xml.contains("<season>1</season>"));
     assert!(xml.contains("<episode>1</episode>"));
-    assert!(xml.contains("<thumb>Hannibal S01E01-thumb.jpg</thumb>"));
+    assert!(!xml.contains("<thumb"), "{xml}");
 }

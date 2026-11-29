@@ -103,8 +103,10 @@ empty. Writing rules:
   rating;
 - `<uniqueid>` in the order tmdb, tvdb, imdb, `AniDB`, `MAL`, `AniList`; the
   last one keeps its exact casing because Jellyfin stores the type verbatim;
-- episodes use `<episodedetails>` with `<aired>` and no `<premiered>`, plus
-  `<thumb>` naming the local `<video stem>-thumb.jpg`;
+- episodes use `<episodedetails>` with `<aired>` and no `<premiered>`. No
+  `<thumb>`: Jellyfin's NFO parser accepts only a URL or an absolute path there,
+  and a relative name is rejected. The still is found by its name beside the
+  video;
 - `<lockdata>` is never written: a locked item stops rereading its NFO.
 
 A first-air or release date is written even when only the year is known (the

@@ -7,7 +7,9 @@
 //! * plot, genres, tags, studios, year, `<premiered>`, status and rating;
 //! * one `<uniqueid type="...">` per known tracker id, with the AniList type
 //!   spelled `AniList` because Jellyfin stores the string verbatim;
-//! * for an episode, title, plot, `<aired>`, season, episode and thumbnail.
+//! * for an episode, title, plot, `<aired>`, season and episode. The still is
+//!   not referenced: Jellyfin finds the `<video stem>-thumb.jpg` beside the
+//!   video by its name, and a relative `<thumb>` fails its URL-or-path check.
 //!
 //! `<lockdata>` is never written: an item that reads a locked NFO freezes and
 //! would stop seeing our rewrites. `<premiered>` and `<aired>` are always
@@ -107,8 +109,6 @@ pub struct EpisodeInfo {
     pub season: u32,
     /// Episode number.
     pub episode: u32,
-    /// The local `<video stem>-thumb.jpg`, when one is downloaded.
-    pub thumb: Option<String>,
 }
 
 /// A film's `movie.nfo`.
@@ -160,7 +160,6 @@ pub fn episode(info: &EpisodeInfo) -> Result<String, LayoutError> {
             aired: info.aired.map(format_date),
             season: info.season,
             episode: info.episode,
-            thumb: info.thumb.as_deref(),
         },
     )
 }
@@ -290,6 +289,4 @@ struct EpisodeDoc<'a> {
     aired: Option<String>,
     season: u32,
     episode: u32,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    thumb: Option<&'a str>,
 }
