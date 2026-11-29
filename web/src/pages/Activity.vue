@@ -121,15 +121,6 @@
             </p>
         </div>
 
-        <div class="flex flex-wrap items-end gap-3">
-            <u-form-field label="Page size">
-                <u-select v-model="limit" :items="limitItems" class="w-24" />
-            </u-form-field>
-            <u-button color="neutral" variant="outline" size="sm" type="button" @click="reset">
-                Reset filters
-            </u-button>
-        </div>
-
         <page-loader v-if="query.isPending.value" label="Loading the activity…" />
 
         <u-alert
@@ -220,6 +211,15 @@
                 :disabled="query.isFetching.value"
                 @update:page="goToPage"
             />
+        </div>
+
+        <div class="flex flex-wrap items-end gap-3">
+            <u-form-field label="Page size">
+                <u-select v-model="limit" :items="limitItems" class="w-24" />
+            </u-form-field>
+            <u-button color="neutral" variant="outline" size="sm" type="button" @click="reset">
+                Reset filters
+            </u-button>
         </div>
     </div>
 </template>
