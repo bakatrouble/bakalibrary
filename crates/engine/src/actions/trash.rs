@@ -29,6 +29,7 @@ impl Engine {
         actor: Option<&str>,
         now: OffsetDateTime,
     ) -> Result<TrashItemRecord, EngineError> {
+        let _invalidate = self.previews.guard();
         CleanupError::require_enabled(&self.cleanup)?;
         let _worker = self.worker.lock().await;
         let item = self.trashed_item(id).await?;
@@ -68,6 +69,7 @@ impl Engine {
         actor: Option<&str>,
         now: OffsetDateTime,
     ) -> Result<TrashItemRecord, EngineError> {
+        let _invalidate = self.previews.guard();
         CleanupError::require_enabled(&self.cleanup)?;
         let _worker = self.worker.lock().await;
         let item = self.trashed_item(id).await?;
@@ -94,6 +96,7 @@ impl Engine {
     /// A store read or write, or a path that cannot be removed. Items already
     /// removed stay purged; the next run continues with the rest.
     pub async fn purge_trash(&self, now: OffsetDateTime) -> Result<usize, EngineError> {
+        let _invalidate = self.previews.guard();
         if !self.cleanup.enabled {
             return Ok(0);
         }

@@ -4,6 +4,7 @@
     reason = "test code: a panic is the failure report"
 )]
 
+mod artwork;
 mod cli;
 mod config;
 mod explain;

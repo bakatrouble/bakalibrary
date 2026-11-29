@@ -14,6 +14,7 @@ mod link;
 mod offset;
 mod pipeline_helpers;
 mod prefer;
+mod preview_cache;
 mod queue;
 mod rematch;
 mod send;

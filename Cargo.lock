@@ -523,6 +523,7 @@ dependencies = [
  "bakalibrary-sync",
  "bakalibrary-telemetry",
  "bakalibrary-watch",
+ "blake3",
  "clap",
  "oas-forge",
  "reqwest",
@@ -536,6 +537,7 @@ dependencies = [
  "tokio",
  "toml",
  "tracing",
+ "wiremock",
 ]
 
 [[package]]

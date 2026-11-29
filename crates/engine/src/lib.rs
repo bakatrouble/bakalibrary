@@ -20,6 +20,7 @@ pub mod error;
 pub mod events;
 pub mod link;
 pub mod pipeline;
+pub mod preview_cache;
 pub mod queue;
 
 pub use actions::{PinFields, PinResult};

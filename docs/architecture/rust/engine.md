@@ -104,8 +104,12 @@ methods and never writes a rule itself.
   `override.written` with the actor.
 - `rescan_by_id(id, actor, now)` publishes `release.rescan` and runs the
   release through the normal pipeline.
-- `preview()` locks the worker, links the library and builds the plan without
-  writing.
+- `preview()` returns the cached plan when nothing has been written since it
+  was built (`src/preview_cache.rs`). Otherwise it locks the worker, links the
+  library, builds the plan without writing, and caches the result. Every
+  action that writes takes a guard that ends the cached preview when it
+  finishes, on any path. A preview that started before a write is not stored,
+  so a stale result cannot outlive the write that made it.
 - `apply_now(actor, now)` links, plans and applies, and `sync.applied` carries
   the actor.
 - `Engine::catalog()` exposes the search seam to the API.

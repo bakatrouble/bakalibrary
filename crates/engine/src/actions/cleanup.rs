@@ -74,6 +74,7 @@ impl Engine {
         actor: Option<&str>,
         now: OffsetDateTime,
     ) -> Result<TrashOutcome, EngineError> {
+        let _invalidate = self.previews.guard();
         CleanupError::require_enabled(&self.cleanup)?;
         let _worker = self.worker.lock().await;
         let mut outcome = TrashOutcome {

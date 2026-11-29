@@ -68,7 +68,7 @@ pub async fn run(
     let crosswalk = load_crosswalk(config);
     let factory = HttpClientFactory::new(config.http.settings())?;
     let client = factory.client(Provider::Images)?;
-    let artwork = ImageArtwork::new(client);
+    let artwork = ImageArtwork::new(client, &config.state_dir);
 
     let options = LinkOptions {
         naming: config.naming.names(),

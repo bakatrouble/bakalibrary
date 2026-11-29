@@ -17,6 +17,8 @@ mod overrides;
 mod rematch;
 mod trash;
 
+use std::sync::Arc;
+
 use bakalibrary_schema::MediaKind;
 use bakalibrary_schema::ProviderRef;
 use bakalibrary_store::records::ReleaseRecord;
@@ -98,10 +100,20 @@ impl Engine {
     /// # Errors
     ///
     /// A store read, the linking stage or the plan build fails.
-    pub async fn preview(&self) -> Result<Preview, EngineError> {
+    pub async fn preview(&self) -> Result<Arc<Preview>, EngineError> {
+        if let Some(cached) = self.previews.cached() {
+            return Ok(cached);
+        }
         let _worker = self.worker.lock().await;
+        // A pass may have finished while this call waited for the worker.
+        if let Some(cached) = self.previews.cached() {
+            return Ok(cached);
+        }
+        let generation = self.previews.generation();
         let pipeline = self.pipeline();
-        crate::pipeline::sync::preview(&pipeline).await
+        let preview = Arc::new(crate::pipeline::sync::preview(&pipeline).await?);
+        self.previews.store(generation, Arc::clone(&preview));
+        Ok(preview)
     }
 
     /// Link the library and apply the reconcile now.
@@ -114,6 +126,7 @@ impl Engine {
         actor: Option<&str>,
         now: OffsetDateTime,
     ) -> Result<SyncReport, EngineError> {
+        let _invalidate = self.previews.guard();
         let _worker = self.worker.lock().await;
         let pipeline = self.pipeline();
         crate::pipeline::sync::reconcile(&pipeline, now, actor).await

@@ -88,7 +88,9 @@ resolve to a stored rule plus match rows the same way.
   every pass, so this is the only way to replace a wrong one. Each release
   publishes `release.rematch` with the actor. A pinned override still wins.
 - `preview()` links the library and diffs it against the manifest without
-  writing; it still downloads artwork because the hash decides retargeting.
+  writing. The result is cached until the next write (see engine.md); the
+  artwork bytes come from the copies in `state_dir/artwork`, so a rebuild does
+  not download an image it has seen.
 - `apply_now(actor, now)` runs the same linking and plan, applies it, and
   publishes `sync.applied` with the actor.
 - `import_overrides(rules, actor, now)` merges a rule set from the Settings

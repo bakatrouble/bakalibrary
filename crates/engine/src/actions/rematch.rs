@@ -31,6 +31,7 @@ impl Engine {
         actor: Option<&str>,
         now: OffsetDateTime,
     ) -> Result<RunReport, EngineError> {
+        let _invalidate = self.previews.guard();
         let mut ids: Vec<i64> = release_ids.to_vec();
         ids.sort_unstable();
         ids.dedup();

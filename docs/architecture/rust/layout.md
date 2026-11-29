@@ -135,3 +135,11 @@ fixtures (two single faces and a two-face collection) and covers the ASS
 family reader, the name table and hash naming, the referenced filter,
 cross-release deduplication and reference counts, collections, unreadable
 files and the size warning.
+
+## Artwork copies
+
+`src/library/artwork.rs` downloads each image through the shared HTTP client
+and keeps a copy under `state_dir/artwork`, named by the BLAKE3 hash of the URL.
+A copy is written to a `.part` file and renamed into place, so a reader never
+sees half an image. A failed download is not copied. Copies are never evicted;
+the folder grows with the library, and deleting it only costs a re-download.

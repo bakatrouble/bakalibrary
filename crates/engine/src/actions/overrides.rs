@@ -37,6 +37,7 @@ impl Engine {
         actor: Option<&str>,
         now: OffsetDateTime,
     ) -> Result<PinResult, EngineError> {
+        let _invalidate = self.previews.guard();
         if fields.kind.is_some_and(|kind| kind != reference.kind()) {
             return Err(EngineError::InvalidAction {
                 reason: "the kind disagrees with the provider reference".to_owned(),
@@ -141,6 +142,7 @@ impl Engine {
         actor: Option<&str>,
         now: OffsetDateTime,
     ) -> Result<OverrideRecord, EngineError> {
+        let _invalidate = self.previews.guard();
         let release = self
             .store
             .releases
@@ -251,6 +253,7 @@ impl Engine {
         actor: Option<&str>,
         now: OffsetDateTime,
     ) -> Result<bool, EngineError> {
+        let _invalidate = self.previews.guard();
         let release = self
             .store
             .releases
@@ -314,6 +317,7 @@ impl Engine {
         actor: Option<&str>,
         now: OffsetDateTime,
     ) -> Result<usize, EngineError> {
+        let _invalidate = self.previews.guard();
         let imported = self.store.overrides.put_many(&rules, now).await?;
         self.events
             .publish(Event::new(

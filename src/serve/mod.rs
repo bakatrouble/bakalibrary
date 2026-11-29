@@ -44,6 +44,7 @@ pub async fn run(config: &Config, secrets: &Secrets) -> Result<(), Error> {
     let catalog = provider_catalog(&factory, &store, config, secrets);
     let artwork = Arc::new(library::ImageArtwork::new(
         factory.client(Provider::Images)?,
+        &state_dir,
     ));
     let engine = Arc::new(
         Engine::new(

@@ -28,6 +28,7 @@ pub struct Engine {
     pub(crate) config: Arc<PipelineConfig>,
     pub(crate) cleanup: CleanupSettings,
     pub(crate) worker: tokio::sync::Mutex<()>,
+    pub(crate) previews: crate::preview_cache::PreviewCache,
 }
 
 impl fmt::Debug for Engine {
@@ -60,6 +61,7 @@ impl Engine {
             config: Arc::new(config),
             cleanup: CleanupSettings::disabled(),
             worker: tokio::sync::Mutex::new(()),
+            previews: crate::preview_cache::PreviewCache::default(),
         }
     }
 
@@ -129,6 +131,7 @@ impl Engine {
         keys: &[ReleaseKey],
         now: OffsetDateTime,
     ) -> Result<RunReport, EngineError> {
+        let _invalidate = self.previews.guard();
         if keys.is_empty() {
             return Ok(RunReport::default());
         }
