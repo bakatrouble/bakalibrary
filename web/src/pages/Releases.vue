@@ -278,9 +278,17 @@
             <u-alert v-if="actionError" color="error" variant="subtle" :description="actionError" />
             <p class="text-sm text-muted">{{ items.length }} of {{ loaded.length }} releases</p>
             <u-empty v-if="items.length === 0" description="No release matches these filters." />
-            <app-table :data="tableRows" :columns="columns" :bar-active="selected.length > 0">
+            <app-table
+                :data="tableRows"
+                :columns="columns"
+                :bar-active="selected.length > 0"
+                :scroll="false"
+            >
                 <template #bar>
                     <p class="text-sm">{{ selected.length }} selected</p>
+                    <p class="text-xs text-muted">
+                        The stored matches are cleared; an override still wins.
+                    </p>
                     <div class="ml-auto flex items-center gap-2">
                         <u-button
                             color="neutral"
@@ -303,9 +311,6 @@
                             Clear selection
                         </u-button>
                     </div>
-                    <p class="text-xs text-muted">
-                        The stored matches are cleared; an override still wins.
-                    </p>
                 </template>
                 <template #select-header>
                     <u-checkbox

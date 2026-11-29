@@ -17,6 +17,10 @@ const queryClient = new QueryClient({
     },
 });
 
+// The app is always dark: the Nuxt UI colour-mode plugin reads its preference
+// from this key, and an unset key follows the system theme.
+localStorage.setItem('vueuse-color-scheme', 'dark');
+
 const app = createApp(App);
 app.use(VueQueryPlugin, { queryClient });
 app.use(router);
