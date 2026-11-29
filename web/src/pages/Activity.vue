@@ -4,6 +4,7 @@
     import UButton from '@nuxt/ui/components/Button.vue';
     import UEmpty from '@nuxt/ui/components/Empty.vue';
     import ULink from '@nuxt/ui/components/Link.vue';
+    import UPagination from '@nuxt/ui/components/Pagination.vue';
     import USelect from '@nuxt/ui/components/Select.vue';
     import USelectMenu from '@nuxt/ui/components/SelectMenu.vue';
     import { useQuery } from '@tanstack/vue-query';
@@ -93,10 +94,21 @@
         }
     }
 
-    function previousPage(): void {
-        cursors.value = cursors.value.slice(0, -1);
-        expandedId.value = undefined;
+    /**
+     * The cursor API has no page numbers: a page is reached by stepping forward
+     * from the last page loaded, or by going back to any page already passed.
+     */
+    function goToPage(page: number): void {
+        if (page < pageNumber.value) {
+            cursors.value = cursors.value.slice(0, Math.max(0, page - 1));
+            expandedId.value = undefined;
+        } else if (page === pageNumber.value + 1) {
+            nextPage();
+        }
     }
+
+    // The total covers the pages loaded so far and the next one, when there is one.
+    const pageTotal = computed(() => (pageNumber.value + (canGoNext.value ? 1 : 0)) * limit.value);
 
     function reset(): void {
         limit.value = 50;
@@ -127,27 +139,13 @@
                 Reset filters
             </u-button>
             <div class="ml-auto flex items-center gap-2">
-                <span class="text-xs text-muted">Page {{ pageNumber }}</span>
-                <u-button
-                    color="neutral"
-                    variant="outline"
-                    size="sm"
-                    type="button"
-                    :disabled="cursors.length === 0 || query.isFetching.value"
-                    @click="previousPage"
-                >
-                    Previous
-                </u-button>
-                <u-button
-                    color="neutral"
-                    variant="outline"
-                    size="sm"
-                    type="button"
-                    :disabled="!canGoNext || query.isFetching.value"
-                    @click="nextPage"
-                >
-                    Next
-                </u-button>
+                <u-pagination
+                    :page="pageNumber"
+                    :total="pageTotal"
+                    :items-per-page="limit"
+                    :disabled="query.isFetching.value"
+                    @update:page="goToPage"
+                />
             </div>
         </div>
 
