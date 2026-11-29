@@ -1,4 +1,4 @@
-//! Test helpers: synthetic releases and the media host corpus.
+//! Test helpers: synthetic releases and the sample corpus.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -97,7 +97,7 @@ impl Scratch {
     }
 }
 
-/// The media host corpus rebuilt as empty files from the scan crate's fixture.
+/// The sample corpus rebuilt as empty files from the scan crate's fixture.
 pub struct Corpus {
     /// The corpus root, holding `Anime`, `Movies` and `Series`.
     pub path: PathBuf,

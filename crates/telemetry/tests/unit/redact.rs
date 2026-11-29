@@ -45,10 +45,7 @@ fn proxy_urls_keep_the_host_and_lose_the_credentials() {
 #[test]
 fn non_urls_pass_through() {
     assert_eq!(redact_url("info"), "info");
-    assert_eq!(
-        redact_url("/data/media/Anime"),
-        "/data/media/Anime"
-    );
+    assert_eq!(redact_url("/data/media/Anime"), "/data/media/Anime");
     assert_eq!(redact_url("file:/tmp/x"), "file:/tmp/x");
 }
 

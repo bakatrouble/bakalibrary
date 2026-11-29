@@ -74,7 +74,7 @@ fn touch(root: &Path, rel: &str) -> PathBuf {
     path
 }
 
-/// Rebuild the media host corpus (paths only) under `base`.
+/// Rebuild the sample corpus (paths only) under `base`.
 fn build_corpus(base: &Path) {
     let fixture =
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../scan/tests/fixtures/sample-tree.txt");

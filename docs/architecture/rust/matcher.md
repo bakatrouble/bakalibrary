@@ -294,7 +294,7 @@ and the ranking would fall back to the source order underneath them.
   recorded Kaguya-sama and Wolf's Rain chains, and `episode_show.rs` covers
   the TMDB show keys;
 - `corpus.rs` replays `fixtures/anilist-corpus.json`: 37 anime releases from
-  the media host corpus, 28 with recorded AniList hits, their signals and the tuned
+  the sample corpus, 28 with recorded AniList hits, their signals and the tuned
   decision. It also asserts that the four releases whose top candidate is a
   different work stay in review, and that the default margin is what rejects
   the closest wrong candidate. Regenerate the fixture only with a deliberate

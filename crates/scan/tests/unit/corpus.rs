@@ -1,4 +1,4 @@
-//! Golden tests over the media host corpus: release grouping and file roles.
+//! Golden tests over the sample corpus: release grouping and file roles.
 
 use bakalibrary_scan::{FolderClass, ReleaseKind, SourceScan};
 use bakalibrary_schema::FileRole;

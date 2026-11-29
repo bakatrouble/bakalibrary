@@ -1,4 +1,4 @@
-# media host path corpus, captured 2026-11-28 from /data/media on media-host.
+# sample path corpus, captured 2026-11-28 from /data/media on the media host.
 # Columns are tab-separated: kind (d or f), size in bytes, path relative to the corpus root.
 # No media is stored: crates/scan/tests/unit/corpus.rs rebuilds the tree with empty files.
 d	3936	Anime

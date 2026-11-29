@@ -4,7 +4,7 @@ Date: 2026-11-28
 
 ## Question
 
-On media host, does a read-only Docker bind mount of `/data/media` deliver
+On the media host, does a read-only Docker bind mount of `/data/media` deliver
 the full inotify stream while qBittorrent writes? Is close-after-write a
 reliable "download finished" signal? What breaks with new directories,
 event bursts, queue overflow and the rename-based trash?

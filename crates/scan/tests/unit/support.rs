@@ -52,7 +52,7 @@ impl Scratch {
     }
 }
 
-/// The media host corpus, rebuilt in a temporary folder as empty files.
+/// The sample corpus, rebuilt in a temporary folder as empty files.
 pub struct Corpus {
     /// The corpus root, holding `Anime`, `Movies` and `Series`.
     pub path: PathBuf,

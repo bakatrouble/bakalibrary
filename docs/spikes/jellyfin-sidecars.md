@@ -11,7 +11,7 @@ flags, title)?
 
 ## Method
 
-A throwaway Jellyfin 12.4.0 container on media host with `/mnt` mounted read-only
+A throwaway Jellyfin 12.4.0 container on the media host with `/mnt` mounted read-only
 and a scratch library folder whose entries were symlinks into the existing
 torrent tree. The library was created through the API, scanned, and the
 resulting `MediaStreams` read from `GET /Items`. One VTT conversion and
@@ -45,7 +45,7 @@ resulting `MediaStreams` read from `GET /Items`. One VTT conversion and
   The planned layout of linking each sidecar next to its target video under
   the target stem is therefore required.
 - No duration check: a 5659 s DTS was listed against a 1425 s episode.
-- Bootstrap caveat for the later media host end-to-end test: with no user, 12.4.0
+- Bootstrap caveat for the later end-to-end test: with no user, 12.4.0
   returns 404 on `POST /Startup/User`, and legacy `X-Emby-Token` auth is off
   by default. API-key auth through
   `Authorization: MediaBrowser Client=..., Device=..., DeviceId=..., Version=..., Token=...`
@@ -63,4 +63,4 @@ The output naming scheme stands. The plan gains three constraints:
 - every sidecar is linked next to its video, because Jellyfin does not
   recurse.
 
-The media host end-to-end check creates an API key or a user before it starts.
+The end-to-end check creates an API key or a user before it starts.

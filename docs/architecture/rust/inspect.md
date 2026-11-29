@@ -74,7 +74,7 @@ plain data, so the tests assert both the `Counts` and the rendered lines.
 
 `tests/unit/inspect.rs` builds temporary trees for the role, key and link
 lines, both `--root` modes, a loose file, an empty root and an outside-root
-error. The corpus test rebuilds the media host path list from
+error. The corpus test rebuilds the sample path list from
 `crates/scan/tests/fixtures/sample-tree.txt` and checks the totals against the
 scan crate's golden role counts: 79 releases, 2336 files, 685 videos, 814
 subtitles, 264 audio tracks, 50 fonts, 19 extras, 296 images, 208 ignored

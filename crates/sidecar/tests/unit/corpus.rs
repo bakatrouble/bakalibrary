@@ -1,4 +1,4 @@
-//! Golden tests over the media host corpus.
+//! Golden tests over the sample corpus.
 
 use std::collections::HashSet;
 use std::path::Path;

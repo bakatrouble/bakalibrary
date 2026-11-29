@@ -242,7 +242,7 @@ a spawned task. `link.rs` covers the linking stage and `offset.rs` the episode
 offset. `actions.rs` covers the pin and override writes with the actor in the
 event payload, the pending transition of a non-reference rule, and that
 `preview` writes nothing while `apply_now` writes the tree and publishes the
-actor. `cleanup.rs` rebuilds the media host corpus and checks the list holds exactly
+actor. `cleanup.rs` rebuilds the sample corpus and checks the list holds exactly
 the six video-less folders with their reasons, that the loose `The Boy and the
 Heron` subtitle is not offered and `cert.pem`, `key.pem` and the `.parts` file
 are never selectable, the minimum age, partial markers, extras, `keep`, the

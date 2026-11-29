@@ -1,4 +1,4 @@
-//! Golden tests over every video in the media host corpus.
+//! Golden tests over every video in the sample corpus.
 //!
 //! `parse-videos.txt` records what every video parses to, and
 //! `parse-releases.txt` the release-level season, kind and title candidates.

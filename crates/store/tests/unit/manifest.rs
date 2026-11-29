@@ -284,8 +284,5 @@ async fn source_roots_are_read_by_id_and_path_order() {
         .into_iter()
         .map(|row| row.path)
         .collect();
-    assert_eq!(
-        paths,
-        ["/data/media/source-1", "/data/media/source-2"]
-    );
+    assert_eq!(paths, ["/data/media/source-1", "/data/media/source-2"]);
 }

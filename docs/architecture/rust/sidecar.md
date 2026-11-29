@@ -123,7 +123,7 @@ audio track without tags.
 ## Tests
 
 `crates/sidecar/tests/unit/` holds the tests. `support.rs` builds temporary
-releases and rebuilds the media host corpus from the scan crate's fixture. `rules.rs`
+releases and rebuilds the sample corpus from the scan crate's fixture. `rules.rs`
 covers the association rules, `names.rs` the descriptions for a shared stem,
 `tags.rs` the single-video and episode-key descriptions, and `language.rs` the
 sniffing. The corpus tests cover the plan's four cases (Your Forma audio,

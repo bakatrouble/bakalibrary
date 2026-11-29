@@ -1,6 +1,6 @@
 # Deploy
 
-How to run the bakalibrary image with Docker Compose on the server. The image
+How to run the bakalibrary image with Docker Compose on a Docker host. The image
 is built from the root `Dockerfile` (Alpine runtime; the binary runs as root
 with no init process). This page covers the image, the mounts, the config, the Compose file
 and the first start.
@@ -13,15 +13,15 @@ in the build context.
 ```sh
 docker build \
   --build-arg GIT_SHA="$(git rev-parse HEAD)" \
-  -t git.example.com/bakatrouble/bakalibrary:<tag> .
+  -t registry.example.com/owner/bakalibrary:<tag> .
 ```
 
 Log in to the registry with a token, then push:
 
 ```sh
-printf '%s' "$REGISTRY_TOKEN" | docker login git.example.com -u bakatrouble --password-stdin
-docker push git.example.com/bakatrouble/bakalibrary:<tag>
-docker logout git.example.com
+printf '%s' "$REGISTRY_TOKEN" | docker login registry.example.com -u <user> --password-stdin
+docker push registry.example.com/owner/bakalibrary:<tag>
+docker logout registry.example.com
 ```
 
 Rebuilds reuse the BuildKit cache mounts (cargo registry, git, target and the
@@ -120,7 +120,7 @@ Layout on the host:
 ```yaml
 services:
   bakalibrary:
-    image: git.example.com/bakatrouble/bakalibrary:<tag>
+    image: registry.example.com/owner/bakalibrary:<tag>
     restart: unless-stopped
     ports:
       - "127.0.0.1:8790:8790"

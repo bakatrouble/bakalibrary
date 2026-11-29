@@ -107,7 +107,7 @@ hint, which turns `Gochuumon wa Usagi Desuka 2` into its base title.
 
 ## Tests
 
-`crates/parse/tests/unit/` holds the tests. `support.rs` rebuilds the media host
+`crates/parse/tests/unit/` holds the tests. `support.rs` rebuilds the sample
 corpus from the scan crate's fixture and runs its scanner, so the parse tests
 see the same releases and main/extras split as the pipeline.
 `parse-videos.txt` records one line per video (path, title, season, episode,

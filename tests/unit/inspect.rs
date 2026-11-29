@@ -1,7 +1,7 @@
 //! The offline release report: roles, parsed keys, links and the corpus runs.
 //!
 //! Every test builds a tree in a temporary folder, so nothing outside the
-//! process is read. The corpus test rebuilds the media host path list from the scan
+//! process is read. The corpus test rebuilds the sample path list from the scan
 //! crate's fixture, the same one the scan and sidecar golden tests use.
 
 use std::path::Path;

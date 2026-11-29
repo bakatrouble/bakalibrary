@@ -1,7 +1,7 @@
 //! The tuned decisions over the recorded corpus sample.
 //!
 //! `fixtures/anilist-corpus.json` holds one AniList search per anime release
-//! in the media host path corpus (28 found hits, 9 found nothing) and the decision
+//! in the sample path corpus (28 found hits, 9 found nothing) and the decision
 //! the default thresholds made when the constants were tuned. A change to the
 //! score or to the thresholds shows up here as a diff.
 //!

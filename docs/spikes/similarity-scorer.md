@@ -15,7 +15,7 @@ the plan left this spike open.
 
 A scratch harness
 (`/tmp/opencode/bakalibrary-matcher`) searched AniList for the folder title of
-every anime release in the media host corpus fixture, then for the release's other
+every anime release in the sample corpus fixture, then for the release's other
 parsed title candidates when that found nothing, at 2.2 s between requests
 (the AniList client's 30/min pace). This produced 28 releases with 79 hits;
 nine releases found nothing, which is AniList's search being strict, not the
